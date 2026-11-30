@@ -55,3 +55,7 @@ Inputs are white fields with grey placeholder text. Dependent dropdowns (Xidmət
 | icon-plastik-kartlar.svg | Plastik Kartlar | Two stacked cards |
 | icon-onlayn-novbe.svg | Onlayn növbə button | Phone with a clock: booking a time online |
 | icon-ana-sehife.svg | Ana səhifə button | House with a door: back to the home screen |
+
+# Online queue code entry, navy version (1680×1050)
+
+`vtb-kiosk-onlayn-novbe-kod-navy.svg` has the centered Onlayn növbə title, a code field (label plus 5 slot dashes) with an attached submit button shown disabled (#B8C4D8, white arrow), and a white round keypad with navy digits and a red backspace key. Each key is its own group.
