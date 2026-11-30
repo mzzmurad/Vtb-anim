@@ -42,7 +42,7 @@ Inputs are white fields with grey placeholder text. Dependent dropdowns (Xidmət
 
 # Service icons
 
-`vtb-kiosk-service-icons.svg` shows all nine icons on icon tiles, each in its own named group, ready to drag into Figma. `icons/` holds each icon as a separate 24×24 SVG: outline style, 1.5 px stroke, round caps and joins, navy #0A3A7E.
+`vtb-kiosk-service-icons.svg` shows all eleven icons on icon tiles, each in its own named group, ready to drag into Figma. `icons/` holds each icon as a separate 24×24 SVG: outline style, 1.5 px stroke, round caps and joins, navy #0A3A7E.
 
 | File | Card | Meaning |
 |---|---|---|
@@ -59,3 +59,5 @@ Inputs are white fields with grey placeholder text. Dependent dropdowns (Xidmət
 # Online queue code entry, navy version (1680×1050)
 
 `vtb-kiosk-onlayn-novbe-kod-navy.svg` has the centered Onlayn növbə title, a code field (label plus 5 slot dashes) with an attached submit button shown disabled (#B8C4D8, white arrow), and a white round keypad with navy digits and a red backspace key. Each key is its own group.
+| icon-yeni-qeydiyyat.svg | Yeni qeydiyyat | Calendar with a plus: book a new slot |
+| icon-qeydiyyatin-redaktesi.svg | Qeydiyyatın redaktəsi | Same calendar with a pencil: change a booking |
