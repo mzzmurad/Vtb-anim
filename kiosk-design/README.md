@@ -61,3 +61,7 @@ Inputs are white fields with grey placeholder text. Dependent dropdowns (Xidmət
 `vtb-kiosk-onlayn-novbe-kod-navy.svg` has the centered Onlayn növbə title, a code field (label plus 5 slot dashes) with an attached submit button shown disabled (#B8C4D8, white arrow), and a white round keypad with navy digits and a red backspace key. Each key is its own group.
 | icon-yeni-qeydiyyat.svg | Yeni qeydiyyat | Calendar with a plus: book a new slot |
 | icon-qeydiyyatin-redaktesi.svg | Qeydiyyatın redaktəsi | Same calendar with a pencil: change a booking |
+
+# Ticket printing screen, navy version (1680×1050)
+
+`vtb-kiosk-bilet-cap-navy.svg` shows "BİLET" above a white ticket card with the number in navy (A033), then "ÇAP OLUNUR". It is a short transition screen, so it has only the logo and time in the header: no language switch, back button or footer buttons.
