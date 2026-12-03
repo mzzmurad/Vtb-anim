@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 393 852" fill="none">
+<defs><clipPath id="screen-clip"><rect width="393" height="852"/></clipPath>
+<clipPath id="pattern-clip"><rect x="0" y="108" width="393" height="744"/></clipPath></defs>
+<g id="VTB Mobile - Qeydiyyati redakte" clip-path="url(#screen-clip)">
+<g id="Background"><rect id="Navy" x="0" y="108" width="393" height="744" fill="#02387A"/>
+<g id="Stripe pattern" clip-path="url(#pattern-clip)">
+<polygon id="Stripe 1" points="387.7,424.7 398.3,435.3 -28.5,852.5 -29.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 2" points="387.7,452.7 398.3,463.3 -0.5,852.5 -1.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 3" points="387.7,480.7 398.3,491.3 27.5,852.5 26.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 4" points="387.7,508.7 398.3,519.3 55.5,852.5 54.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 5" points="387.7,536.7 398.3,547.3 83.5,852.5 82.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 6" points="387.7,564.7 398.3,575.3 111.5,852.5 110.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 7" points="387.7,592.7 398.3,603.3 139.5,852.5 138.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 8" points="387.7,620.7 398.3,631.3 167.5,852.5 166.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 9" points="387.7,648.7 398.3,659.3 195.5,852.5 194.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 10" points="387.7,676.7 398.3,687.3 223.5,852.5 222.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 11" points="387.7,704.7 398.3,715.3 251.5,852.5 250.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 12" points="387.7,732.7 398.3,743.3 279.5,852.5 278.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 13" points="387.7,760.7 398.3,771.3 307.5,852.5 306.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 14" points="387.7,788.7 398.3,799.3 335.5,852.5 334.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 15" points="387.7,816.7 398.3,827.3 363.5,852.5 362.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 16" points="387.7,844.7 398.3,855.3 391.5,852.5 390.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+</g></g>
+<g id="Header"><rect id="Header background" width="393" height="108" fill="#FFFFFF"/>
+<g id="Logo"><g id="Logo mark" transform="translate(16 67) scale(0.04146)"><polygon id="Bar 1" points="184,0 820,0 773,126 138,126" fill="#00AEEF"/><polygon id="Bar 2" points="115,190 750,190 704,316 69,316" fill="#00AEEF"/><polygon id="Bar 3" points="46,378 681,378 636,504 0,504" fill="#00AEEF"/></g><text id="VTB" x="52" y="88" font-family="VTB Group, Inter, sans-serif" font-size="31" font-weight="800" letter-spacing="-1" fill="#0A3A7E">VTB</text></g>
+<g id="Language switch"><g id="AZ (active)"><rect id="Pill" x="279" y="66" width="38" height="30" rx="15" fill="#E6E9EE"/><text x="298" y="86.5" text-anchor="middle" font-family="VTB Group, Inter, sans-serif" font-size="15" font-weight="600" fill="#0A3A7E">AZ</text></g><text id="EN" x="337" y="86.5" text-anchor="middle" font-family="VTB Group, Inter, sans-serif" font-size="15" font-weight="600" fill="#0A3A7E">EN</text><text id="RU" x="370" y="86.5" text-anchor="middle" font-family="VTB Group, Inter, sans-serif" font-size="15" font-weight="600" fill="#0A3A7E">RU</text></g></g>
+<g id="Title row"><g id="Button - Back"><rect id="Button background" x="16" y="134" width="64" height="40" rx="20" fill="#FFFFFF"/>
+<g id="Icon" transform="translate(37.0 143.0) scale(0.9167)" fill="none" stroke="#0A3A7E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></g>
+</g>
+<text id="Title" x="16" y="216" font-family="VTB Group, Inter, sans-serif" font-size="24" font-weight="700" fill="#FFFFFF">Qeydiyyatı redaktə etmək</text>
+<text id="Title line 2" x="16" y="246" font-family="VTB Group, Inter, sans-serif" font-size="24" font-weight="700" fill="#FFFFFF">üçün daxil olun</text>
+</g>
+<text id="Subtitle" x="16" y="290" font-family="VTB Group, Inter, sans-serif" font-size="15" font-weight="400" fill="#FFFFFF" fill-opacity="0.85">Qeydiyyatınızı ləğv etmək və ya dəyişmək üçün</text>
+<text id="Subtitle line 2" x="16" y="310" font-family="VTB Group, Inter, sans-serif" font-size="15" font-weight="400" fill="#FFFFFF" fill-opacity="0.85">formanı doldurun.</text>
+<g id="Form">
+<g id="Input - Telefon nömrəsi"><rect id="Field background" x="16" y="332" width="361" height="52" rx="10" fill="#FFFFFF"/>
+<text id="Placeholder" x="32" y="363" font-family="VTB Group, Inter, sans-serif" font-size="16" font-weight="400" fill="#6B7A90">Telefon nömrəsi</text>
+</g>
+<g id="Input - Qeydiyyat kodu"><rect id="Field background" x="16" y="396" width="361" height="52" rx="10" fill="#FFFFFF"/>
+<text id="Placeholder" x="32" y="427" font-family="VTB Group, Inter, sans-serif" font-size="16" font-weight="400" fill="#6B7A90">Qeydiyyat kodu</text>
+</g>
+<g id="Button - Növbəti"><rect id="Button background" x="16" y="472" width="361" height="52" rx="10" fill="#0B2A6F" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="1"/>
+<text id="Label" x="34" y="504" font-family="VTB Group, Inter, sans-serif" font-size="17" font-weight="600" fill="#FFFFFF">Növbəti</text>
+<g id="Arrow" transform="translate(339.0 487.0) scale(0.9167)" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></g>
+</g>
+</g>
+</g></svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 393 852" fill="none">
+<defs><clipPath id="screen-clip"><rect width="393" height="852"/></clipPath>
+<clipPath id="pattern-clip"><rect x="0" y="108" width="393" height="744"/></clipPath></defs>
+<g id="VTB Mobile - Onlayn novbe" clip-path="url(#screen-clip)">
+<g id="Background"><rect id="Navy" x="0" y="108" width="393" height="744" fill="#02387A"/>
+<g id="Stripe pattern" clip-path="url(#pattern-clip)">
+<polygon id="Stripe 1" points="387.7,424.7 398.3,435.3 -28.5,852.5 -29.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 2" points="387.7,452.7 398.3,463.3 -0.5,852.5 -1.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 3" points="387.7,480.7 398.3,491.3 27.5,852.5 26.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 4" points="387.7,508.7 398.3,519.3 55.5,852.5 54.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 5" points="387.7,536.7 398.3,547.3 83.5,852.5 82.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 6" points="387.7,564.7 398.3,575.3 111.5,852.5 110.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 7" points="387.7,592.7 398.3,603.3 139.5,852.5 138.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 8" points="387.7,620.7 398.3,631.3 167.5,852.5 166.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 9" points="387.7,648.7 398.3,659.3 195.5,852.5 194.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 10" points="387.7,676.7 398.3,687.3 223.5,852.5 222.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 11" points="387.7,704.7 398.3,715.3 251.5,852.5 250.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 12" points="387.7,732.7 398.3,743.3 279.5,852.5 278.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 13" points="387.7,760.7 398.3,771.3 307.5,852.5 306.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 14" points="387.7,788.7 398.3,799.3 335.5,852.5 334.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 15" points="387.7,816.7 398.3,827.3 363.5,852.5 362.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+<polygon id="Stripe 16" points="387.7,844.7 398.3,855.3 391.5,852.5 390.5,851.5" fill="#FFFFFF" fill-opacity="0.22"/>
+</g></g>
+<g id="Header"><rect id="Header background" width="393" height="108" fill="#FFFFFF"/>
+<g id="Logo"><g id="Logo mark" transform="translate(16 67) scale(0.04146)"><polygon id="Bar 1" points="184,0 820,0 773,126 138,126" fill="#00AEEF"/><polygon id="Bar 2" points="115,190 750,190 704,316 69,316" fill="#00AEEF"/><polygon id="Bar 3" points="46,378 681,378 636,504 0,504" fill="#00AEEF"/></g><text id="VTB" x="52" y="88" font-family="VTB Group, Inter, sans-serif" font-size="31" font-weight="800" letter-spacing="-1" fill="#0A3A7E">VTB</text></g>
+<g id="Language switch"><g id="AZ (active)"><rect id="Pill" x="279" y="66" width="38" height="30" rx="15" fill="#E6E9EE"/><text x="298" y="86.5" text-anchor="middle" font-family="VTB Group, Inter, sans-serif" font-size="15" font-weight="600" fill="#0A3A7E">AZ</text></g><text id="EN" x="337" y="86.5" text-anchor="middle" font-family="VTB Group, Inter, sans-serif" font-size="15" font-weight="600" fill="#0A3A7E">EN</text><text id="RU" x="370" y="86.5" text-anchor="middle" font-family="VTB Group, Inter, sans-serif" font-size="15" font-weight="600" fill="#0A3A7E">RU</text></g></g>
+<text id="Title" x="16" y="166" font-family="VTB Group, Inter, sans-serif" font-size="28" font-weight="700" fill="#FFFFFF">Onlayn növbə</text>
+<g id="Service cards">
+<g id="Card - Yeni qeydiyyat"><rect id="Card background" x="16" y="196" width="361" height="80" rx="14" fill="#FFFFFF"/>
+<rect id="Icon tile" x="30" y="212" width="48" height="48" rx="10" fill="#EAF0F8"/>
+<g id="Icon" transform="translate(40.0 222.0) scale(1.1667)" fill="none" stroke="#0A3A7E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M12 12.5v5.5M9.25 15.25h5.5"/></g>
+<text id="Label" x="92" y="242" font-family="VTB Group, Inter, sans-serif" font-size="17" font-weight="600" fill="#0A3A7E">Yeni qeydiyyat</text>
+<g id="Chevron" transform="translate(343.0 226.0) scale(0.8333)" fill="none" stroke="#0A3A7E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></g>
+</g>
+<g id="Card - Qeydiyyatın redaktəsi"><rect id="Card background" x="16" y="288" width="361" height="80" rx="14" fill="#FFFFFF"/>
+<rect id="Icon tile" x="30" y="304" width="48" height="48" rx="10" fill="#EAF0F8"/>
+<g id="Icon" transform="translate(40.0 314.0) scale(1.1667)" fill="none" stroke="#0A3A7E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11V6.5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h5.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M18.3 13.7a1.5 1.5 0 0 1 2.1 2.1L15 21.2h-2.2V19z"/></g>
+<text id="Label" x="92" y="334" font-family="VTB Group, Inter, sans-serif" font-size="17" font-weight="600" fill="#0A3A7E">Qeydiyyatın redaktəsi</text>
+<g id="Chevron" transform="translate(343.0 318.0) scale(0.8333)" fill="none" stroke="#0A3A7E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></g>
+</g>
+</g>
+<g id="Button - Ana sehife (disabled)"><rect id="Button background" x="126.5" y="762" width="140" height="44" rx="22" fill="#AEB9D1"/>
+<g id="Icon" transform="translate(146.0 773.0) scale(0.9167)" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 8.8V19a2 2 0 0 0 2 2h3v-5a2 2 0 0 1 4 0V21H17a2 2 0 0 0 2-2V8.8"/></g>
+<text id="Label" x="176" y="789" font-family="VTB Group, Inter, sans-serif" font-size="15" font-weight="500" fill="#FFFFFF">Ana səhifə</text></g>
+</g></svg>
