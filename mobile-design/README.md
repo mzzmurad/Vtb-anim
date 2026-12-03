@@ -12,3 +12,7 @@ How the layout changes from the kiosk:
 - Long titles and subtitles wrap onto two lines, as separate text layers.
 - Type is VTB Group with an Inter fallback. Sizes are 28/24 pt for titles, 17 pt for labels and 15–16 pt for body and placeholder text.
 - The icons come from `kiosk-design/icons`, and the stripe pattern is rescaled to fit the phone.
+
+## Pixel-size versions (`3x/`, 1179×2556)
+
+The 393×852 files are in points, the unit Figma's iPhone frames and iOS developers use. An iPhone screen has 3 pixels per point, so the real screen is 1179×2556 px. `3x/` holds the same three screens built at that pixel size, with every coordinate, font size and stroke multiplied by 3 so they import into Figma at true size. Use them if you need full-pixel artboards. For normal Figma iPhone work, use the 393×852 files and export at 3x.
