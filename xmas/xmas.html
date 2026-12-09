@@ -32,11 +32,11 @@ const SC = 24;                         // frames per montage scene (0.8 s, as in
 const cv = document.getElementById("c"), ctx = cv.getContext("2d");
 
 // ---------- palette ----------
+// VTB blues lead (brand gradient #0250BF → #67C6FF); the accent set is used only in small doses
 const C = {
-  mustard: "#FBB12C", orangeRed: "#FF4B33", purple: "#6E2EB5", indigo: "#3F1594", pink: "#FF3D7E",
-  offwhite: "#F6F2EF", white: "#FFFFFF", cream: "#FFF1D3", teal: "#053F3C", green: "#86C524",
-  red: "#E8213F", blue: "#0AA9E0", peach: "#FFB59C", navy: "#0B3D63", sage: "#7CB582",
-  ink: "#0D0B17", sand: "#FCEBD2", orange: "#FF8B1E", gold: "#D9A55B",
+  blue: "#0250BF", sky: "#67C6FF", mid: "#2C86DD", navy: "#04378F", ice: "#E6F4FF", pale: "#BFE6FF",
+  white: "#FFFFFF", cream: "#F4FAFF",
+  teal: "#82CDC1", plum: "#621F5D", mustard: "#EEC459", coral: "#EB6B50", pink: "#DB5187",
 };
 
 // ---------- maths ----------
@@ -88,17 +88,17 @@ function makeTex(base, streak, seed, o = {}) {
 const TEX = {}, PAT = {};
 function buildTextures() {
   const defs = {
-    green:  ["#08604D", "#16846A", 11],
-    purple: ["#4E1BB8", "#7A3BEA", 12],
-    orange: ["#FF8A1C", "#FFB53C", 13],
-    red:    ["#E0183A", "#F5506A", 14],
-    blue:   ["#079ED6", "#2CC6F4", 15],
-    gold:   ["#C48E45", "#E8BD7E", 16, { n: 26, t1: 12 }],
-    inkBlue:["#0D0B17", "#4A9BD6", 17, { n: 16, t0: 10, t1: 26, a0: .85 }],
-    ink:    [null, "#0D0B17", 18, { n: 46, t0: 3, t1: 14, a0: .9, amp: 14 }],
-    pinkR:  ["#FF8FA3", "#FFC0CA", 19],
-    peach:  ["#FFB094", "#FFCBB6", 20, { n: 20 }],
-    lilac:  ["#5A22C8", "#8A4BF2", 21, { n: 30, t1: 22 }],
+    sky:      ["#67C6FF", "#A6DFFF", 11],
+    vtb:      ["#0250BF", "#2F80E2", 12],
+    navyT:    ["#04378F", "#2459B8", 13, { n: 30, t1: 20 }],
+    mid:      ["#2C86DD", "#66B0F0", 14],
+    iceT:     ["#FFFFFF", "#CDEBFF", 15, { n: 20 }],
+    mustardT: ["#EEC459", "#F7DC92", 16, { n: 26, t1: 12 }],
+    coralT:   ["#EB6B50", "#F4937D", 17],
+    pinkT:    ["#DB5187", "#EC86AE", 18],
+    tealT:    ["#82CDC1", "#B0E3DA", 19],
+    navySky:  ["#04378F", "#67C6FF", 20, { n: 16, t0: 10, t1: 26, a0: .85 }],
+    inkNavy:  [null, "#04378F", 21, { n: 46, t0: 3, t1: 14, a0: .9, amp: 14 }],
   };
   for (const [k, [b, s, seed, o]] of Object.entries(defs)) { TEX[k] = makeTex(b, s, seed, o); PAT[k] = ctx.createPattern(TEX[k], "repeat"); }
 }
@@ -158,7 +158,7 @@ function fillStar(x, y, R, rot, s, color = C.cream) {
   if (s <= 0) return;
   starPath(x, y, R * s, R * s * .45, rot, 5, 0); ctx.fillStyle = color; ctx.fill();
 }
-function sparkle(x, y, R, s, color = "#F6D58B", lw = 3) {
+function sparkle(x, y, R, s, color = C.white, lw = 3) {
   if (s <= 0) return;
   ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = "round";
   for (let i = 0; i < 8; i++) {
@@ -282,7 +282,7 @@ function canePts(x, y, s, rot, flip = 1) {   // candy-cane J as a polyline
 function caneStripes(ang = -40) {      // red/white diagonal stripe pattern for strokes
   if (!PAT.cane) {
     const c = document.createElement("canvas"); c.width = c.height = 120; const g = c.getContext("2d");
-    g.fillStyle = C.white; g.fillRect(0, 0, 120, 120); g.fillStyle = "#EE2B35";
+    g.fillStyle = C.white; g.fillRect(0, 0, 120, 120); g.fillStyle = C.blue;
     for (let i = -2; i < 4; i++) { g.beginPath(); g.moveTo(i * 60, 0); g.lineTo(i * 60 + 30, 0); g.lineTo(i * 60 + 150, 120); g.lineTo(i * 60 + 120, 120); g.fill(); }
     PAT.cane = ctx.createPattern(c, "repeat");
   }
@@ -300,55 +300,59 @@ function holly(x, y, L, rot, s, color) {
   });
 }
 function bg(color) { ctx.fillStyle = color; ctx.fillRect(-200, -200, W + 400, H + 400); }
+function bgGrad(top = C.blue, bottom = C.sky) {   // the VTB brand gradient
+  const g = ctx.createLinearGradient(0, -100, 0, H + 100); g.addColorStop(0, top); g.addColorStop(1, bottom);
+  bg(g);
+}
 
 // ---------- montage scenes (t = local frame 0..24, fractional) ----------
 const SCENES = [
   // 1 — mustard, green zigzag ribbon, striped baubles
   t => {
-    bg(C.mustard);
+    bgGrad();
     const rib = [[-250, 2150], [420, 1180], [150, 1110], [760, 320], [520, 260], [1350, -400]];
-    ribbon(rib, 0, outExpo(seg(t, -6, 16)), 300, tex("green", -20, 1.3), "miter");
+    ribbon(rib, 0, outExpo(seg(t, -6, 16)), 300, tex("navyT", -20, 1.3), "miter");
     outlineStar(300, 330, 120, .2 + t * .01, pop(t, 2, 7), C.white, 5, 1);
     outlineStar(880, 980, 80, -.3, pop(t, 6, 7), C.white, 5, 2);
     for (const [x, y, r, d] of [[170, 620, 20, 3], [950, 420, 26, 5], [620, 1500, 22, 8], [90, 1180, 18, 10], [980, 1320, 24, 4], [470, 820, 16, 11]])
       fillStar(x, y, r, .3, pop(t, d, 6) * (1 + .12 * Math.sin(t * .8 + d)), C.cream);
     const sw = Math.sin(t * .35) * .06;
-    bauble(250, 1420, 250, -.25 + sw * 2, ss(t, -3, 9, .4), { base: C.cream, cap: C.mustard, loop: C.white,
-      paint: r => stripes(.5, r * .42, r * .2, C.orangeRed, -t * 4) });
-    bauble(840, 1720, 300, .2 - sw * 2, ss(t, 1, 9, .4), { base: C.orangeRed, cap: C.cream,
-      paint: r => stripes(-.45, r * .36, r * .15, C.cream, t * 4) });
-    bauble(860, 560, 150, .15 + sw * 3, ss(t, 4, 8, .45), { base: C.cream, cap: C.white,
-      paint: r => stripes(.6, r * .45, r * .2, C.orangeRed) });
+    bauble(250, 1420, 250, -.25 + sw * 2, ss(t, -3, 9, .4), { base: C.white, cap: C.sky, loop: C.white,
+      paint: r => stripes(.5, r * .42, r * .2, C.blue, -t * 4) });
+    bauble(840, 1720, 300, .2 - sw * 2, ss(t, 1, 9, .4), { base: C.navy, cap: C.white,
+      paint: r => stripes(-.45, r * .36, r * .15, C.sky, t * 4) });
+    bauble(860, 560, 150, .15 + sw * 3, ss(t, 4, 8, .45), { base: C.white, cap: C.white,
+      paint: r => stripes(.6, r * .45, r * .2, C.coral) });
     sparkle(700, 1150, 60, pop(t, 9, 5) * (.8 + .2 * Math.sin(t)), C.white, 4);
   },
   // 2 — orange-red, purple band, stacked gifts
   t => {
-    bg(C.orangeRed);
-    ribbon([[-300, 1780], [1400, 820]], 0, outExpo(seg(t, -4, 12)), 560, tex("purple", -29, 1.2), "miter");
-    outlineStar(170, 1620, 110, -.2, pop(t, 6, 7), "#A57CFF", 5, 3);
-    outlineStar(900, 1000, 70, .3, pop(t, 3, 7), "#A57CFF", 5, 4);
+    bg(C.sky);
+    ribbon([[-300, 1780], [1400, 820]], 0, outExpo(seg(t, -4, 12)), 560, tex("navyT", -29, 1.2), "miter");
+    outlineStar(170, 1620, 110, -.2, pop(t, 6, 7), C.sky, 5, 3);
+    outlineStar(900, 1000, 70, .3, pop(t, 3, 7), C.white, 5, 4);
     for (const [x, y, r, d] of [[140, 520, 22, 2], [980, 400, 20, 6], [80, 980, 16, 9], [930, 1500, 24, 4]]) fillStar(x, y, r, 0, pop(t, d, 6), C.cream);
     const y1 = tt => lerp(-400, 720, back(seg(tt, -3, 9), 2.4)), y2 = tt => lerp(2300, 1300, back(seg(tt, 0, 9), 2.4));
-    gift(500, y1(t), 560, 470, -.16 + .5 * (1 - outCubic(seg(t, -3, 12))), ssMove(y1, t, 1.3), { body: C.mustard, bow: C.mustard, lid: "#F59E16",
-      paint: (w, h) => wavyLines(-w / 2, w / 2, -h * .3, h / 2, 6, C.white, 4, 7, 5) });
-    gift(560, y2(t), 600, 400, .12 - .45 * (1 - outCubic(seg(t, 0, 12))), ssMove(y2, t, 1.3), { body: C.cream, bow: C.cream, lid: C.white,
-      paint: (w, h) => { ctx.fillStyle = C.orangeRed; for (let k = 0; k < 6; k++) ctx.fillRect(-w / 2, -h / 2 + 60 + k * 58, w, 26); } });
-    tree(890, 1720, 360, back(seg(t, 5, 8)), .08, { color: C.cream, trunk: C.cream });
+    gift(500, y1(t), 560, 470, -.16 + .5 * (1 - outCubic(seg(t, -3, 12))), ssMove(y1, t, 1.3), { body: C.white, bow: C.mustard, lid: C.ice,
+      paint: (w, h) => wavyLines(-w / 2, w / 2, -h * .3, h / 2, 6, C.mid, 4, 7, 5) });
+    gift(560, y2(t), 600, 400, .12 - .45 * (1 - outCubic(seg(t, 0, 12))), ssMove(y2, t, 1.3), { body: C.blue, bow: C.white, lid: C.navy,
+      paint: (w, h) => { ctx.fillStyle = C.white; for (let k = 0; k < 6; k++) ctx.fillRect(-w / 2, -h / 2 + 60 + k * 58, w, 26); } });
+    tree(890, 1720, 360, back(seg(t, 5, 8)), .08, { color: C.white, trunk: C.white });
   },
   // 3 — purple, orange zigzag, green tree
   t => {
-    bg(C.purple);
+    bg(C.navy);
     const rib = [[1400, 2200], [700, 1380], [1050, 1300], [420, 560], [820, 480], [260, -300]];
-    ribbon(rib, 0, outExpo(seg(t, -2, 18)), 330, tex("orange", 35, 1.2), "miter");
+    ribbon(rib, 0, outExpo(seg(t, -2, 18)), 330, tex("sky", 35, 1.2), "miter");
     const sy = elastic(seg(t, -1, 16));
-    tree(470, 1650, 1250, sy, Math.sin(t * .3) * .03, { color: C.green, trunk: "#6FAE18", garland: C.white });
-    tree(890, 1800, 520, elastic(seg(t, 6, 14)), .1, { color: C.green, trunk: "#6FAE18", garland: C.white });
+    tree(470, 1650, 1250, sy, Math.sin(t * .3) * .03, { color: C.teal, trunk: "#5FB3A6", garland: C.white });
+    tree(890, 1800, 520, elastic(seg(t, 6, 14)), .1, { color: C.white, trunk: C.white, garland: C.mid });
     fillStar(475, 1650 - 1250 * 1.0 * sy, 80, .1, pop(t, 10, 6), C.mustard);
   },
   // 4 — pink, white snowflake, confetti
   t => {
-    bg(C.pink);
-    const g = rng(44), cols = ["#FF8FB5", "#00A99D", "#FF8A3D", "#FFB7CE"];
+    bg(C.mid);
+    const g = rng(44), cols = [C.sky, C.white, C.pale, C.pink];
     for (let i = 0; i < 46; i++) {
       const side = i % 4; let x = g() * W, y = g() * H;
       if (side === 0) y = g() * 220; else if (side === 1) y = H - g() * 220; else if (side === 2) x = g() * 160; else x = W - g() * 160;
@@ -361,15 +365,15 @@ const SCENES = [
   },
   // 5 — indigo, swinging bauble filled by orange ribbon
   t => {
-    bg(C.indigo);
+    bgGrad(C.navy, C.blue);
     const drop = elastic(seg(t, -3, 18)), sw = Math.sin(t * .45) * .2 * (1 - seg(t, 0, 24) * .5);
-    ctx.strokeStyle = C.cream; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(540, -50); ctx.lineTo(540 + Math.sin(sw) * 0, lerp(-500, 470, drop)); ctx.stroke();
+    ctx.strokeStyle = C.pale; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(540, -50); ctx.lineTo(540 + Math.sin(sw) * 0, lerp(-500, 470, drop)); ctx.stroke();
     ctx.save(); ctx.translate(540, -50); ctx.rotate(sw); ctx.translate(-540, 50);
     const yb = tt => lerp(-200, 1050, elastic(seg(tt, -3, 18)));
-    bauble(540, yb(t), 430, 0, ssMove(yb, t, 1.4), { base: C.orangeRed, cap: C.orangeRed, loop: C.orangeRed, paint: r => {
+    bauble(540, yb(t), 430, 0, ssMove(yb, t, 1.4), { base: C.white, cap: C.white, loop: C.white, paint: r => {
       const rib = [[-520, 380], [-120, -260], [40, 40], [420, -480], [200, 520], [560, -120]];
-      ribbon(rib, 0, outExpo(seg(t, 3, 14)), 190, tex("orange", 30, 1.1), "miter");
-      for (const [x, y, d] of [[-200, 140, 6], [180, -60, 8], [80, 260, 10], [-80, -230, 12], [300, 200, 9]]) fillStar(x, y, 24, 0, pop(t, d, 5), C.cream);
+      ribbon(rib, 0, outExpo(seg(t, 3, 14)), 190, tex("sky", 30, 1.1), "miter");
+      for (const [x, y, d] of [[-200, 140, 6], [180, -60, 8], [80, 260, 10], [-80, -230, 12], [300, 200, 9]]) fillStar(x, y, 24, 0, pop(t, d, 5), d % 2 ? C.mustard : C.blue);
     } });
     ctx.restore();
     outlineStar(180, 1480, 100, -.2, pop(t, 8, 7), C.white, 5, 5);
@@ -377,95 +381,95 @@ const SCENES = [
   },
   // 6 — off-white, red textured zigzag, yellow band, little tree
   t => {
-    bg(C.offwhite);
-    ribbon([[1300, 900], [600, 2100]], 0, outExpo(seg(t, 0, 12)), 210, tex("peach", 10), "miter");
-    ribbon([[1250, 300], [820, 1050]], 0, outExpo(seg(t, 3, 12)), 160, tex("peach", 10), "miter");
+    bg(C.ice);
+    ribbon([[1300, 900], [600, 2100]], 0, outExpo(seg(t, 0, 12)), 210, tex("sky", 10), "miter");
+    ribbon([[1250, 300], [820, 1050]], 0, outExpo(seg(t, 3, 12)), 160, tex("sky", 10), "miter");
     const rib = [[-200, 1800], [230, 560], [420, 1380], [700, 480], [880, 1280], [1350, 300]];
-    ribbon(rib, 0, outExpo(seg(t, -4, 16)), 250, tex("red", -15, 1.2), "round");
+    ribbon(rib, 0, outExpo(seg(t, -4, 16)), 250, tex("vtb", -15, 1.2), "round");
     ribbon([[-200, 1420], [1300, 1680]], 0, outExpo(seg(t, 2, 12)), 170, C.mustard, "miter");
-    tree(560, lerp(1560, 1545, 1), 300, back(seg(t, 8, 8)), .1, { color: C.mustard, trunk: C.mustard });
-    withT(540, 470, Math.sin(t * .5) * .3, ss(t, 5, 8, .45), () => { ctx.fillStyle = C.red; starPath(0, 0, 70, 32, 0, 5); ctx.fill(); });
+    tree(560, lerp(1560, 1545, 1), 300, back(seg(t, 8, 8)), .1, { color: C.navy, trunk: C.navy });
+    withT(540, 470, Math.sin(t * .5) * .3, ss(t, 5, 8, .45), () => { ctx.fillStyle = C.pink; starPath(0, 0, 70, 32, 0, 5); ctx.fill(); });
   },
   // 7 — off-white, blue ribbon arms lifting gifts
   t => {
-    bg(C.offwhite);
+    bg(C.ice);
     const up = outCubic(seg(t, -2, 22)) * 260;
     const rib = [[-200, 2150], [420, 1400], [80, 1280], [560, 560 - up * .5]];
-    ribbon(rib, 0, outExpo(seg(t, -3, 14)), 230, tex("blue", 20, 1.2), "miter");
-    ribbon([[1300, 2150], [820, 1250]], 0, outExpo(seg(t, 0, 12)), 120, tex("peach", 20), "butt");
-    ctx.fillStyle = "#FFC2A8";
+    ribbon(rib, 0, outExpo(seg(t, -3, 14)), 230, tex("vtb", 20, 1.2), "miter");
+    ribbon([[1300, 2150], [820, 1250]], 0, outExpo(seg(t, 0, 12)), 120, tex("sky", 20), "butt");
+    ctx.fillStyle = C.pale;
     ctx.save(); ctx.translate(560, 560 - up * .5); ctx.rotate(.5); ctx.beginPath(); ctx.roundRect(-55, -120, 110, 170, 40); ctx.fill(); ctx.restore();
-    gift(820, lerp(1500, 1120 - up * .3, back(seg(t, 1, 10))), 230, 200, .06 + Math.sin(t * .5) * .15, ssMove(tt => lerp(1500, 1120, back(seg(tt, 1, 10))), t, 1.4), { body: "#FF3D5A", bow: "#FF3D5A", lid: "#F0284A" });
-    gift(500, lerp(900, 460 - up * .5, back(seg(t, -1, 10))), 260, 230, -.25 + Math.sin(t * .4) * .12, ssMove(tt => lerp(900, 460, back(seg(tt, -1, 10))), t, 1.4), { body: "#11B4EE", bow: "#11B4EE", lid: "#0A9ED6" });
-    gift(780, lerp(-400, 150 - up * .2, back(seg(t, 3, 10))), 300, 240, .2 + .6 * (1 - outCubic(seg(t, 3, 10))), ssMove(tt => lerp(-400, 150, back(seg(tt, 3, 10))), t, 1.4), { body: C.orange, bow: C.mustard, lid: "#F07A10" });
-    gift(240, lerp(-400, 200, back(seg(t, 6, 10))), 200, 170, -.3 - .6 * (1 - outCubic(seg(t, 6, 10))), ssMove(tt => lerp(-400, 200, back(seg(tt, 6, 10))), t, 1.4), { body: C.mustard, bow: C.orange });
+    gift(820, lerp(1500, 1120 - up * .3, back(seg(t, 1, 10))), 230, 200, .06 + Math.sin(t * .5) * .15, ssMove(tt => lerp(1500, 1120, back(seg(tt, 1, 10))), t, 1.4), { body: C.pink, bow: C.pink, lid: "#C4447A" });
+    gift(500, lerp(900, 460 - up * .5, back(seg(t, -1, 10))), 260, 230, -.25 + Math.sin(t * .4) * .12, ssMove(tt => lerp(900, 460, back(seg(tt, -1, 10))), t, 1.4), { body: C.sky, bow: C.blue, lid: C.mid });
+    gift(780, lerp(-400, 150 - up * .2, back(seg(t, 3, 10))), 300, 240, .2 + .6 * (1 - outCubic(seg(t, 3, 10))), ssMove(tt => lerp(-400, 150, back(seg(tt, 3, 10))), t, 1.4), { body: C.blue, bow: C.mustard, lid: C.navy });
+    gift(240, lerp(-400, 200, back(seg(t, 6, 10))), 200, 170, -.3 - .6 * (1 - outCubic(seg(t, 6, 10))), ssMove(tt => lerp(-400, 200, back(seg(tt, 6, 10))), t, 1.4), { body: C.mustard, bow: C.blue, lid: "#E0B246" });
   },
   // 8 — giant red snowflake, kaleidoscope zoom
   t => {
-    bg(C.white);
+    bg(C.sky);
     const s = lerp(.75, 1.15, outCubic(seg(t, -4, 28)));
-    snowflake(540, 960, 1150, .15 + t * .018 - .5 * (1 - outExpo(seg(t, -2, 12))), s, "#FF3B30", 170);
-    snowflake(540, 960, 520, -.3 - t * .03, s, "#FF3B30", 90);
+    snowflake(540, 960, 1150, .15 + t * .018 - .5 * (1 - outExpo(seg(t, -2, 12))), s, C.blue, 170);
+    snowflake(540, 960, 520, -.3 - t * .03, s, C.white, 90);
   },
   // 9 — white, blue S-ribbon and small snowflakes
   t => {
     bg(C.white);
     const rib = [[1350, 230], [160, 360], [950, 760], [120, 900], [950, 1320], [150, 1460], [980, 1830], [-200, 2050]];
-    ribbon(rib, 0, outExpo(seg(t, -5, 17)), 250, tex("blue", -5, 1.2), "miter");
-    snowflake(760, 560, 95, t * .15, ss(t, 4, 8, .45), "#12A6DE", 16);
-    snowflake(220, 1180, 130, -t * .13, ss(t, 7, 8, .45), "#12A6DE", 20);
-    snowflake(860, 1640, 80, t * .16, ss(t, 10, 8, .45), "#12A6DE", 14);
+    ribbon(rib, 0, outExpo(seg(t, -5, 17)), 250, tex("vtb", -5, 1.2), "miter");
+    snowflake(760, 560, 95, t * .15, ss(t, 4, 8, .45), C.mid, 16);
+    snowflake(220, 1180, 130, -t * .13, ss(t, 7, 8, .45), C.mid, 20);
+    snowflake(860, 1640, 80, t * .16, ss(t, 10, 8, .45), C.mid, 14);
   },
   // 10 — dark teal, hanging baubles on strings
   t => {
-    bg(C.teal);
+    bgGrad(C.navy, C.blue);
     const hang = (x, top, len, r, d, fn) => {
       const k = elastic(seg(t, d, 18)), sw = Math.sin((t - d) * .4) * .3 * (1 - k * .6);
       ctx.save(); ctx.translate(x, top); ctx.rotate(sw);
       const Lf = tt => lerp(-r * 3, len, elastic(seg(tt, d, 18))), L = Lf(t);
-      ctx.strokeStyle = "#E8E2D6"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, L - r * 1.3); ctx.stroke();
+      ctx.strokeStyle = C.pale; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, L - r * 1.3); ctx.stroke();
       fn(L, ssMove(Lf, t, 1.4)); ctx.restore();
     };
-    hang(800, -40, 780, 210, 2, (L, s) => bauble(0, L, 210, 0, s, { base: C.gold, cap: "#EEE6D6", loop: "#EEE6D6",
-      paint: r => { ctx.fillStyle = tex("gold", 45, 1); ctx.fillRect(-r, -r, 2 * r, 2 * r); ctx.fillStyle = tex("gold", -45, 1); ctx.globalAlpha = .5; ctx.fillRect(-r, -r, 2 * r, 2 * r); ctx.globalAlpha = 1; } }));
-    hang(200, -40, 520, 150, 5, (L, s) => bauble(0, L, 150, 0, s, { base: "#1F8A6B", cap: "#EEE6D6", loop: "#EEE6D6",
-      paint: r => stripes(.4, r * .5, r * .16, C.cream) }));
-    hang(520, -40, 1060, 300, -2, (L, s) => bauble(0, L, 300, 0, s, { base: "#F2433A", cap: "#EEE6D6", loop: "#EEE6D6", paint: r => {
+    hang(800, -40, 780, 210, 2, (L, s) => bauble(0, L, 210, 0, s, { base: C.mustard, cap: C.ice, loop: C.ice,
+      paint: r => { ctx.fillStyle = tex("mustardT", 45, 1); ctx.fillRect(-r, -r, 2 * r, 2 * r); ctx.fillStyle = tex("mustardT", -45, 1); ctx.globalAlpha = .5; ctx.fillRect(-r, -r, 2 * r, 2 * r); ctx.globalAlpha = 1; } }));
+    hang(200, -40, 520, 150, 5, (L, s) => bauble(0, L, 150, 0, s, { base: C.teal, cap: C.ice, loop: C.ice,
+      paint: r => stripes(.4, r * .5, r * .16, C.white) }));
+    hang(520, -40, 1060, 300, -2, (L, s) => bauble(0, L, 300, 0, s, { base: C.sky, cap: C.ice, loop: C.ice, paint: r => {
       ctx.strokeStyle = C.white; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = r * .09;
       ctx.beginPath(); ctx.arc(0, 0, r * .78, -2.6, -1.9); ctx.stroke();
       const sq = spline([[-r, r * .2], [-r * .4, -r * .1], [-r * .3, r * .4], [r * .1, -r * .2], [r * .15, r * .5], [r * .55, -r * .1], [r * .9, r * .3]], 14);
-      ribbon(sq, 0, outCubic(seg(t, 6, 14)), r * .09, C.white, "round", "round");
+      ribbon(sq, 0, outCubic(seg(t, 6, 14)), r * .09, C.blue, "round", "round");
     } }));
-    sparkle(930, 600, 70, pop(t, 10, 5) * (.8 + .2 * Math.sin(t * 1.3)), "#F6D58B", 4);
-    sparkle(330, 1000, 45, pop(t, 13, 5), "#F6D58B", 3);
+    sparkle(930, 600, 70, pop(t, 10, 5) * (.8 + .2 * Math.sin(t * 1.3)), C.white, 4);
+    sparkle(330, 1000, 45, pop(t, 13, 5), C.white, 3);
   },
   // 11 — candy canes and holly on navy/sage
   t => {
-    bg(C.offwhite);
+    bg(C.ice);
     withT(300, 300, -.3 + t * .01, back(seg(t, -4, 12)), () => { ctx.fillStyle = C.navy; ctx.beginPath(); ctx.ellipse(0, 0, 700, 520, .4, 0, 7); ctx.fill(); });
-    holly(820, 760, 900, -.7 + t * .02, ss(t, -3, 11, .3), C.sage);
-    holly(260, 1500, 1000, .6 - t * .02, ss(t, 0, 11, .3), C.sage);
-    holly(900, 1700, 700, 2.4 + t * .02, ss(t, 4, 11, .3), "#5E9C68");
+    holly(820, 760, 900, -.7 + t * .02, ss(t, -3, 11, .3), C.teal);
+    holly(260, 1500, 1000, .6 - t * .02, ss(t, 0, 11, .3), C.sky);
+    holly(900, 1700, 700, 2.4 + t * .02, ss(t, 4, 11, .3), C.mid);
     const c1 = canePts(420, 900, 1.25, -.5), c2 = canePts(700, 1250, 1.1, .7, -1);
     ribbon(c1, 0, outExpo(seg(t, -2, 14)), 100, caneStripes(-30), "round", "butt");
     ribbon(c2, 0, outExpo(seg(t, 3, 14)), 92, caneStripes(30), "round", "butt");
-    for (const [x, y, d] of [[640, 560, 6], [690, 610, 8], [980, 1000, 9], [200, 1080, 11], [250, 1130, 12]]) dot(x, y, 34 * pop(t, d, 5), "#E2312E");
+    for (const [x, y, d] of [[640, 560, 6], [690, 610, 8], [980, 1000, 9], [200, 1080, 11], [250, 1130, 12]]) dot(x, y, 34 * pop(t, d, 5), C.coral);
   },
   // 12 — sand, black & striped baubles, dry brush scribbles, gift, pink ribbon
   t => {
-    bg(C.sand);
-    ribbon([[1300, 300], [700, 1000], [1100, 1100], [500, 2000]], 0, outExpo(seg(t, -2, 14)), 190, tex("pinkR", 40, 1.1), "miter");
+    bg(C.pale);
+    ribbon([[1300, 300], [700, 1000], [1100, 1100], [500, 2000]], 0, outExpo(seg(t, -2, 14)), 190, tex("pinkT", 40, 1.1), "miter");
     // fringe
-    ctx.strokeStyle = "#FF9A1F"; ctx.lineWidth = 10; ctx.lineCap = "round";
+    ctx.strokeStyle = C.mustard; ctx.lineWidth = 10; ctx.lineCap = "round";
     for (let i = 0; i < 9; i++) { const x = 760 + i * 30, l = 260 * outCubic(seg(t, i * .5, 10)); ctx.beginPath(); ctx.moveTo(x, -10); ctx.quadraticCurveTo(x + 14 * Math.sin(t * .3 + i), l * .5, x - 6, l); ctx.stroke(); }
     // dry-brush scribble block
     const sc = outExpo(seg(t, 0, 12));
     ctx.save(); ctx.beginPath(); ctx.rect(0, 1920 - 900 * sc, 1080, 900); ctx.clip();
-    ctx.translate(60, 1500); ctx.rotate(-1.35); ctx.fillStyle = tex("ink", 0, 1.3); ctx.fillRect(-480, -40, 900, 380); ctx.restore();
-    bauble(350, lerp(-300, 700, back(seg(t, -3, 10))), 290, -.1 + Math.sin(t * .4) * .15, ssMove(tt => lerp(-300, 700, back(seg(tt, -3, 10))), t, 1.4), { base: C.ink, cap: C.ink, loop: C.ink });
-    bauble(760, lerp(2300, 1130, back(seg(t, -1, 11))), 250, .5 - Math.sin(t * .35) * .2, ssMove(tt => lerp(2300, 1130, back(seg(tt, -1, 11))), t, 1.4), { base: C.ink, cap: C.ink, loop: C.ink,
-      paint: r => { ctx.fillStyle = tex("inkBlue", 65, 1.1); ctx.fillRect(-r, -r, 2 * r, 2 * r); } });
-    gift(720, 1560, 260, 220, -.2 + .2 * Math.sin(t * .4), ss(t, 4, 9, .45), { body: C.mustard, bow: C.mustard, lid: "#F5A21C" });
+    ctx.translate(60, 1500); ctx.rotate(-1.35); ctx.fillStyle = tex("inkNavy", 0, 1.3); ctx.fillRect(-480, -40, 900, 380); ctx.restore();
+    bauble(350, lerp(-300, 700, back(seg(t, -3, 10))), 290, -.1 + Math.sin(t * .4) * .15, ssMove(tt => lerp(-300, 700, back(seg(tt, -3, 10))), t, 1.4), { base: C.navy, cap: C.navy, loop: C.navy });
+    bauble(760, lerp(2300, 1130, back(seg(t, -1, 11))), 250, .5 - Math.sin(t * .35) * .2, ssMove(tt => lerp(2300, 1130, back(seg(tt, -1, 11))), t, 1.4), { base: C.navy, cap: C.navy, loop: C.navy,
+      paint: r => { ctx.fillStyle = tex("navySky", 65, 1.1); ctx.fillRect(-r, -r, 2 * r, 2 * r); } });
+    gift(720, 1560, 260, 220, -.2 + .2 * Math.sin(t * .4), ss(t, 4, 9, .45), { body: C.blue, bow: C.mustard, lid: C.navy });
   },
 ];
 
@@ -476,8 +480,8 @@ const LOGO_FIRST = 16, LOGO_LAST = 60;
 const WORDS = [["MERRY", 1180, 300], ["CHRISTMAS", 1440, 255]];
 const CONDENSE = .7;
 function endCard(t) {
-  bg(C.orangeRed);
-  // three purple brush bands (echoing the logo's three lines) sweep in, then drift
+  bgGrad();
+  // three navy brush bands (echoing the logo's three lines) sweep in, then drift
   const drift = t * .35;
   const bands = [
     { p: [[-300, 640], [1400, 60]], w: 250, d: -2 },
@@ -486,13 +490,13 @@ function endCard(t) {
   ];
   for (const b of bands) {
     const pts = b.p.map(([x, y]) => [x + drift, y - drift * .3]);
-    ribbon(pts, 0, outExpo(seg(t, b.d, 13)), b.w, tex("lilac", -19, 1.25, drift, 0), "miter");
+    ribbon(pts, 0, outExpo(seg(t, b.d, 13)), b.w, tex("navyT", -19, 1.25, drift, 0), "miter");
   }
   // small dots + stars
   outlineStar(930, 1000, 70, .25 + t * .006, pop(t, 34, 8), C.cream, 5, 7);
   outlineStar(170, 1640, 52, -.2, pop(t, 44, 8), C.cream, 4, 8);
   for (const [x, y, r, d] of [[160, 430, 18, 20], [930, 560, 22, 24], [110, 1150, 14, 30], [960, 1720, 20, 40], [560, 1760, 14, 48]])
-    fillStar(x, y, r, 0, pop(t, d, 6) * (1 + .15 * Math.sin(t * .5 + d)), C.cream);
+    fillStar(x, y, r, 0, pop(t, d, 6) * (1 + .15 * Math.sin(t * .5 + d)), d === 24 ? C.mustard : d === 40 ? C.pink : C.white);
   // logo animation, scaled up; it begins with the bands
   const lf = Math.round(clamp(LOGO_FIRST + (t - 4), LOGO_FIRST, LOGO_LAST));
   const img = LOGO[lf - LOGO_FIRST];
@@ -536,7 +540,7 @@ const STEP = 2.5;                      // poses held for 2–3 frames: animated 
 const q = t => Math.floor(t / STEP + 1e-6) * STEP;
 // paint-stroke wipe that covers the end of a shot and peels off the start of the next one
 const WIPE_AT = new Set([0, 2, 4, 6, 8, 10, 11]);
-const WIPE_TEX = ["purple", "orange", "pinkR", "red", "blue", "green", "orange", "lilac", "red", "purple", "orange", "lilac"];
+const WIPE_TEX = ["sky", "navyT", "vtb", "navyT", "sky", "navyT", "coralT", "navyT", "vtb", "navyT", "pinkT", "navyT"];
 const WIPE_PTS = [[-600, -350], [1700, 250], [-600, 760], [1700, 1300], [-600, 1820], [1700, 2400]];
 function wipe(k, a, b) {
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -545,7 +549,7 @@ function wipe(k, a, b) {
 }
 // streaking stars and flecks that zip across every shot
 function zips(t, i) {
-  const g = rng(i * 101 + 3), cols = [C.cream, C.white, C.mustard, C.cream];
+  const g = rng(i * 101 + 3), cols = [C.white, C.white, C.mustard, C.pale];
   for (let k = 0; k < 5; k++) {
     const y0 = 200 + g() * (H - 400), dir = g() < .5 ? 1 : -1, d = g() * 14, spd = 150 + g() * 140, size = 12 + g() * 16, sl = (g() - .5) * .6;
     if (t < d) continue;
