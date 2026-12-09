@@ -27,6 +27,7 @@
 // textures, then the VTB logo animation and hand-set MERRY CHRISTMAS lettering.
 // ---------------------------------------------------------------------------
 const W = 1080, H = 1920, FPS = 30;
+let ALPHA = "";                        // "full"/"logo": no background, for compositing over other footage
 const SC = 24;                         // frames per montage scene (0.8 s, as in the reference)
 const cv = document.getElementById("c"), ctx = cv.getContext("2d");
 
@@ -305,7 +306,7 @@ function holly(x, y, L, rot, s, color) {
     ctx.fillStyle = color; ctx.fill();
   });
 }
-function bg(color) { ctx.fillStyle = color; ctx.fillRect(-1000, -1000, W + 2000, H + 2000); }
+function bg(color) { if (ALPHA) return; ctx.fillStyle = color; ctx.fillRect(-1000, -1000, W + 2000, H + 2000); }
 function bgGrad(top = C.blue, bottom = C.sky) {   // the VTB brand gradient
   const g = ctx.createLinearGradient(0, -400, 0, H + 300); g.addColorStop(0, top); g.addColorStop(1, bottom);
   bg(g);
@@ -485,7 +486,6 @@ const LOGO = [];                       // logo animation strip frames 16..60 (10
 const LOGO_FIRST = 16, LOGO_LAST = 60;
 // ALPHA: render the outro with no background, for compositing over other footage.
 // "full" keeps the brush bands, stars and zips; "logo" keeps only the logo.
-let ALPHA = "";
 function endCard(t) {
   if (!ALPHA) bgGrad();
   if (ALPHA === "logo") return drawLogo(t);

@@ -6,6 +6,7 @@
 //   node xmas/render.mjs --outro-alpha   → the outro only, transparent background, as ProRes 4444 with alpha:
 //                                          out/vtb-christmas-outro-alpha.mov (bands, stars and logo)
 //                                          out/vtb-christmas-outro-logo-alpha.mov (logo only)
+//   node xmas/render.mjs --scene1-alpha  → scene 1 only, transparent background: out/vtb-christmas-scene1-alpha.mov
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import http from "node:http";
@@ -41,7 +42,17 @@ const grab = async f => Buffer.from(await page.evaluate(f => {
   window.FILM.renderFrame(f); return document.getElementById("c").toDataURL("image/png").split(",")[1];
 }, f), "base64");
 
-if (args.includes("--outro-alpha")) {
+if (args.includes("--scene1-alpha")) {
+  // scene 1 (striped baubles + navy ribbon, 0.8 s) with a transparent background
+  await page.evaluate(() => window.FILM.setAlpha("full"));
+  const mov = path.join(OUT, "vtb-christmas-scene1-alpha.mov");
+  const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-f", "image2pipe", "-c:v", "png", "-i", "-",
+    "-c:v", "prores_ks", "-profile:v", "4", "-pix_fmt", "yuva444p10le", "-alpha_bits", "16", "-vendor", "apl0", mov], { stdio: ["pipe", "inherit", "inherit"] });
+  for (let f = 0; f < 24; f++) { const buf = await grab(f); if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once("drain", r)); }
+  ff.stdin.end(); await new Promise(r => ff.on("close", r));
+  await page.evaluate(() => window.FILM.setAlpha(""));
+  console.log("wrote", mov);
+} else if (args.includes("--outro-alpha")) {
   const { MONTAGE, END_LEN } = await page.evaluate(() => window.FILM);
   for (const [mode, name] of [["full", "vtb-christmas-outro-alpha"], ["logo", "vtb-christmas-outro-logo-alpha"]]) {
     await page.evaluate(m => window.FILM.setAlpha(m), mode);
