@@ -56,7 +56,7 @@ if (arg("--frames")) {
   const wav = path.join(OUT, "xmas-sfx.wav");
   execFileSync("python3", ["-I", path.join(DIR, "sfx.py"), wav, String(FRAMES / FPS)], { stdio: "inherit" });
   const mp4 = path.join(OUT, "vtb-christmas-1080x1920-30fps.mp4");
-  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", mov, "-i", wav, "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-pix_fmt", "yuv420p",
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", mov, "-i", wav, "-c:v", "libx264", "-preset", "slow", "-crf", "21", "-pix_fmt", "yuv420p",
     "-movflags", "+faststart", "-c:a", "aac", "-b:a", "192k", "-shortest", mp4], { stdio: "inherit" });
   fs.unlinkSync(wav);
   if (!args.includes("--prores")) fs.unlinkSync(mov);
