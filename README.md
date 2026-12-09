@@ -66,7 +66,7 @@ The voiceover still says **səhiyyə işçiləri**, while the screen says **neft
 
 **Camera (v4), as in the reference:** every shot opens framed high on its composition (`CAM_TOP`, 560 px), drops fast to the middle, keeps sinking, then speeds downward into a hard cut. The next shot opens high again. There are no wipes.
 
-**Colour (v3):** VTB blues lead: the brand gradient `#0250BF → #67C6FF`, plus navy `#04378F`, mid `#2C86DD`, ice `#E6F4FF` and white. Accents appear only in small doses: teal `#82CDC1`, mustard `#EEC459`, coral `#EB6B50` and pink `#DB5187`. They show up on a gift, a star, berries, a ribbon and one or two wipes. Plum `#621F5D` is in `C` but unused. Its swatch is labelled `#28abe2`, but the swatch itself is plum. The end card sits on the VTB gradient with navy brush bands.
+**Colour (v3):** VTB blues lead: the brand gradient `#0250BF → #67C6FF`, plus navy `#04378F`, mid `#2C86DD`, ice `#E6F4FF` and white. Accents appear only in small doses: teal `#82CDC1`, mustard `#EEC459`, coral `#EB6B50` and pink `#DB5187`. They show up on a gift, a star, berries, a ribbon and the confetti. Plum `#621F5D` is in `C` but unused. Its swatch is labelled `#28abe2`, but the swatch itself is plum. The end card sits on the VTB gradient with navy brush bands.
 
 **Look (v2, painterly):** flat shapes, saturated colour fields and dry-brush streak textures, rendered through a painterly pass: an SVG displacement filter that "boils" the edges (it changes every pose), bristle brush strokes in soft-light, and paper grain in multiply (`post()` in `xmas.html`).
 
