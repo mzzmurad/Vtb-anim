@@ -1,6 +1,5 @@
 # Soft synthesised SFX for the Christmas reveal: a sleigh-bell shake and swish on
-# every cut, a whoosh for the brush bands, a chime for the logo and small plucks
-# for the letters. A guide track only: replace it with the licensed music.
+# every cut, a whoosh for the brush bands, and a chime for the logo. A guide track only: replace it with the licensed music.
 #   python3 xmas/sfx.py out.wav 13.4
 import sys, wave
 import numpy as np
@@ -55,9 +54,6 @@ add(swish(.5, 400, 3000) * 1.4, MONTAGE - .02)                    # bands
 for j, f in enumerate([523.25, 659.25, 783.99, 1046.5]):           # logo chime
     add(tone(f, 2.2, .7) * .06, MONTAGE + 1.05 + j * .05, pan=(j - 1.5) * .2)
 add(bells(.8) * 1.5, MONTAGE + 1.1)
-for k in range(14):                                                # letters
-    add(tone(1568 * (1.06 ** (k % 5)), .25, .05) * .035, MONTAGE + (30 + k * 1.6) / FPS, pan=(k / 13 - .5) * .6)
-
 mix = mix[: int(SR * dur)]
 mix /= max(1e-9, np.abs(mix).max()) / 0.7
 with wave.open(out, "wb") as w:

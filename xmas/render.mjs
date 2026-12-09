@@ -15,7 +15,7 @@ const DIR = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(DIR, "..", "out");
 const args = process.argv.slice(2);
 const arg = f => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : null; };
-const STILLS = { "01-baubles": 14, "03-tree": 62, "05-bauble": 110, "08-snowflake": 182, "10-hanging": 230, "12-sand": 280, "13-logo": 360, "14-endcard": 401 };
+const STILLS = { "01-baubles": 14, "03-tree": 62, "05-bauble": 110, "08-snowflake": 182, "10-hanging": 230, "12-sand": 280, "13-logo": 316, "14-endcard": 385 };
 
 const MIME = { ".html": "text/html", ".woff2": "font/woff2", ".png": "image/png", ".js": "text/javascript" };
 const server = http.createServer((req, res) => {

@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <title>VTB — Merry Christmas logo reveal</title>
 <style>
-  @font-face { font-family: "Londrina"; font-weight: 900; src: url("fonts/londrina-solid-latin-900-normal.woff2") format("woff2"); }
   html, body { margin: 0; background: #111; color: #ddd; font: 13px system-ui, sans-serif; }
   #wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; }
   canvas { height: calc(100vh - 70px); aspect-ratio: 9 / 16; background: #000; }
@@ -299,9 +298,9 @@ function holly(x, y, L, rot, s, color) {
     ctx.fillStyle = color; ctx.fill();
   });
 }
-function bg(color) { ctx.fillStyle = color; ctx.fillRect(-200, -200, W + 400, H + 400); }
+function bg(color) { ctx.fillStyle = color; ctx.fillRect(-400, -1000, W + 800, H + 1800); }
 function bgGrad(top = C.blue, bottom = C.sky) {   // the VTB brand gradient
-  const g = ctx.createLinearGradient(0, -100, 0, H + 100); g.addColorStop(0, top); g.addColorStop(1, bottom);
+  const g = ctx.createLinearGradient(0, -400, 0, H + 300); g.addColorStop(0, top); g.addColorStop(1, bottom);
   bg(g);
 }
 
@@ -310,7 +309,7 @@ const SCENES = [
   // 1 — mustard, green zigzag ribbon, striped baubles
   t => {
     bgGrad();
-    const rib = [[-250, 2150], [420, 1180], [150, 1110], [760, 320], [520, 260], [1350, -400]];
+    const rib = [[-250, 2150], [420, 1180], [150, 1110], [760, 320], [520, 260], [1760, -730]];
     ribbon(rib, 0, outExpo(seg(t, -6, 16)), 300, tex("navyT", -20, 1.3), "miter");
     outlineStar(300, 330, 120, .2 + t * .01, pop(t, 2, 7), C.white, 5, 1);
     outlineStar(880, 980, 80, -.3, pop(t, 6, 7), C.white, 5, 2);
@@ -342,7 +341,7 @@ const SCENES = [
   // 3 — purple, orange zigzag, green tree
   t => {
     bg(C.navy);
-    const rib = [[1400, 2200], [700, 1380], [1050, 1300], [420, 560], [820, 480], [260, -300]];
+    const rib = [[1400, 2200], [700, 1380], [1050, 1300], [420, 560], [820, 480], [40, -610]];
     ribbon(rib, 0, outExpo(seg(t, -2, 18)), 330, tex("sky", 35, 1.2), "miter");
     const sy = elastic(seg(t, -1, 16));
     tree(470, 1650, 1250, sy, Math.sin(t * .3) * .03, { color: C.teal, trunk: "#5FB3A6", garland: C.white });
@@ -367,8 +366,8 @@ const SCENES = [
   t => {
     bgGrad(C.navy, C.blue);
     const drop = elastic(seg(t, -3, 18)), sw = Math.sin(t * .45) * .2 * (1 - seg(t, 0, 24) * .5);
-    ctx.strokeStyle = C.pale; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(540, -50); ctx.lineTo(540 + Math.sin(sw) * 0, lerp(-500, 470, drop)); ctx.stroke();
-    ctx.save(); ctx.translate(540, -50); ctx.rotate(sw); ctx.translate(-540, 50);
+    ctx.strokeStyle = C.pale; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(540, -900); ctx.lineTo(540 + Math.sin(sw) * 0, lerp(-500, 470, drop)); ctx.stroke();
+    ctx.save(); ctx.translate(540, -900); ctx.rotate(sw * .45); ctx.translate(-540, 900);
     const yb = tt => lerp(-200, 1050, elastic(seg(tt, -3, 18)));
     bauble(540, yb(t), 430, 0, ssMove(yb, t, 1.4), { base: C.white, cap: C.white, loop: C.white, paint: r => {
       const rib = [[-520, 380], [-120, -260], [40, 40], [420, -480], [200, 520], [560, -120]];
@@ -414,7 +413,7 @@ const SCENES = [
   // 9 — white, blue S-ribbon and small snowflakes
   t => {
     bg(C.white);
-    const rib = [[1350, 230], [160, 360], [950, 760], [120, 900], [950, 1320], [150, 1460], [980, 1830], [-200, 2050]];
+    const rib = [[1300, -560], [140, -170], [1350, 230], [160, 360], [950, 760], [120, 900], [950, 1320], [150, 1460], [980, 1830], [-200, 2050]];
     ribbon(rib, 0, outExpo(seg(t, -5, 17)), 250, tex("vtb", -5, 1.2), "miter");
     snowflake(760, 560, 95, t * .15, ss(t, 4, 8, .45), C.mid, 16);
     snowflake(220, 1180, 130, -t * .13, ss(t, 7, 8, .45), C.mid, 20);
@@ -424,17 +423,17 @@ const SCENES = [
   t => {
     bgGrad(C.navy, C.blue);
     const hang = (x, top, len, r, d, fn) => {
-      const k = elastic(seg(t, d, 18)), sw = Math.sin((t - d) * .4) * .3 * (1 - k * .6);
+      const k = elastic(seg(t, d, 18)), sw = Math.sin((t - d) * .4) * .1 * (1 - k * .6);
       ctx.save(); ctx.translate(x, top); ctx.rotate(sw);
       const Lf = tt => lerp(-r * 3, len, elastic(seg(tt, d, 18))), L = Lf(t);
       ctx.strokeStyle = C.pale; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, L - r * 1.3); ctx.stroke();
       fn(L, ssMove(Lf, t, 1.4)); ctx.restore();
     };
-    hang(800, -40, 780, 210, 2, (L, s) => bauble(0, L, 210, 0, s, { base: C.mustard, cap: C.ice, loop: C.ice,
+    hang(800, -900, 1640, 210, 2, (L, s) => bauble(0, L, 210, 0, s, { base: C.mustard, cap: C.ice, loop: C.ice,
       paint: r => { ctx.fillStyle = tex("mustardT", 45, 1); ctx.fillRect(-r, -r, 2 * r, 2 * r); ctx.fillStyle = tex("mustardT", -45, 1); ctx.globalAlpha = .5; ctx.fillRect(-r, -r, 2 * r, 2 * r); ctx.globalAlpha = 1; } }));
-    hang(200, -40, 520, 150, 5, (L, s) => bauble(0, L, 150, 0, s, { base: C.teal, cap: C.ice, loop: C.ice,
+    hang(200, -900, 1380, 150, 5, (L, s) => bauble(0, L, 150, 0, s, { base: C.teal, cap: C.ice, loop: C.ice,
       paint: r => stripes(.4, r * .5, r * .16, C.white) }));
-    hang(520, -40, 1060, 300, -2, (L, s) => bauble(0, L, 300, 0, s, { base: C.sky, cap: C.ice, loop: C.ice, paint: r => {
+    hang(520, -900, 1920, 300, -2, (L, s) => bauble(0, L, 300, 0, s, { base: C.sky, cap: C.ice, loop: C.ice, paint: r => {
       ctx.strokeStyle = C.white; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = r * .09;
       ctx.beginPath(); ctx.arc(0, 0, r * .78, -2.6, -1.9); ctx.stroke();
       const sq = spline([[-r, r * .2], [-r * .4, -r * .1], [-r * .3, r * .4], [r * .1, -r * .2], [r * .15, r * .5], [r * .55, -r * .1], [r * .9, r * .3]], 14);
@@ -461,7 +460,7 @@ const SCENES = [
     ribbon([[1300, 300], [700, 1000], [1100, 1100], [500, 2000]], 0, outExpo(seg(t, -2, 14)), 190, tex("pinkT", 40, 1.1), "miter");
     // fringe
     ctx.strokeStyle = C.mustard; ctx.lineWidth = 10; ctx.lineCap = "round";
-    for (let i = 0; i < 9; i++) { const x = 760 + i * 30, l = 260 * outCubic(seg(t, i * .5, 10)); ctx.beginPath(); ctx.moveTo(x, -10); ctx.quadraticCurveTo(x + 14 * Math.sin(t * .3 + i), l * .5, x - 6, l); ctx.stroke(); }
+    for (let i = 0; i < 9; i++) { const x = 760 + i * 30, l = 260 * outCubic(seg(t, i * .5, 10)); ctx.beginPath(); ctx.moveTo(x, -700); ctx.quadraticCurveTo(x + 14 * Math.sin(t * .3 + i), l * .5, x - 6, l); ctx.stroke(); }
     // dry-brush scribble block
     const sc = outExpo(seg(t, 0, 12));
     ctx.save(); ctx.beginPath(); ctx.rect(0, 1920 - 900 * sc, 1080, 900); ctx.clip();
@@ -473,63 +472,37 @@ const SCENES = [
   },
 ];
 
-// ---------- end card: logo + MERRY CHRISTMAS ----------
-const END_LEN = 114;                   // 3.8 s
+// ---------- end card: the VTB logo, centred ----------
+const END_LEN = 102;                   // 3.4 s
 const LOGO = [];                       // logo animation strip frames 16..60 (1080×130 each, cropped at y=895)
 const LOGO_FIRST = 16, LOGO_LAST = 60;
-const WORDS = [["MERRY", 1180, 300], ["CHRISTMAS", 1440, 255]];
-const CONDENSE = .7;
 function endCard(t) {
   bgGrad();
-  // three navy brush bands (echoing the logo's three lines) sweep in, then drift
+  // navy brush bands (echoing the logo's three lines) sweep in above and below the logo, then drift
   const drift = t * .35;
   const bands = [
-    { p: [[-300, 640], [1400, 60]], w: 250, d: -2 },
-    { p: [[-300, 1500], [1400, 900]], w: 200, d: 2 },
-    { p: [[-300, 2120], [1400, 1500]], w: 280, d: 5 },
+    { p: [[-300, 760], [1400, 160]], w: 230, d: -2 },
+    { p: [[-300, 1800], [1400, 1200]], w: 210, d: 2 },
+    { p: [[-300, 2250], [1400, 1650]], w: 260, d: 5 },
   ];
   for (const b of bands) {
     const pts = b.p.map(([x, y]) => [x + drift, y - drift * .3]);
     ribbon(pts, 0, outExpo(seg(t, b.d, 13)), b.w, tex("navyT", -19, 1.25, drift, 0), "miter");
   }
-  // small dots + stars
-  outlineStar(930, 1000, 70, .25 + t * .006, pop(t, 34, 8), C.cream, 5, 7);
-  outlineStar(170, 1640, 52, -.2, pop(t, 44, 8), C.cream, 4, 8);
-  for (const [x, y, r, d] of [[160, 430, 18, 20], [930, 560, 22, 24], [110, 1150, 14, 30], [960, 1720, 20, 40], [560, 1760, 14, 48]])
-    fillStar(x, y, r, 0, pop(t, d, 6) * (1 + .15 * Math.sin(t * .5 + d)), d === 24 ? C.mustard : d === 40 ? C.pink : C.white);
-  // logo animation, scaled up; it begins with the bands
+  // stars around the logo
+  outlineStar(880, 760, 64, .25 + t * .006, ss(t, 30, 8, .45), C.white, 5, 7);
+  outlineStar(200, 1170, 50, -.2, ss(t, 36, 8, .45), C.white, 4, 8);
+  for (const [x, y, r, d] of [[160, 430, 18, 20], [930, 560, 22, 24], [120, 900, 14, 30], [960, 1260, 20, 34], [560, 1500, 14, 40], [330, 700, 12, 44]])
+    fillStar(x, y, r, 0, pop(t, d, 6) * (1 + .15 * Math.sin(t * .5 + d)), d === 24 ? C.mustard : d === 34 ? C.pink : C.white);
+  // the supplied logo animation, scaled up and centred; it lands with a squash
   const lf = Math.round(clamp(LOGO_FIRST + (t - 4), LOGO_FIRST, LOGO_LAST));
   const img = LOGO[lf - LOGO_FIRST];
-  const S = 1.95, lx = (t - 26) / 8, lk = lx > 0 ? .2 * Math.exp(-lx * 1.8) * Math.sin(lx * 8) : 0;
+  const S = 2.25, lx = (t - 26) / 8, lk = lx > 0 ? .2 * Math.exp(-lx * 1.8) * Math.sin(lx * 8) : 0;
   if (img && img.complete) {
     const b = rng(BOIL * 3 + 1);
-    ctx.save(); ctx.translate(540 + (b() - .5) * 4, 760 + lk * 60); ctx.rotate((b() - .5) * .012); ctx.scale(S * (1 + lk * .6), S * (1 - lk));
+    ctx.save(); ctx.translate(540 + (b() - .5) * 4, 960 + lk * 60); ctx.rotate((b() - .5) * .012); ctx.scale(S * (1 + lk * .6), S * (1 - lk));
     ctx.drawImage(img, -540, -65);
     ctx.restore();
-  }
-  // lettering: letters pop in one by one, slightly irregular like hand lettering
-  ctx.font = "900 200px Londrina"; ctx.textBaseline = "alphabetic"; ctx.textAlign = "center";
-  let k = 0;
-  for (const [word, y, size] of WORDS) {
-    ctx.font = `900 ${size}px Londrina`;
-    const letters = [...word], g = rng(word.length * 31);
-    const widths = letters.map(ch => ctx.measureText(ch).width * CONDENSE * .93);
-    const total = widths.reduce((a, b) => a + b, 0);
-    let x = 540 - total / 2;
-    letters.forEach((ch, i) => {
-      const jr = (g() - .5) * .14, jy = (g() - .5) * size * .1, js = (i === 0 ? 1.18 : .88 + g() * .2);
-      const d = 32 + k * 1.6, yf = tt => y + jy - 520 * (1 - back(seg(tt, d, 6), 1.7));
-      const bb = rng(k * 7 + BOIL), b = bb(), b2 = bb();
-      if (t >= d) {
-        const [sx, sy] = ssMove(yf, t, 1.6), pr = seg(t, d, 6);
-        ctx.save(); ctx.translate(x + widths[i] / 2 + (b2 - .5) * 6, yf(t) + size * .35);
-        ctx.rotate(jr + (1 - outCubic(pr)) * (i % 2 ? -.6 : .6) + (b - .5) * .07); ctx.scale(js * CONDENSE * sx * (1 + (b2 - .5) * .05), js * sy);
-        ctx.translate(0, -size * .35);
-        ctx.fillStyle = C.cream; ctx.fillText(ch, 0, size * .35);
-        ctx.restore();
-      }
-      x += widths[i]; k++;
-    });
   }
 }
 
@@ -538,15 +511,6 @@ const MONTAGE = SCENES.length * SC;
 const FRAMES = MONTAGE + END_LEN;
 const STEP = 2.5;                      // poses held for 2–3 frames: animated at 12 fps for a choppy, hand-made feel
 const q = t => Math.floor(t / STEP + 1e-6) * STEP;
-// paint-stroke wipe that covers the end of a shot and peels off the start of the next one
-const WIPE_AT = new Set([0, 2, 4, 6, 8, 10, 11]);
-const WIPE_TEX = ["sky", "navyT", "vtb", "navyT", "sky", "navyT", "coralT", "navyT", "vtb", "navyT", "pinkT", "navyT"];
-const WIPE_PTS = [[-600, -350], [1700, 250], [-600, 760], [1700, 1300], [-600, 1820], [1700, 2400]];
-function wipe(k, a, b) {
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ribbon(WIPE_PTS, a, b, 940, tex(WIPE_TEX[k], -16, 1.6), "miter");
-  ctx.restore();
-}
 // streaking stars and flecks that zip across every shot
 function zips(t, i) {
   const g = rng(i * 101 + 3), cols = [C.white, C.white, C.mustard, C.pale];
@@ -563,10 +527,15 @@ function zips(t, i) {
     ctx.restore();
   }
 }
-function camera(t, step, dir, amt = 1) {
-  const kick = 1 - elastic(seg(t, 0, 10)), sh = rng(step * 31 + 7), shake = 16 * Math.exp(-t / 5) * amt;
-  const z = 1.03 + .05 * outCubic(t / SC) + .24 * kick * amt, r = dir * .12 * kick * amt;
-  ctx.translate(W / 2 + (sh() - .5) * shake * 2, H / 2 + (sh() - .5) * shake * 2); ctx.scale(z, z); ctx.rotate(r); ctx.translate(-W / 2, -H / 2);
+// The reference's camera: every shot opens framed high on the composition, drops fast to the
+// middle, keeps sinking, then speeds downward into a hard cut, and the next shot opens high again.
+const CAM_TOP = 560;                   // how far above the middle each shot opens (px)
+function camera(t, step, end = false) {
+  const open = CAM_TOP * (1 - outCubic(seg(t, 0, 10)));
+  const sink = end ? 0 : 150 * (t / SC) + 300 * inOut(seg(t, SC - 7, 7)) ** 2;
+  const sh = rng(step * 31 + 7), shake = 10 * Math.exp(-t / 4);
+  ctx.translate(W / 2 + (sh() - .5) * shake, H / 2 + open - sink + (sh() - .5) * shake);
+  ctx.scale(1.04, 1.04); ctx.translate(-W / 2, -H / 2);
 }
 function drawFrame(f) {
   const step = Math.floor(f / STEP + 1e-6);
@@ -574,18 +543,15 @@ function drawFrame(f) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (f < MONTAGE) {
     const i = Math.min(SCENES.length - 1, Math.floor(f / SC)), t = q(f - i * SC);
-    camera(t, step, i % 2 ? -1 : 1);
+    camera(t, step);
     SCENES[i](t); zips(t, i);
-    if (WIPE_AT.has(i) && t >= SC - 5) wipe(i, 0, inOut(seg(t, SC - 5, 3.5)) * .85);
-    if (i > 0 && WIPE_AT.has(i - 1) && t < 5) wipe(i - 1, lerp(.35, 1, outCubic(seg(t, 0, 5))), 1);
   } else {
     const t = q(f - MONTAGE);
-    camera(t, step, 1, .8);
-    // second kick when the logo lands
+    camera(t, step, true);
+    // a small kick when the logo lands
     const k2 = t >= 26 ? 1 - elastic(seg(t, 26, 10)) : 0;
-    ctx.translate(W / 2, H / 2); ctx.scale(1 + .06 * k2, 1 + .06 * k2); ctx.translate(-W / 2, -H / 2);
+    ctx.translate(W / 2, H / 2); ctx.scale(1 + .05 * k2, 1 + .05 * k2); ctx.translate(-W / 2, -H / 2);
     endCard(t); zips(t, 12);
-    if (t < 5) wipe(11, lerp(.35, 1, outCubic(seg(t, 0, 5))), 1);
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
@@ -649,7 +615,6 @@ window.filmReady = (async () => {
   await Promise.all([...Array(LOGO_LAST - LOGO_FIRST + 1)].map((_, i) => new Promise(res => {
     const im = new Image(); im.onload = res; im.onerror = res; im.src = `logo/${String(LOGO_FIRST + i).padStart(3, "0")}.png`; LOGO[i] = im;
   })));
-  await document.fonts.load('900 200px "Londrina"');
   return true;
 })();
 if (params.has("render")) document.body.classList.add("render");
