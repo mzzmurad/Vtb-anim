@@ -511,7 +511,7 @@ function endCard(t) {
 function drawLogo(t) {
   const lf = Math.round(clamp(LOGO_FIRST + (t - 4), LOGO_FIRST, LOGO_LAST));
   const img = LOGO[lf - LOGO_FIRST];
-  const S = 2.25, lx = (t - 26) / 8, lk = lx > 0 ? .2 * Math.exp(-lx * 1.8) * Math.sin(lx * 8) : 0;
+  const S = 1.5, lx = (t - 26) / 8, lk = lx > 0 ? .2 * Math.exp(-lx * 1.8) * Math.sin(lx * 8) : 0;
   if (img && img.complete) {
     const b = rng(BOIL * 3 + 1);
     ctx.save(); ctx.translate(540 + (b() - .5) * 4, 960 + lk * 60); ctx.rotate((b() - .5) * .012); ctx.scale(S * (1 + lk * .6), S * (1 - lk));
