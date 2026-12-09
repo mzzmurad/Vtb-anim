@@ -60,6 +60,7 @@ The voiceover still says **səhiyyə işçiləri**, while the screen says **neft
 | `out/xmas-style-frames/*.png` | 8 style frames |
 | `xmas/xmas.html` | The animation, drawn in code (2D canvas). Serve the folder and open it to play or scrub; `?f=300` opens on a frame |
 | `xmas/render.mjs` | `node xmas/render.mjs` renders the MP4 and the stills (about 3.5 min). Also `--frames 0,30` and `--prores` (keeps a ProRes master) |
+| `out/vtb-christmas-outro-alpha.mov`, `out/vtb-christmas-outro-logo-alpha.mov` | The 3.4 s outro alone with a transparent background (ProRes 4444 with alpha), for laying over any footage. The first has the brush bands, stars, zips and logo; the second has only the logo. Made with `node xmas/render.mjs --outro-alpha` and not committed, since `*.mov` is git-ignored. Preview in a browser with `xmas.html?alpha` or `?alpha=logo` |
 | `xmas/logo/` | The supplied white VTB logo animation (frames 16–60, 1080×130 strip), played 2.25× and centred on the end card |
 
 **Structure**, following the reference's rhythm: 12 flat-illustration scenes with a hard cut every 0.8 s (0–9.6 s), then the end card (9.6–13.0 s). On the end card, navy brush bands sweep in above and below while the VTB logo animation plays in the middle of the frame and lands with a squash. There is no lettering.

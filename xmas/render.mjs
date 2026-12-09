@@ -2,7 +2,10 @@
 //
 //   node xmas/render.mjs                 → out/vtb-christmas-1080x1920-30fps.mp4 (+ style frames)
 //   node xmas/render.mjs --frames 0,30   → just those frames as PNGs in out/check/
-//   node xmas/render.mjs --prores        → also a ProRes 4444 .mov (large; not committed)
+//   node xmas/render.mjs --prores        → also a ProRes 422 HQ master .mov (large; not committed)
+//   node xmas/render.mjs --outro-alpha   → the outro only, transparent background, as ProRes 4444 with alpha:
+//                                          out/vtb-christmas-outro-alpha.mov (bands, stars and logo)
+//                                          out/vtb-christmas-outro-logo-alpha.mov (logo only)
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import http from "node:http";
@@ -38,7 +41,22 @@ const grab = async f => Buffer.from(await page.evaluate(f => {
   window.FILM.renderFrame(f); return document.getElementById("c").toDataURL("image/png").split(",")[1];
 }, f), "base64");
 
-if (arg("--frames")) {
+if (args.includes("--outro-alpha")) {
+  const { MONTAGE, END_LEN } = await page.evaluate(() => window.FILM);
+  for (const [mode, name] of [["full", "vtb-christmas-outro-alpha"], ["logo", "vtb-christmas-outro-logo-alpha"]]) {
+    await page.evaluate(m => window.FILM.setAlpha(m), mode);
+    const mov = path.join(OUT, `${name}.mov`);
+    const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-f", "image2pipe", "-c:v", "png", "-i", "-",
+      "-c:v", "prores_ks", "-profile:v", "4", "-pix_fmt", "yuva444p10le", "-alpha_bits", "16", "-vendor", "apl0", mov], { stdio: ["pipe", "inherit", "inherit"] });
+    for (let f = MONTAGE; f < MONTAGE + END_LEN; f++) {
+      const buf = await grab(f);
+      if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once("drain", r));
+    }
+    ff.stdin.end(); await new Promise(r => ff.on("close", r));
+    console.log("wrote", mov);
+  }
+  await page.evaluate(() => window.FILM.setAlpha(""));
+} else if (arg("--frames")) {
   const dir = path.join(OUT, "check"); fs.mkdirSync(dir, { recursive: true });
   for (const f of arg("--frames").split(",").map(Number)) fs.writeFileSync(path.join(dir, `x${String(f).padStart(3, "0")}.png`), await grab(f));
 } else {

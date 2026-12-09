@@ -483,8 +483,12 @@ const SCENES = [
 const END_LEN = 102;                   // 3.4 s
 const LOGO = [];                       // logo animation strip frames 16..60 (1080×130 each, cropped at y=895)
 const LOGO_FIRST = 16, LOGO_LAST = 60;
+// ALPHA: render the outro with no background, for compositing over other footage.
+// "full" keeps the brush bands, stars and zips; "logo" keeps only the logo.
+let ALPHA = "";
 function endCard(t) {
-  bgGrad();
+  if (!ALPHA) bgGrad();
+  if (ALPHA === "logo") return drawLogo(t);
   // navy brush bands (echoing the logo's three lines) sweep in above and below the logo, then drift
   const drift = t * .35;
   const bands = [
@@ -501,7 +505,10 @@ function endCard(t) {
   outlineStar(200, 1170, 50, -.2, ss(t, 36, 8, .45), C.white, 4, 8);
   for (const [x, y, r, d] of [[160, 430, 18, 20], [930, 560, 22, 24], [120, 900, 14, 30], [960, 1260, 20, 34], [560, 1500, 14, 40], [330, 700, 12, 44]])
     fillStar(x, y, r, 0, pop(t, d, 6) * (1 + .15 * Math.sin(t * .5 + d)), d === 24 ? C.mustard : d === 34 ? C.pink : C.white);
-  // the supplied logo animation, scaled up and centred; it lands with a squash
+  drawLogo(t);
+}
+// the supplied logo animation, scaled up and centred; it lands with a squash
+function drawLogo(t) {
   const lf = Math.round(clamp(LOGO_FIRST + (t - 4), LOGO_FIRST, LOGO_LAST));
   const img = LOGO[lf - LOGO_FIRST];
   const S = 2.25, lx = (t - 26) / 8, lk = lx > 0 ? .2 * Math.exp(-lx * 1.8) * Math.sin(lx * 8) : 0;
@@ -550,6 +557,7 @@ function drawFrame(f) {
   const step = Math.floor(f / STEP + 1e-6);
   BOIL = step;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (ALPHA) ctx.clearRect(0, 0, W, H);
   if (f < MONTAGE) {
     const i = Math.min(SCENES.length - 1, Math.floor(f / SC)), t = q(f - i * SC);
     camera(t, step, DIRS[i]);
@@ -560,7 +568,7 @@ function drawFrame(f) {
     // a small kick when the logo lands
     const k2 = t >= 26 ? 1 - elastic(seg(t, 26, 10)) : 0;
     ctx.translate(W / 2, H / 2); ctx.scale(1 + .05 * k2, 1 + .05 * k2); ctx.translate(-W / 2, -H / 2);
-    endCard(t); zips(t, 12);
+    endCard(t); if (ALPHA !== "logo") zips(t, 12);
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
@@ -600,14 +608,18 @@ function buildPaint() {
     gg.putImageData(im, 0, 0); GRAIN.push(gc);
   }
 }
+const mask = mk(W, H), mctx = mask.getContext("2d");
 function post(step) {
-  bctx.drawImage(cv, 0, 0);
+  bctx.clearRect(0, 0, W, H); bctx.drawImage(cv, 0, 0);
   ctx.save();
+  if (ALPHA) ctx.clearRect(0, 0, W, H);
   ctx.filter = `url(#rough${step % NFX})`;
   ctx.drawImage(buf, -30, -30, W + 60, H + 60);
   ctx.filter = "none";
+  if (ALPHA) { mctx.clearRect(0, 0, W, H); mctx.drawImage(cv, 0, 0); }   // the graphics' own alpha
   ctx.globalCompositeOperation = "soft-light"; ctx.globalAlpha = .9; ctx.drawImage(PAINT[step % 3], 0, 0);
   ctx.globalCompositeOperation = "multiply"; ctx.globalAlpha = .55; ctx.drawImage(GRAIN[step % 3], 0, 0);
+  if (ALPHA) { ctx.globalCompositeOperation = "destination-in"; ctx.globalAlpha = 1; ctx.drawImage(mask, 0, 0); }   // paint stays on the graphics only
   ctx.restore();
 }
 function renderFrame(f) {
@@ -617,7 +629,7 @@ function renderFrame(f) {
 
 // ---------- boot ----------
 const params = new URLSearchParams(location.search);
-window.FILM = { FRAMES, FPS, renderFrame };
+window.FILM = { FRAMES, FPS, MONTAGE, END_LEN, renderFrame, setAlpha: m => { ALPHA = m || ""; } };
 window.filmReady = (async () => {
   buildTextures();
   buildPaint();
@@ -626,6 +638,7 @@ window.filmReady = (async () => {
   })));
   return true;
 })();
+if (params.has("alpha")) ALPHA = params.get("alpha") || "full";
 if (params.has("render")) document.body.classList.add("render");
 else window.filmReady.then(() => {
   const scrub = document.getElementById("scrub"), lbl = document.getElementById("lbl"), btn = document.getElementById("play");
