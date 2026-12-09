@@ -64,7 +64,7 @@ The voiceover still says **səhiyyə işçiləri**, while the screen says **neft
 
 **Structure**, following the reference's rhythm: 12 flat-illustration scenes with a hard cut every 0.8 s (0–9.6 s), then the end card (9.6–13.0 s). On the end card, navy brush bands sweep in above and below while the VTB logo animation plays in the middle of the frame and lands with a squash. There is no lettering.
 
-**Camera (v4), as in the reference:** every shot opens framed high on its composition (`CAM_TOP`, 560 px), drops fast to the middle, keeps sinking, then speeds downward into a hard cut. The next shot opens high again. There are no wipes.
+**Camera (v5), as in the reference:** every shot opens offset against its direction of travel, rushes to the centre, keeps drifting, then speeds off into a hard cut. The next shot opens offset again. The direction changes per shot (`DIRS`): down, right, left, up and diagonals, with a slight tilt on sideways moves. The offsets are `CAM_X` (470 px) and `CAM_Y` (560 px). There are no wipes. Ribbons whose ends sit off-frame are lengthened automatically so the camera never sees a cut end.
 
 **Colour (v3):** VTB blues lead: the brand gradient `#0250BF → #67C6FF`, plus navy `#04378F`, mid `#2C86DD`, ice `#E6F4FF` and white. Accents appear only in small doses: teal `#82CDC1`, mustard `#EEC459`, coral `#EB6B50` and pink `#DB5187`. They show up on a gift, a star, berries, a ribbon and the confetti. Plum `#621F5D` is in `C` but unused. Its swatch is labelled `#28abe2`, but the swatch itself is plum. The end card sits on the VTB gradient with navy brush bands.
 

@@ -131,8 +131,15 @@ function polyRange(pts, a, b) {        // sub-polyline between length fractions 
   out.push(at(lb));
   return out;
 }
-function ribbon(pts, a, b, width, style, join = "miter", cap = "butt") {
+const off = ([x, y]) => x < 0 || x > W || y < 0 || y > H;
+function extend(p, q, d = 700) { const l = Math.hypot(p[0] - q[0], p[1] - q[1]) || 1; return [p[0] + (p[0] - q[0]) / l * d, p[1] + (p[1] - q[1]) / l * d]; }
+function ribbon(pts, a, b, width, style, join = "miter", cap = "butt", ext = true) {
   if (b - a <= .001) return;
+  if (ext && pts.length > 1) {
+    const n = pts.length; pts = pts.slice();
+    if (off(pts[0])) pts[0] = extend(pts[0], pts[1]);
+    if (off(pts[n - 1])) pts[n - 1] = extend(pts[n - 1], pts[n - 2]);
+  }
   const q = polyRange(pts, clamp(a), clamp(b));
   ctx.beginPath(); q.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
   ctx.lineWidth = width; ctx.lineJoin = join; ctx.lineCap = cap; ctx.miterLimit = 12; ctx.strokeStyle = style; ctx.stroke();
@@ -298,7 +305,7 @@ function holly(x, y, L, rot, s, color) {
     ctx.fillStyle = color; ctx.fill();
   });
 }
-function bg(color) { ctx.fillStyle = color; ctx.fillRect(-400, -1000, W + 800, H + 1800); }
+function bg(color) { ctx.fillStyle = color; ctx.fillRect(-1000, -1000, W + 2000, H + 2000); }
 function bgGrad(top = C.blue, bottom = C.sky) {   // the VTB brand gradient
   const g = ctx.createLinearGradient(0, -400, 0, H + 300); g.addColorStop(0, top); g.addColorStop(1, bottom);
   bg(g);
@@ -437,7 +444,7 @@ const SCENES = [
       ctx.strokeStyle = C.white; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = r * .09;
       ctx.beginPath(); ctx.arc(0, 0, r * .78, -2.6, -1.9); ctx.stroke();
       const sq = spline([[-r, r * .2], [-r * .4, -r * .1], [-r * .3, r * .4], [r * .1, -r * .2], [r * .15, r * .5], [r * .55, -r * .1], [r * .9, r * .3]], 14);
-      ribbon(sq, 0, outCubic(seg(t, 6, 14)), r * .09, C.blue, "round", "round");
+      ribbon(sq, 0, outCubic(seg(t, 6, 14)), r * .09, C.blue, "round", "round", false);
     } }));
     sparkle(930, 600, 70, pop(t, 10, 5) * (.8 + .2 * Math.sin(t * 1.3)), C.white, 4);
     sparkle(330, 1000, 45, pop(t, 13, 5), C.white, 3);
@@ -450,8 +457,8 @@ const SCENES = [
     holly(260, 1500, 1000, .6 - t * .02, ss(t, 0, 11, .3), C.sky);
     holly(900, 1700, 700, 2.4 + t * .02, ss(t, 4, 11, .3), C.mid);
     const c1 = canePts(420, 900, 1.25, -.5), c2 = canePts(700, 1250, 1.1, .7, -1);
-    ribbon(c1, 0, outExpo(seg(t, -2, 14)), 100, caneStripes(-30), "round", "butt");
-    ribbon(c2, 0, outExpo(seg(t, 3, 14)), 92, caneStripes(30), "round", "butt");
+    ribbon(c1, 0, outExpo(seg(t, -2, 14)), 100, caneStripes(-30), "round", "butt", false);
+    ribbon(c2, 0, outExpo(seg(t, 3, 14)), 92, caneStripes(30), "round", "butt", false);
     for (const [x, y, d] of [[640, 560, 6], [690, 610, 8], [980, 1000, 9], [200, 1080, 11], [250, 1130, 12]]) dot(x, y, 34 * pop(t, d, 5), C.coral);
   },
   // 12 — sand, black & striped baubles, dry brush scribbles, gift, pink ribbon
@@ -527,15 +534,17 @@ function zips(t, i) {
     ctx.restore();
   }
 }
-// The reference's camera: every shot opens framed high on the composition, drops fast to the
-// middle, keeps sinking, then speeds downward into a hard cut, and the next shot opens high again.
-const CAM_TOP = 560;                   // how far above the middle each shot opens (px)
-function camera(t, step, end = false) {
-  const open = CAM_TOP * (1 - outCubic(seg(t, 0, 10)));
-  const sink = end ? 0 : 150 * (t / SC) + 300 * inOut(seg(t, SC - 7, 7)) ** 2;
-  const sh = rng(step * 31 + 7), shake = 10 * Math.exp(-t / 4);
-  ctx.translate(W / 2 + (sh() - .5) * shake, H / 2 + open - sink + (sh() - .5) * shake);
-  ctx.scale(1.04, 1.04); ctx.translate(-W / 2, -H / 2);
+// The reference's camera move, in a different direction for each shot: every shot opens offset
+// against its travel, rushes to the centre, keeps drifting the same way, then speeds off into a
+// hard cut, and the next shot opens offset again.
+const CAM_X = 470, CAM_Y = 560;        // opening offset (px)
+const DIRS = [[0, 1], [1, 0], [-1, 0], [0, 1], [0, -1], [.75, .75], [-1, 0], [1, 0], [0, 1], [-1, .35], [-.75, .75], [1, 0]];
+function camera(t, step, dir = [0, 1], end = false) {
+  const open = 1 - outCubic(seg(t, 0, 10));
+  const sink = end ? 0 : .27 * (t / SC) + .55 * inOut(seg(t, SC - 7, 7)) ** 2;
+  const k = open - sink, sh = rng(step * 31 + 7), shake = 10 * Math.exp(-t / 4);
+  ctx.translate(W / 2 + dir[0] * CAM_X * k + (sh() - .5) * shake, H / 2 + dir[1] * CAM_Y * k + (sh() - .5) * shake);
+  ctx.rotate(dir[0] * .035 * k); ctx.scale(1.04, 1.04); ctx.translate(-W / 2, -H / 2);
 }
 function drawFrame(f) {
   const step = Math.floor(f / STEP + 1e-6);
@@ -543,11 +552,11 @@ function drawFrame(f) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (f < MONTAGE) {
     const i = Math.min(SCENES.length - 1, Math.floor(f / SC)), t = q(f - i * SC);
-    camera(t, step);
+    camera(t, step, DIRS[i]);
     SCENES[i](t); zips(t, i);
   } else {
     const t = q(f - MONTAGE);
-    camera(t, step, true);
+    camera(t, step, [0, 1], true);
     // a small kick when the logo lands
     const k2 = t >= 26 ? 1 - elastic(seg(t, 26, 10)) : 0;
     ctx.translate(W / 2, H / 2); ctx.scale(1 + .05 * k2, 1 + .05 * k2); ctx.translate(-W / 2, -H / 2);
