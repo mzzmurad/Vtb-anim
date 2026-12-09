@@ -479,6 +479,7 @@ const SCENES = [
     gift(720, 1560, 260, 220, -.2 + .2 * Math.sin(t * .4), ss(t, 4, 9, .45), { body: C.blue, bow: C.mustard, lid: C.navy });
   },
 ];
+SCENES.unshift(...SCENES.splice(3, 1));    // the film opens on the snowflake shot
 
 // ---------- end card: the VTB logo, centred ----------
 const END_LEN = 102;                   // 3.4 s
@@ -622,14 +623,20 @@ function post(step) {
   if (ALPHA) { ctx.globalCompositeOperation = "destination-in"; ctx.globalAlpha = 1; ctx.drawImage(mask, 0, 0); }   // paint stays on the graphics only
   ctx.restore();
 }
+// INTRO_ALPHA: the opening snowflake shot has no background, so the film can be laid over
+// another video and hard-cut out of it at 0.8 s
+let INTRO_ALPHA = false;
 function renderFrame(f) {
+  const keep = ALPHA;
+  if (INTRO_ALPHA && f < SC) ALPHA = "full";
   drawFrame(f);
   post(Math.floor(f / STEP + 1e-6));
+  ALPHA = keep;
 }
 
 // ---------- boot ----------
 const params = new URLSearchParams(location.search);
-window.FILM = { FRAMES, FPS, MONTAGE, END_LEN, renderFrame, setAlpha: m => { ALPHA = m || ""; } };
+window.FILM = { FRAMES, FPS, MONTAGE, END_LEN, renderFrame, setAlpha: m => { ALPHA = m || ""; }, setIntroAlpha: on => { INTRO_ALPHA = !!on; } };
 window.filmReady = (async () => {
   buildTextures();
   buildPaint();
@@ -638,6 +645,7 @@ window.filmReady = (async () => {
   })));
   return true;
 })();
+if (params.has("intro-alpha")) INTRO_ALPHA = true;
 if (params.has("alpha")) ALPHA = params.get("alpha") || "full";
 if (params.has("render")) document.body.classList.add("render");
 else window.filmReady.then(() => {

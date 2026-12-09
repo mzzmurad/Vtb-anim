@@ -6,7 +6,8 @@
 //   node xmas/render.mjs --outro-alpha   → the outro only, transparent background, as ProRes 4444 with alpha:
 //                                          out/vtb-christmas-outro-alpha.mov (bands, stars and logo)
 //                                          out/vtb-christmas-outro-logo-alpha.mov (logo only)
-//   node xmas/render.mjs --scene1-alpha  → scene 1 only, transparent background: out/vtb-christmas-scene1-alpha.mov
+//   node xmas/render.mjs --scene1-alpha  → the opening snowflake shot only, transparent: out/vtb-christmas-intro-snowflake-alpha.mov
+//   node xmas/render.mjs --intro-alpha   → the whole film with a transparent opening shot (ProRes 4444): out/vtb-christmas-intro-alpha.mov
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import http from "node:http";
@@ -19,7 +20,7 @@ const DIR = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(DIR, "..", "out");
 const args = process.argv.slice(2);
 const arg = f => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : null; };
-const STILLS = { "01-baubles": 14, "03-tree": 62, "05-bauble": 110, "08-snowflake": 182, "10-hanging": 230, "12-sand": 280, "13-logo": 316, "14-endcard": 385 };
+const STILLS = { "01-snowflake": 14, "02-baubles": 38, "04-tree": 86, "05-bauble": 110, "08-giant-snowflake": 182, "10-hanging": 230, "12-sand": 280, "13-logo": 316, "14-endcard": 385 };
 
 const MIME = { ".html": "text/html", ".woff2": "font/woff2", ".png": "image/png", ".js": "text/javascript" };
 const server = http.createServer((req, res) => {
@@ -42,10 +43,22 @@ const grab = async f => Buffer.from(await page.evaluate(f => {
   window.FILM.renderFrame(f); return document.getElementById("c").toDataURL("image/png").split(",")[1];
 }, f), "base64");
 
-if (args.includes("--scene1-alpha")) {
+if (args.includes("--intro-alpha")) {
+  await page.evaluate(() => window.FILM.setIntroAlpha(true));
+  const mov = path.join(OUT, "vtb-christmas-intro-alpha.mov");
+  const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-f", "image2pipe", "-c:v", "png", "-i", "-",
+    "-c:v", "prores_ks", "-profile:v", "4", "-pix_fmt", "yuva444p10le", "-alpha_bits", "16", "-qscale:v", "10", "-vendor", "apl0", mov], { stdio: ["pipe", "inherit", "inherit"] });
+  for (let f = 0; f < FRAMES; f++) { const buf = await grab(f); if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once("drain", r)); }
+  ff.stdin.end(); await new Promise(r => ff.on("close", r));
+  await page.evaluate(() => window.FILM.setIntroAlpha(false));
+  // the guide SFX as a separate file, to lay under it in the edit
+  const wav = path.join(OUT, "vtb-christmas-sfx.wav");
+  execFileSync("python3", ["-I", path.join(DIR, "sfx.py"), wav, String(FRAMES / FPS)], { stdio: "inherit" });
+  console.log("wrote", mov, "and", wav);
+} else if (args.includes("--scene1-alpha")) {
   // scene 1 (striped baubles + navy ribbon, 0.8 s) with a transparent background
   await page.evaluate(() => window.FILM.setAlpha("full"));
-  const mov = path.join(OUT, "vtb-christmas-scene1-alpha.mov");
+  const mov = path.join(OUT, "vtb-christmas-intro-snowflake-alpha.mov");
   const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-f", "image2pipe", "-c:v", "png", "-i", "-",
     "-c:v", "prores_ks", "-profile:v", "4", "-pix_fmt", "yuva444p10le", "-alpha_bits", "16", "-vendor", "apl0", mov], { stdio: ["pipe", "inherit", "inherit"] });
   for (let f = 0; f < 24; f++) { const buf = await grab(f); if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once("drain", r)); }
