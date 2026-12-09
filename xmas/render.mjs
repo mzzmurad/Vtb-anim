@@ -47,7 +47,7 @@ if (args.includes("--intro-alpha")) {
   await page.evaluate(() => window.FILM.setIntroAlpha(true));
   const mov = path.join(OUT, "vtb-christmas-intro-alpha.mov");
   const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-f", "image2pipe", "-c:v", "png", "-i", "-",
-    "-c:v", "prores_ks", "-profile:v", "4", "-pix_fmt", "yuva444p10le", "-alpha_bits", "16", "-qscale:v", "10", "-vendor", "apl0", mov], { stdio: ["pipe", "inherit", "inherit"] });
+    "-c:v", "prores_ks", "-profile:v", "4", "-pix_fmt", "yuva444p10le", "-alpha_bits", "16", "-qscale:v", "13", "-vendor", "apl0", mov], { stdio: ["pipe", "inherit", "inherit"] });
   for (let f = 0; f < FRAMES; f++) { const buf = await grab(f); if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once("drain", r)); }
   ff.stdin.end(); await new Promise(r => ff.on("close", r));
   await page.evaluate(() => window.FILM.setIntroAlpha(false));
