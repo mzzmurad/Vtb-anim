@@ -18,6 +18,7 @@
 <body>
 <div id="wrap">
   <canvas id="c" width="1080" height="1920"></canvas>
+  <svg width="0" height="0" style="position:absolute"><defs id="fx"></defs></svg>
   <div id="ui"><button id="play">Pause</button><input id="scrub" type="range" min="0" value="0"><span id="lbl"></span></div>
 </div>
 <script>
@@ -166,7 +167,25 @@ function sparkle(x, y, R, s, color = "#F6D58B", lw = 3) {
   }
 }
 function dot(x, y, r, color) { if (r <= 0) return; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = color; ctx.fill(); }
-function withT(x, y, rot, s, fn) { if (s <= 0) return; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); fn(); ctx.restore(); }
+function withT(x, y, rot, s, fn) {
+  const [sx, sy] = Array.isArray(s) ? s : [s, s];
+  if (sx <= 0 || sy <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sx, sy); fn(); ctx.restore();
+}
+// squash & stretch for a pop-in: stretched while it shoots out, then a squashy wobble as it settles
+function ss(t, a, d = 8, amt = .32) {
+  const x = (t - a) / d; if (x <= 0) return [0, 0];
+  const p = back(x, 2.6);
+  const st = x < .55 ? amt * Math.sin(Math.PI * x / .55) : 0;
+  const wob = x >= .55 ? -amt * 1.2 * Math.exp(-(x - .55) * 2.6) * Math.sin((x - .55) * 11) : 0;
+  const k = st + wob; return [p * (1 - k * .65), p * (1 + k)];
+}
+// squash & stretch from a vertical motion curve: stretch with speed, squash on hard braking
+function ssMove(yf, t, amt = 1) {
+  const v = yf(t + .5) - yf(t - .5), a = yf(t + 1) - 2 * yf(t) + yf(t - 1), sv = Math.sign(v) || 1;
+  const k = (clamp(Math.abs(v) / 110, 0, .4) - clamp(-a * sv / 16, 0, .28)) * amt;
+  return [1 - k * .6, 1 + k];
+}
 
 // stripes across a clipped shape (axis-aligned in local space, rotated by ang)
 function stripes(ang, period, width, color, off = 0, span = 1400) {
@@ -233,7 +252,7 @@ function snowflake(x, y, R, rot, s, color, lw, grow = 1) {
 }
 function tree(x, baseY, h, sy, rot, o) {
   if (sy <= 0) return;
-  ctx.save(); ctx.translate(x, baseY); ctx.rotate(rot); ctx.scale(1, sy);
+  ctx.save(); ctx.translate(x, baseY); ctx.rotate(rot); ctx.scale(clamp(1 / Math.sqrt(Math.max(sy, .5)), .78, 1.35), sy);
   const w = h * .62;
   ctx.fillStyle = o.trunk; ctx.fillRect(-h * .03, -h * .16, h * .06, h * .16);
   const tiers = [[-h * .14, w * .5, h * .42], [-h * .44, w * .4, h * .34], [-h * .7, w * .28, h * .3]];
@@ -294,11 +313,11 @@ const SCENES = [
     for (const [x, y, r, d] of [[170, 620, 20, 3], [950, 420, 26, 5], [620, 1500, 22, 8], [90, 1180, 18, 10], [980, 1320, 24, 4], [470, 820, 16, 11]])
       fillStar(x, y, r, .3, pop(t, d, 6) * (1 + .12 * Math.sin(t * .8 + d)), C.cream);
     const sw = Math.sin(t * .35) * .06;
-    bauble(250, 1420, 250, -.25 + sw, pop(t, -2, 8), { base: C.cream, cap: C.mustard, loop: C.white,
+    bauble(250, 1420, 250, -.25 + sw * 2, ss(t, -3, 9, .4), { base: C.cream, cap: C.mustard, loop: C.white,
       paint: r => stripes(.5, r * .42, r * .2, C.orangeRed, -t * 4) });
-    bauble(840, 1720, 300, .2 - sw, pop(t, 1, 8), { base: C.orangeRed, cap: C.cream,
+    bauble(840, 1720, 300, .2 - sw * 2, ss(t, 1, 9, .4), { base: C.orangeRed, cap: C.cream,
       paint: r => stripes(-.45, r * .36, r * .15, C.cream, t * 4) });
-    bauble(860, 560, 150, .15 + sw, pop(t, 4, 7), { base: C.cream, cap: C.white,
+    bauble(860, 560, 150, .15 + sw * 3, ss(t, 4, 8, .45), { base: C.cream, cap: C.white,
       paint: r => stripes(.6, r * .45, r * .2, C.orangeRed) });
     sparkle(700, 1150, 60, pop(t, 9, 5) * (.8 + .2 * Math.sin(t)), C.white, 4);
   },
@@ -309,10 +328,10 @@ const SCENES = [
     outlineStar(170, 1620, 110, -.2, pop(t, 6, 7), "#A57CFF", 5, 3);
     outlineStar(900, 1000, 70, .3, pop(t, 3, 7), "#A57CFF", 5, 4);
     for (const [x, y, r, d] of [[140, 520, 22, 2], [980, 400, 20, 6], [80, 980, 16, 9], [930, 1500, 24, 4]]) fillStar(x, y, r, 0, pop(t, d, 6), C.cream);
-    const g1 = back(seg(t, -3, 10)), g2 = back(seg(t, 0, 10));
-    gift(500, lerp(-300, 720, g1), 560, 470, -.16 + .04 * Math.sin(t * .3), 1, { body: C.mustard, bow: C.mustard, lid: "#F59E16",
+    const y1 = tt => lerp(-400, 720, back(seg(tt, -3, 9), 2.4)), y2 = tt => lerp(2300, 1300, back(seg(tt, 0, 9), 2.4));
+    gift(500, y1(t), 560, 470, -.16 + .5 * (1 - outCubic(seg(t, -3, 12))), ssMove(y1, t, 1.3), { body: C.mustard, bow: C.mustard, lid: "#F59E16",
       paint: (w, h) => wavyLines(-w / 2, w / 2, -h * .3, h / 2, 6, C.white, 4, 7, 5) });
-    gift(560, lerp(2200, 1300, g2), 600, 400, .12 - .03 * Math.sin(t * .3), 1, { body: C.cream, bow: C.cream, lid: C.white,
+    gift(560, y2(t), 600, 400, .12 - .45 * (1 - outCubic(seg(t, 0, 12))), ssMove(y2, t, 1.3), { body: C.cream, bow: C.cream, lid: C.white,
       paint: (w, h) => { ctx.fillStyle = C.orangeRed; for (let k = 0; k < 6; k++) ctx.fillRect(-w / 2, -h / 2 + 60 + k * 58, w, 26); } });
     tree(890, 1720, 360, back(seg(t, 5, 8)), .08, { color: C.cream, trunk: C.cream });
   },
@@ -336,18 +355,18 @@ const SCENES = [
       dot(x, y + Math.sin(t * .2 + i) * 6, (26 + g() * 30) * pop(t, g() * 10, 6), cols[i % 4]);
     }
     const gr = outQuart(seg(t, -3, 14));
-    snowflake(540, 960, lerp(250, 470, outCubic(seg(t, -2, 24))), t * .025, 1, C.white, 54, .35 + .65 * gr);
-    snowflake(220, 1520, 120, -t * .04, pop(t, 7, 7), C.white, 18);
-    snowflake(860, 380, 100, t * .05, pop(t, 10, 7), C.white, 16);
+    snowflake(540, 960, lerp(250, 470, outCubic(seg(t, -2, 24))), -.6 + .6 * outExpo(seg(t, -2, 10)) + t * .02, ss(t, -4, 10, .25), C.white, 54, .35 + .65 * gr);
+    snowflake(220, 1520, 120, -t * .12, ss(t, 6, 8, .4), C.white, 18);
+    snowflake(860, 380, 100, t * .14, ss(t, 9, 8, .4), C.white, 16);
   },
   // 5 — indigo, swinging bauble filled by orange ribbon
   t => {
     bg(C.indigo);
-    const drop = elastic(seg(t, -3, 18)), sw = Math.sin(t * .45) * .12 * (1 - seg(t, 0, 24) * .5);
+    const drop = elastic(seg(t, -3, 18)), sw = Math.sin(t * .45) * .2 * (1 - seg(t, 0, 24) * .5);
     ctx.strokeStyle = C.cream; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(540, -50); ctx.lineTo(540 + Math.sin(sw) * 0, lerp(-500, 470, drop)); ctx.stroke();
     ctx.save(); ctx.translate(540, -50); ctx.rotate(sw); ctx.translate(-540, 50);
-    const cy = lerp(-200, 1050, drop);
-    bauble(540, cy, 430, 0, 1, { base: C.orangeRed, cap: C.orangeRed, loop: C.orangeRed, paint: r => {
+    const yb = tt => lerp(-200, 1050, elastic(seg(tt, -3, 18)));
+    bauble(540, yb(t), 430, 0, ssMove(yb, t, 1.4), { base: C.orangeRed, cap: C.orangeRed, loop: C.orangeRed, paint: r => {
       const rib = [[-520, 380], [-120, -260], [40, 40], [420, -480], [200, 520], [560, -120]];
       ribbon(rib, 0, outExpo(seg(t, 3, 14)), 190, tex("orange", 30, 1.1), "miter");
       for (const [x, y, d] of [[-200, 140, 6], [180, -60, 8], [80, 260, 10], [-80, -230, 12], [300, 200, 9]]) fillStar(x, y, 24, 0, pop(t, d, 5), C.cream);
@@ -365,7 +384,7 @@ const SCENES = [
     ribbon(rib, 0, outExpo(seg(t, -4, 16)), 250, tex("red", -15, 1.2), "round");
     ribbon([[-200, 1420], [1300, 1680]], 0, outExpo(seg(t, 2, 12)), 170, C.mustard, "miter");
     tree(560, lerp(1560, 1545, 1), 300, back(seg(t, 8, 8)), .1, { color: C.mustard, trunk: C.mustard });
-    withT(540, 470, Math.sin(t * .5) * .1, pop(t, 6, 7), () => { ctx.fillStyle = C.red; starPath(0, 0, 70, 32, 0, 5); ctx.fill(); });
+    withT(540, 470, Math.sin(t * .5) * .3, ss(t, 5, 8, .45), () => { ctx.fillStyle = C.red; starPath(0, 0, 70, 32, 0, 5); ctx.fill(); });
   },
   // 7 — off-white, blue ribbon arms lifting gifts
   t => {
@@ -376,16 +395,16 @@ const SCENES = [
     ribbon([[1300, 2150], [820, 1250]], 0, outExpo(seg(t, 0, 12)), 120, tex("peach", 20), "butt");
     ctx.fillStyle = "#FFC2A8";
     ctx.save(); ctx.translate(560, 560 - up * .5); ctx.rotate(.5); ctx.beginPath(); ctx.roundRect(-55, -120, 110, 170, 40); ctx.fill(); ctx.restore();
-    gift(820, lerp(1500, 1120 - up * .3, back(seg(t, 1, 10))), 230, 200, .06, 1, { body: "#FF3D5A", bow: "#FF3D5A", lid: "#F0284A" });
-    gift(500, lerp(900, 460 - up * .5, back(seg(t, -1, 10))), 260, 230, -.25, 1, { body: "#11B4EE", bow: "#11B4EE", lid: "#0A9ED6" });
-    gift(780, lerp(-400, 150 - up * .2, back(seg(t, 3, 10))), 300, 240, .2, 1, { body: C.orange, bow: C.mustard, lid: "#F07A10" });
-    gift(240, lerp(-400, 200, back(seg(t, 6, 10))), 200, 170, -.3, 1, { body: C.mustard, bow: C.orange });
+    gift(820, lerp(1500, 1120 - up * .3, back(seg(t, 1, 10))), 230, 200, .06 + Math.sin(t * .5) * .15, ssMove(tt => lerp(1500, 1120, back(seg(tt, 1, 10))), t, 1.4), { body: "#FF3D5A", bow: "#FF3D5A", lid: "#F0284A" });
+    gift(500, lerp(900, 460 - up * .5, back(seg(t, -1, 10))), 260, 230, -.25 + Math.sin(t * .4) * .12, ssMove(tt => lerp(900, 460, back(seg(tt, -1, 10))), t, 1.4), { body: "#11B4EE", bow: "#11B4EE", lid: "#0A9ED6" });
+    gift(780, lerp(-400, 150 - up * .2, back(seg(t, 3, 10))), 300, 240, .2 + .6 * (1 - outCubic(seg(t, 3, 10))), ssMove(tt => lerp(-400, 150, back(seg(tt, 3, 10))), t, 1.4), { body: C.orange, bow: C.mustard, lid: "#F07A10" });
+    gift(240, lerp(-400, 200, back(seg(t, 6, 10))), 200, 170, -.3 - .6 * (1 - outCubic(seg(t, 6, 10))), ssMove(tt => lerp(-400, 200, back(seg(tt, 6, 10))), t, 1.4), { body: C.mustard, bow: C.orange });
   },
   // 8 — giant red snowflake, kaleidoscope zoom
   t => {
     bg(C.white);
     const s = lerp(.75, 1.15, outCubic(seg(t, -4, 28)));
-    snowflake(540, 960, 1150, .15 + t * .018, s, "#FF3B30", 170);
+    snowflake(540, 960, 1150, .15 + t * .018 - .5 * (1 - outExpo(seg(t, -2, 12))), s, "#FF3B30", 170);
     snowflake(540, 960, 520, -.3 - t * .03, s, "#FF3B30", 90);
   },
   // 9 — white, blue S-ribbon and small snowflakes
@@ -393,25 +412,25 @@ const SCENES = [
     bg(C.white);
     const rib = [[1350, 230], [160, 360], [950, 760], [120, 900], [950, 1320], [150, 1460], [980, 1830], [-200, 2050]];
     ribbon(rib, 0, outExpo(seg(t, -5, 17)), 250, tex("blue", -5, 1.2), "miter");
-    snowflake(760, 560, 95, t * .06, pop(t, 4, 7), "#12A6DE", 16);
-    snowflake(220, 1180, 130, -t * .05, pop(t, 7, 7), "#12A6DE", 20);
-    snowflake(860, 1640, 80, t * .07, pop(t, 10, 7), "#12A6DE", 14);
+    snowflake(760, 560, 95, t * .15, ss(t, 4, 8, .45), "#12A6DE", 16);
+    snowflake(220, 1180, 130, -t * .13, ss(t, 7, 8, .45), "#12A6DE", 20);
+    snowflake(860, 1640, 80, t * .16, ss(t, 10, 8, .45), "#12A6DE", 14);
   },
   // 10 — dark teal, hanging baubles on strings
   t => {
     bg(C.teal);
     const hang = (x, top, len, r, d, fn) => {
-      const k = elastic(seg(t, d, 18)), sw = Math.sin((t - d) * .4) * .18 * (1 - k * .6);
+      const k = elastic(seg(t, d, 18)), sw = Math.sin((t - d) * .4) * .3 * (1 - k * .6);
       ctx.save(); ctx.translate(x, top); ctx.rotate(sw);
-      const L = lerp(-r * 3, len, k);
+      const Lf = tt => lerp(-r * 3, len, elastic(seg(tt, d, 18))), L = Lf(t);
       ctx.strokeStyle = "#E8E2D6"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, L - r * 1.3); ctx.stroke();
-      fn(L); ctx.restore();
+      fn(L, ssMove(Lf, t, 1.4)); ctx.restore();
     };
-    hang(800, -40, 780, 210, 2, L => bauble(0, L, 210, 0, 1, { base: C.gold, cap: "#EEE6D6", loop: "#EEE6D6",
+    hang(800, -40, 780, 210, 2, (L, s) => bauble(0, L, 210, 0, s, { base: C.gold, cap: "#EEE6D6", loop: "#EEE6D6",
       paint: r => { ctx.fillStyle = tex("gold", 45, 1); ctx.fillRect(-r, -r, 2 * r, 2 * r); ctx.fillStyle = tex("gold", -45, 1); ctx.globalAlpha = .5; ctx.fillRect(-r, -r, 2 * r, 2 * r); ctx.globalAlpha = 1; } }));
-    hang(200, -40, 520, 150, 5, L => bauble(0, L, 150, 0, 1, { base: "#1F8A6B", cap: "#EEE6D6", loop: "#EEE6D6",
+    hang(200, -40, 520, 150, 5, (L, s) => bauble(0, L, 150, 0, s, { base: "#1F8A6B", cap: "#EEE6D6", loop: "#EEE6D6",
       paint: r => stripes(.4, r * .5, r * .16, C.cream) }));
-    hang(520, -40, 1060, 300, -2, L => bauble(0, L, 300, 0, 1, { base: "#F2433A", cap: "#EEE6D6", loop: "#EEE6D6", paint: r => {
+    hang(520, -40, 1060, 300, -2, (L, s) => bauble(0, L, 300, 0, s, { base: "#F2433A", cap: "#EEE6D6", loop: "#EEE6D6", paint: r => {
       ctx.strokeStyle = C.white; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = r * .09;
       ctx.beginPath(); ctx.arc(0, 0, r * .78, -2.6, -1.9); ctx.stroke();
       const sq = spline([[-r, r * .2], [-r * .4, -r * .1], [-r * .3, r * .4], [r * .1, -r * .2], [r * .15, r * .5], [r * .55, -r * .1], [r * .9, r * .3]], 14);
@@ -424,9 +443,9 @@ const SCENES = [
   t => {
     bg(C.offwhite);
     withT(300, 300, -.3 + t * .01, back(seg(t, -4, 12)), () => { ctx.fillStyle = C.navy; ctx.beginPath(); ctx.ellipse(0, 0, 700, 520, .4, 0, 7); ctx.fill(); });
-    holly(820, 760, 900, -.7 + t * .01, back(seg(t, -2, 12)), C.sage);
-    holly(260, 1500, 1000, .6 - t * .01, back(seg(t, 0, 12)), C.sage);
-    holly(900, 1700, 700, 2.4, back(seg(t, 4, 12)), "#5E9C68");
+    holly(820, 760, 900, -.7 + t * .02, ss(t, -3, 11, .3), C.sage);
+    holly(260, 1500, 1000, .6 - t * .02, ss(t, 0, 11, .3), C.sage);
+    holly(900, 1700, 700, 2.4 + t * .02, ss(t, 4, 11, .3), "#5E9C68");
     const c1 = canePts(420, 900, 1.25, -.5), c2 = canePts(700, 1250, 1.1, .7, -1);
     ribbon(c1, 0, outExpo(seg(t, -2, 14)), 100, caneStripes(-30), "round", "butt");
     ribbon(c2, 0, outExpo(seg(t, 3, 14)), 92, caneStripes(30), "round", "butt");
@@ -443,10 +462,10 @@ const SCENES = [
     const sc = outExpo(seg(t, 0, 12));
     ctx.save(); ctx.beginPath(); ctx.rect(0, 1920 - 900 * sc, 1080, 900); ctx.clip();
     ctx.translate(60, 1500); ctx.rotate(-1.35); ctx.fillStyle = tex("ink", 0, 1.3); ctx.fillRect(-480, -40, 900, 380); ctx.restore();
-    bauble(350, lerp(-300, 700, back(seg(t, -3, 10))), 290, -.1, 1, { base: C.ink, cap: C.ink, loop: C.ink });
-    bauble(760, lerp(2300, 1130, back(seg(t, -1, 11))), 250, .5, 1, { base: C.ink, cap: C.ink, loop: C.ink,
+    bauble(350, lerp(-300, 700, back(seg(t, -3, 10))), 290, -.1 + Math.sin(t * .4) * .15, ssMove(tt => lerp(-300, 700, back(seg(tt, -3, 10))), t, 1.4), { base: C.ink, cap: C.ink, loop: C.ink });
+    bauble(760, lerp(2300, 1130, back(seg(t, -1, 11))), 250, .5 - Math.sin(t * .35) * .2, ssMove(tt => lerp(2300, 1130, back(seg(tt, -1, 11))), t, 1.4), { base: C.ink, cap: C.ink, loop: C.ink,
       paint: r => { ctx.fillStyle = tex("inkBlue", 65, 1.1); ctx.fillRect(-r, -r, 2 * r, 2 * r); } });
-    gift(720, 1560, 260, 220, -.2 + .05 * Math.sin(t * .4), pop(t, 4, 8), { body: C.mustard, bow: C.mustard, lid: "#F5A21C" });
+    gift(720, 1560, 260, 220, -.2 + .2 * Math.sin(t * .4), ss(t, 4, 9, .45), { body: C.mustard, bow: C.mustard, lid: "#F5A21C" });
   },
 ];
 
@@ -477,9 +496,10 @@ function endCard(t) {
   // logo animation, scaled up; it begins with the bands
   const lf = Math.round(clamp(LOGO_FIRST + (t - 4), LOGO_FIRST, LOGO_LAST));
   const img = LOGO[lf - LOGO_FIRST];
-  const S = 1.95, settle = 1 + .035 * Math.sin(seg(t, 34, 16) * Math.PI) * (1 - seg(t, 34, 16));
+  const S = 1.95, lx = (t - 26) / 8, lk = lx > 0 ? .2 * Math.exp(-lx * 1.8) * Math.sin(lx * 8) : 0;
   if (img && img.complete) {
-    ctx.save(); ctx.translate(540, 760); ctx.scale(S * settle, S * settle);
+    const b = rng(BOIL * 3 + 1);
+    ctx.save(); ctx.translate(540 + (b() - .5) * 4, 760 + lk * 60); ctx.rotate((b() - .5) * .012); ctx.scale(S * (1 + lk * .6), S * (1 - lk));
     ctx.drawImage(img, -540, -65);
     ctx.restore();
   }
@@ -494,11 +514,13 @@ function endCard(t) {
     let x = 540 - total / 2;
     letters.forEach((ch, i) => {
       const jr = (g() - .5) * .14, jy = (g() - .5) * size * .1, js = (i === 0 ? 1.18 : .88 + g() * .2);
-      const d = 30 + k * 1.6, p = back(seg(t, d, 7), 2.6);
-      const b = rng(k * 7 + BOIL)();
-      if (p > 0) {
-        ctx.save(); ctx.translate(x + widths[i] / 2, y + jy + (1 - seg(t, d, 5)) * 40);
-        ctx.rotate(jr + (1 - p) * .5 + (b - .5) * .02); ctx.scale(js * p * CONDENSE, js * p);
+      const d = 32 + k * 1.6, yf = tt => y + jy - 520 * (1 - back(seg(tt, d, 6), 1.7));
+      const bb = rng(k * 7 + BOIL), b = bb(), b2 = bb();
+      if (t >= d) {
+        const [sx, sy] = ssMove(yf, t, 1.6), pr = seg(t, d, 6);
+        ctx.save(); ctx.translate(x + widths[i] / 2 + (b2 - .5) * 6, yf(t) + size * .35);
+        ctx.rotate(jr + (1 - outCubic(pr)) * (i % 2 ? -.6 : .6) + (b - .5) * .07); ctx.scale(js * CONDENSE * sx * (1 + (b2 - .5) * .05), js * sy);
+        ctx.translate(0, -size * .35);
         ctx.fillStyle = C.cream; ctx.fillText(ch, 0, size * .35);
         ctx.restore();
       }
@@ -510,39 +532,108 @@ function endCard(t) {
 // ---------- timeline ----------
 const MONTAGE = SCENES.length * SC;
 const FRAMES = MONTAGE + END_LEN;
-function drawFrame(f) {                 // f may be fractional (motion-blur sub-frames)
-  BOIL = Math.floor(f / 3);
+const STEP = 2.5;                      // poses held for 2–3 frames: animated at 12 fps for a choppy, hand-made feel
+const q = t => Math.floor(t / STEP + 1e-6) * STEP;
+// paint-stroke wipe that covers the end of a shot and peels off the start of the next one
+const WIPE_AT = new Set([0, 2, 4, 6, 8, 10, 11]);
+const WIPE_TEX = ["purple", "orange", "pinkR", "red", "blue", "green", "orange", "lilac", "red", "purple", "orange", "lilac"];
+const WIPE_PTS = [[-600, -350], [1700, 250], [-600, 760], [1700, 1300], [-600, 1820], [1700, 2400]];
+function wipe(k, a, b) {
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ribbon(WIPE_PTS, a, b, 940, tex(WIPE_TEX[k], -16, 1.6), "miter");
+  ctx.restore();
+}
+// streaking stars and flecks that zip across every shot
+function zips(t, i) {
+  const g = rng(i * 101 + 3), cols = [C.cream, C.white, C.mustard, C.cream];
+  for (let k = 0; k < 5; k++) {
+    const y0 = 200 + g() * (H - 400), dir = g() < .5 ? 1 : -1, d = g() * 14, spd = 150 + g() * 140, size = 12 + g() * 16, sl = (g() - .5) * .6;
+    if (t < d) continue;
+    const dt = t - d, x = dir > 0 ? -60 + dt * spd : W + 60 - dt * spd, y = y0 + dt * spd * sl;
+    if (x < -300 || x > W + 300) continue;
+    const ang = Math.atan2(sl, dir);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+    ctx.strokeStyle = cols[k % 4]; ctx.lineCap = "round";
+    for (let j = 0; j < 3; j++) { ctx.globalAlpha = .55 - j * .15; ctx.lineWidth = size * (.7 - j * .18); ctx.beginPath(); ctx.moveTo(-spd * (.9 + j * .35), (j - 1) * size * .5); ctx.lineTo(-size, (j - 1) * size * .2); ctx.stroke(); }
+    ctx.globalAlpha = 1; ctx.scale(1.5, .75); starPath(0, 0, size * 1.4, size * .65, Math.PI / 2, 5); ctx.fillStyle = cols[k % 4]; ctx.fill();
+    ctx.restore();
+  }
+}
+function camera(t, step, dir, amt = 1) {
+  const kick = 1 - elastic(seg(t, 0, 10)), sh = rng(step * 31 + 7), shake = 16 * Math.exp(-t / 5) * amt;
+  const z = 1.03 + .05 * outCubic(t / SC) + .24 * kick * amt, r = dir * .12 * kick * amt;
+  ctx.translate(W / 2 + (sh() - .5) * shake * 2, H / 2 + (sh() - .5) * shake * 2); ctx.scale(z, z); ctx.rotate(r); ctx.translate(-W / 2, -H / 2);
+}
+function drawFrame(f) {
+  const step = Math.floor(f / STEP + 1e-6);
+  BOIL = step;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (f < MONTAGE) {
-    const i = Math.min(SCENES.length - 1, Math.floor(f / SC)), t = f - i * SC;
-    // each cut lands mid-move: a slight push-in and rotation per scene
-    const z = 1.02 + .05 * outCubic(t / SC), r = (i % 2 ? -1 : 1) * .012 * (1 - t / SC);
-    ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.rotate(r); ctx.translate(-W / 2, -H / 2);
-    SCENES[i](t);
+    const i = Math.min(SCENES.length - 1, Math.floor(f / SC)), t = q(f - i * SC);
+    camera(t, step, i % 2 ? -1 : 1);
+    SCENES[i](t); zips(t, i);
+    if (WIPE_AT.has(i) && t >= SC - 5) wipe(i, 0, inOut(seg(t, SC - 5, 3.5)) * .85);
+    if (i > 0 && WIPE_AT.has(i - 1) && t < 5) wipe(i - 1, lerp(.35, 1, outCubic(seg(t, 0, 5))), 1);
   } else {
-    const t = f - MONTAGE;
-    const z = 1 + .03 * (1 - outCubic(seg(t, 0, 30))) + .015 * seg(t, 30, END_LEN - 30);
-    ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-W / 2, -H / 2);
-    endCard(t);
+    const t = q(f - MONTAGE);
+    camera(t, step, 1, .8);
+    // second kick when the logo lands
+    const k2 = t >= 26 ? 1 - elastic(seg(t, 26, 10)) : 0;
+    ctx.translate(W / 2, H / 2); ctx.scale(1 + .06 * k2, 1 + .06 * k2); ctx.translate(-W / 2, -H / 2);
+    endCard(t); zips(t, 12);
+    if (t < 5) wipe(11, lerp(.35, 1, outCubic(seg(t, 0, 5))), 1);
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
-// motion blur: average sub-frames across a 180° shutter
-const acc = document.createElement("canvas"); acc.width = W; acc.height = H; const actx = acc.getContext("2d");
-function renderFrame(f, sub = 1) {
-  if (sub <= 1) return drawFrame(f);
-  const scene = f < MONTAGE ? Math.floor(f / SC) : -1;
-  actx.clearRect(0, 0, W, H);
-  for (let s = 0; s < sub; s++) {
-    let ff = f + (s / sub - .25) * .5;
-    // keep sub-frames inside the same shot so hard cuts stay hard
-    const lo = scene >= 0 ? scene * SC : MONTAGE, hi = scene >= 0 ? lo + SC - .001 : FRAMES;
-    ff = clamp(ff, lo, hi);
-    drawFrame(ff);
-    actx.globalAlpha = 1 / (s + 1); actx.drawImage(cv, 0, 0);
+
+// ---------- painterly render: boiling brush edges, painted strokes, paper grain ----------
+const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+const buf = mk(W, H), bctx = buf.getContext("2d");
+const PAINT = [], GRAIN = [], NFX = 6;
+function buildPaint() {
+  const fx = document.getElementById("fx");
+  for (let k = 0; k < NFX; k++) fx.insertAdjacentHTML("beforeend", `
+    <filter id="rough${k}" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008" numOctaves="2" seed="${k * 7 + 1}" result="n1"/>
+      <feDisplacementMap in="SourceGraphic" in2="n1" scale="22" xChannelSelector="R" yChannelSelector="G" result="d1"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="2" seed="${k * 7 + 3}" result="n2"/>
+      <feDisplacementMap in="d1" in2="n2" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>`);
+  for (let k = 0; k < 3; k++) {
+    // brush dabs made of bristle lines, light and dark, for soft-light over the flat fills
+    const c = mk(W, H), g = c.getContext("2d"), r = rng(500 + k);
+    g.fillStyle = "#808080"; g.fillRect(0, 0, W, H); g.lineCap = "round";
+    for (let i = 0; i < 1100; i++) {
+      const x = r() * W, y = r() * H, len = 70 + r() * 280, ang = (r() < .65 ? -.35 : r() * 6.28) + (r() - .5) * .5, wd = 14 + r() * 46;
+      const n = 5 + Math.floor(r() * 6), cx = Math.cos(ang), sy = Math.sin(ang), bend = (r() - .5) * 50;
+      g.strokeStyle = r() < .5 ? "#fff" : "#000";
+      for (let j = 0; j < n; j++) {
+        const off = (j / (n - 1) - .5) * wd, px = -sy * off, py = cx * off, l = len * (.65 + r() * .35);
+        g.globalAlpha = .025 + r() * .07; g.lineWidth = 1 + r() * 5;
+        g.beginPath(); g.moveTo(x + px, y + py);
+        g.quadraticCurveTo(x + px + cx * l / 2 - sy * bend, y + py + sy * l / 2 + cx * bend, x + px + cx * l, y + py + sy * l); g.stroke();
+      }
+    }
+    g.globalAlpha = 1; PAINT.push(c);
+    // paper grain for multiply
+    const gc = mk(W, H), gg = gc.getContext("2d"), im = gg.createImageData(W, H), d = im.data, rr = rng(900 + k);
+    for (let p = 0; p < d.length; p += 4) { const v = 255 - (rr() ** 3) * 70; d[p] = d[p + 1] = d[p + 2] = v; d[p + 3] = 255; }
+    gg.putImageData(im, 0, 0); GRAIN.push(gc);
   }
-  actx.globalAlpha = 1;
-  ctx.drawImage(acc, 0, 0);
+}
+function post(step) {
+  bctx.drawImage(cv, 0, 0);
+  ctx.save();
+  ctx.filter = `url(#rough${step % NFX})`;
+  ctx.drawImage(buf, -30, -30, W + 60, H + 60);
+  ctx.filter = "none";
+  ctx.globalCompositeOperation = "soft-light"; ctx.globalAlpha = .9; ctx.drawImage(PAINT[step % 3], 0, 0);
+  ctx.globalCompositeOperation = "multiply"; ctx.globalAlpha = .55; ctx.drawImage(GRAIN[step % 3], 0, 0);
+  ctx.restore();
+}
+function renderFrame(f) {
+  drawFrame(f);
+  post(Math.floor(f / STEP + 1e-6));
 }
 
 // ---------- boot ----------
@@ -550,6 +641,7 @@ const params = new URLSearchParams(location.search);
 window.FILM = { FRAMES, FPS, renderFrame };
 window.filmReady = (async () => {
   buildTextures();
+  buildPaint();
   await Promise.all([...Array(LOGO_LAST - LOGO_FIRST + 1)].map((_, i) => new Promise(res => {
     const im = new Image(); im.onload = res; im.onerror = res; im.src = `logo/${String(LOGO_FIRST + i).padStart(3, "0")}.png`; LOGO[i] = im;
   })));

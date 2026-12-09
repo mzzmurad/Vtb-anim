@@ -2,7 +2,6 @@
 //
 //   node xmas/render.mjs                 → out/vtb-christmas-1080x1920-30fps.mp4 (+ style frames)
 //   node xmas/render.mjs --frames 0,30   → just those frames as PNGs in out/check/
-//   node xmas/render.mjs --sub 6         → motion-blur sub-frames per frame (default 4)
 //   node xmas/render.mjs --prores        → also a ProRes 4444 .mov (large; not committed)
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -16,7 +15,6 @@ const DIR = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(DIR, "..", "out");
 const args = process.argv.slice(2);
 const arg = f => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : null; };
-const SUB = +(arg("--sub") || 4);
 const STILLS = { "01-baubles": 14, "03-tree": 62, "05-bauble": 110, "08-snowflake": 182, "10-hanging": 230, "12-sand": 280, "13-logo": 360, "14-endcard": 401 };
 
 const MIME = { ".html": "text/html", ".woff2": "font/woff2", ".png": "image/png", ".js": "text/javascript" };
@@ -36,9 +34,9 @@ await page.waitForFunction(() => window.filmReady);
 await page.evaluate(() => window.filmReady);
 const { FRAMES, FPS } = await page.evaluate(() => ({ FRAMES: window.FILM.FRAMES, FPS: window.FILM.FPS }));
 
-const grab = async (f, sub = SUB) => Buffer.from(await page.evaluate(([f, sub]) => {
-  window.FILM.renderFrame(f, sub); return document.getElementById("c").toDataURL("image/png").split(",")[1];
-}, [f, sub]), "base64");
+const grab = async f => Buffer.from(await page.evaluate(f => {
+  window.FILM.renderFrame(f); return document.getElementById("c").toDataURL("image/png").split(",")[1];
+}, f), "base64");
 
 if (arg("--frames")) {
   const dir = path.join(OUT, "check"); fs.mkdirSync(dir, { recursive: true });

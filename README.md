@@ -59,12 +59,14 @@ The voiceover still says **səhiyyə işçiləri**, while the screen says **neft
 | `out/vtb-christmas-1080x1920-30fps.mp4` | The reveal, H.264 with a synthesised guide SFX track (sleigh bells, swishes, logo chime) |
 | `out/xmas-style-frames/*.png` | 8 style frames |
 | `xmas/xmas.html` | The animation, drawn in code (2D canvas). Serve the folder and open it to play or scrub; `?f=300` opens on a frame |
-| `xmas/render.mjs` | `node xmas/render.mjs` renders the MP4 and the stills. Also `--frames 0,30`, `--sub 6` (motion-blur sub-frames) and `--prores` (keeps a ProRes master) |
+| `xmas/render.mjs` | `node xmas/render.mjs` renders the MP4 and the stills (about 3.5 min). Also `--frames 0,30` and `--prores` (keeps a ProRes master) |
 | `xmas/logo/` | The supplied white VTB logo animation (frames 16–60, 1080×130 strip), played 1.95× on the end card |
 | `xmas/fonts/` | Londrina Solid (OFL), a stand-in for the hand lettering |
 
 **Structure**, following the reference's rhythm: 12 flat-illustration scenes with a hard cut every 0.8 s (0–9.6 s), then the end card (9.6–13.4 s). The scenes are striped baubles, stacked gifts, a tree, a snowflake, a swinging bauble, a red zigzag, gifts lifted up, a giant snowflake, a blue S-ribbon, hanging baubles, candy canes with holly, and black and striped baubles. On the end card, three purple brush bands (echoing the logo's three lines) sweep in, the VTB logo animation plays, and MERRY CHRISTMAS pops in letter by letter.
 
-**Look:** flat shapes, saturated colour fields, dry-brush streak textures on ribbons and fills, thin white outline stars and cream star dots. **Motion:** overshoot pops, elastic drops and swings, ribbons drawn on along their path, a slight push-in on every shot, hand-drawn boil on the outlines, and 4-sub-frame motion blur that never crosses a cut.
+**Look (v2, painterly):** flat shapes, saturated colour fields and dry-brush streak textures, rendered through a painterly pass: an SVG displacement filter that "boils" the edges (it changes every pose), bristle brush strokes in soft-light, and paper grain in multiply (`post()` in `xmas.html`).
+
+**Motion (v2, choppy):** poses are held for 2–3 frames (animated at 12 fps, `STEP`) and there is no motion blur. Everything has squash and stretch: `ss()` for pop-ins and `ssMove()` for drops and landings. Each cut kicks the camera in with a zoom, a twist and a shake. Paint-stroke wipes run on every other cut, streaking stars zip through each shot, and the letters crash in from above and squash on landing. The logo bounces when it lands.
 
 To change: colours in `C`, the scene list in `SCENES`, the end-card copy in `WORDS` (for example an Azerbaijani greeting) and its timing in `endCard()`.
