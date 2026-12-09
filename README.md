@@ -49,3 +49,22 @@ The voiceover still says **səhiyyə işçiləri**, while the screen says **neft
 - **Colours and type**: these are approximations. Edit `C` in `film.html` to apply the brandbook values.
 - **Copy**: the draft Azerbaijani copy sits in `COPY` in `film.html`. The offer figures (100 000 AZN, from 9,9 %, 0 % commission) come from the 4 Sep 2026 vtb.az campaign. Audience line, lockup, headline, tagline and legal all need sign-off.
 - **Audio**: replace with the licensed track and SFX.
+
+---
+
+# VTB · Merry Christmas logo reveal · 13.4 s vertical (1080×1920)
+
+| File | What |
+|---|---|
+| `out/vtb-christmas-1080x1920-30fps.mp4` | The reveal, H.264 with a synthesised guide SFX track (sleigh bells, swishes, logo chime) |
+| `out/xmas-style-frames/*.png` | 8 style frames |
+| `xmas/xmas.html` | The animation, drawn in code (2D canvas). Serve the folder and open it to play or scrub; `?f=300` opens on a frame |
+| `xmas/render.mjs` | `node xmas/render.mjs` renders the MP4 and the stills. Also `--frames 0,30`, `--sub 6` (motion-blur sub-frames) and `--prores` (keeps a ProRes master) |
+| `xmas/logo/` | The supplied white VTB logo animation (frames 16–60, 1080×130 strip), played 1.95× on the end card |
+| `xmas/fonts/` | Londrina Solid (OFL), a stand-in for the hand lettering |
+
+**Structure**, following the reference's rhythm: 12 flat-illustration scenes with a hard cut every 0.8 s (0–9.6 s), then the end card (9.6–13.4 s). The scenes are striped baubles, stacked gifts, a tree, a snowflake, a swinging bauble, a red zigzag, gifts lifted up, a giant snowflake, a blue S-ribbon, hanging baubles, candy canes with holly, and black and striped baubles. On the end card, three purple brush bands (echoing the logo's three lines) sweep in, the VTB logo animation plays, and MERRY CHRISTMAS pops in letter by letter.
+
+**Look:** flat shapes, saturated colour fields, dry-brush streak textures on ribbons and fills, thin white outline stars and cream star dots. **Motion:** overshoot pops, elastic drops and swings, ribbons drawn on along their path, a slight push-in on every shot, hand-drawn boil on the outlines, and 4-sub-frame motion blur that never crosses a cut.
+
+To change: colours in `C`, the scene list in `SCENES`, the end-card copy in `WORDS` (for example an Azerbaijani greeting) and its timing in `endCard()`.

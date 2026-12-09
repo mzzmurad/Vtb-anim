@@ -1,0 +1,67 @@
+// Renders xmas.html frame by frame with headless Chromium and encodes it with ffmpeg.
+//
+//   node xmas/render.mjs                 → out/vtb-christmas-1080x1920-30fps.mp4 (+ style frames)
+//   node xmas/render.mjs --frames 0,30   → just those frames as PNGs in out/check/
+//   node xmas/render.mjs --sub 6         → motion-blur sub-frames per frame (default 4)
+//   node xmas/render.mjs --prores        → also a ProRes 4444 .mov (large; not committed)
+import { createRequire } from "node:module";
+const { chromium } = createRequire(import.meta.url)("playwright");
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { spawn, execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const DIR = path.dirname(fileURLToPath(import.meta.url));
+const OUT = path.join(DIR, "..", "out");
+const args = process.argv.slice(2);
+const arg = f => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : null; };
+const SUB = +(arg("--sub") || 4);
+const STILLS = { "01-baubles": 14, "03-tree": 62, "05-bauble": 110, "08-snowflake": 182, "10-hanging": 230, "12-sand": 280, "13-logo": 360, "14-endcard": 401 };
+
+const MIME = { ".html": "text/html", ".woff2": "font/woff2", ".png": "image/png", ".js": "text/javascript" };
+const server = http.createServer((req, res) => {
+  const p = path.join(DIR, decodeURIComponent(new URL(req.url, "http://x").pathname));
+  if (!p.startsWith(DIR) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { "content-type": MIME[path.extname(p)] || "application/octet-stream" });
+  fs.createReadStream(p).pipe(res);
+});
+await new Promise(r => server.listen(0, "127.0.0.1", r));
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+page.on("pageerror", e => { console.error("page error:", e.message); process.exitCode = 1; });
+page.on("console", m => { if (m.type() === "error") console.error("console:", m.text()); });
+await page.goto(`http://127.0.0.1:${server.address().port}/xmas.html?render`);
+await page.waitForFunction(() => window.filmReady);
+await page.evaluate(() => window.filmReady);
+const { FRAMES, FPS } = await page.evaluate(() => ({ FRAMES: window.FILM.FRAMES, FPS: window.FILM.FPS }));
+
+const grab = async (f, sub = SUB) => Buffer.from(await page.evaluate(([f, sub]) => {
+  window.FILM.renderFrame(f, sub); return document.getElementById("c").toDataURL("image/png").split(",")[1];
+}, [f, sub]), "base64");
+
+if (arg("--frames")) {
+  const dir = path.join(OUT, "check"); fs.mkdirSync(dir, { recursive: true });
+  for (const f of arg("--frames").split(",").map(Number)) fs.writeFileSync(path.join(dir, `x${String(f).padStart(3, "0")}.png`), await grab(f));
+} else {
+  const sdir = path.join(OUT, "xmas-style-frames"); fs.mkdirSync(sdir, { recursive: true });
+  for (const [name, f] of Object.entries(STILLS)) fs.writeFileSync(path.join(sdir, `${name}.png`), await grab(f));
+  const mov = path.join(OUT, "vtb-christmas-master.mov");
+  const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-f", "image2pipe", "-c:v", "png", "-i", "-",
+    "-c:v", "prores_ks", "-profile:v", "3", "-pix_fmt", "yuv422p10le", mov], { stdio: ["pipe", "inherit", "inherit"] });
+  for (let f = 0; f < FRAMES; f++) {
+    const buf = await grab(f);
+    if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once("drain", r));
+    if (f % 30 === 0) console.log(`frame ${f}/${FRAMES}`);
+  }
+  ff.stdin.end(); await new Promise(r => ff.on("close", r));
+  const wav = path.join(OUT, "xmas-sfx.wav");
+  execFileSync("python3", ["-I", path.join(DIR, "sfx.py"), wav, String(FRAMES / FPS)], { stdio: "inherit" });
+  const mp4 = path.join(OUT, "vtb-christmas-1080x1920-30fps.mp4");
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", mov, "-i", wav, "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-pix_fmt", "yuv420p",
+    "-movflags", "+faststart", "-c:a", "aac", "-b:a", "192k", "-shortest", mp4], { stdio: "inherit" });
+  fs.unlinkSync(wav);
+  if (!args.includes("--prores")) fs.unlinkSync(mov);
+  console.log("wrote", mp4);
+}
+await browser.close(); server.close();

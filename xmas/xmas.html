@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VTB — Merry Christmas logo reveal</title>
+<style>
+  @font-face { font-family: "Londrina"; font-weight: 900; src: url("fonts/londrina-solid-latin-900-normal.woff2") format("woff2"); }
+  html, body { margin: 0; background: #111; color: #ddd; font: 13px system-ui, sans-serif; }
+  #wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; }
+  canvas { height: calc(100vh - 70px); aspect-ratio: 9 / 16; background: #000; }
+  body.render #ui { display: none; }
+  body.render #wrap { padding: 0; }
+  body.render canvas { height: 1920px; }
+  #ui { display: flex; gap: 10px; align-items: center; }
+  #ui input[type=range] { width: 420px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c" width="1080" height="1920"></canvas>
+  <div id="ui"><button id="play">Pause</button><input id="scrub" type="range" min="0" value="0"><span id="lbl"></span></div>
+</div>
+<script>
+// ---------------------------------------------------------------------------
+// VTB Christmas logo reveal: 1080×1920, 30 fps, drawn in code frame by frame.
+// Fast-cut flat illustration montage (one scene every 0.8 s) with dry-brush
+// textures, then the VTB logo animation and hand-set MERRY CHRISTMAS lettering.
+// ---------------------------------------------------------------------------
+const W = 1080, H = 1920, FPS = 30;
+const SC = 24;                         // frames per montage scene (0.8 s, as in the reference)
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+
+// ---------- palette ----------
+const C = {
+  mustard: "#FBB12C", orangeRed: "#FF4B33", purple: "#6E2EB5", indigo: "#3F1594", pink: "#FF3D7E",
+  offwhite: "#F6F2EF", white: "#FFFFFF", cream: "#FFF1D3", teal: "#053F3C", green: "#86C524",
+  red: "#E8213F", blue: "#0AA9E0", peach: "#FFB59C", navy: "#0B3D63", sage: "#7CB582",
+  ink: "#0D0B17", sand: "#FCEBD2", orange: "#FF8B1E", gold: "#D9A55B",
+};
+
+// ---------- maths ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, d) => clamp((t - a) / d);
+const lerp = (a, b, t) => a + (b - a) * t;
+const outCubic = x => 1 - (1 - clamp(x)) ** 3;
+const outQuart = x => 1 - (1 - clamp(x)) ** 4;
+const inOut = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2; };
+const outExpo = x => (x = clamp(x)) >= 1 ? 1 : 1 - 2 ** (-10 * x);
+const back = (x, s = 2.0) => { x = clamp(x); return 1 + (s + 1) * (x - 1) ** 3 + s * (x - 1) ** 2; };
+const elastic = x => { x = clamp(x); return x === 0 ? 0 : x === 1 ? 1 : 2 ** (-8 * x) * Math.sin((x * 9 - .75) * 2.094) + 1; };
+const pop = (t, a, d = 7, s) => back(seg(t, a, d), s);
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const D2R = Math.PI / 180;
+
+// ---------- dry-brush textures (tileable 512² canvases → patterns) ----------
+function makeTex(base, streak, seed, o = {}) {
+  const S = 512, c = document.createElement("canvas"); c.width = c.height = S;
+  const g = c.getContext("2d"), r = rng(seed);
+  if (base) { g.fillStyle = base; g.fillRect(0, 0, S, S); }
+  g.fillStyle = streak;
+  const n = o.n ?? 24;
+  for (let i = 0; i < n; i++) {
+    const y0 = r() * S, th = (o.t0 ?? 3) + r() * (o.t1 ?? 14), A = 2 + r() * (o.amp ?? 4), k = 1 + Math.floor(r() * 2), ph = r() * 6.28;
+    g.globalAlpha = (o.a0 ?? .6) + r() * (1 - (o.a0 ?? .6));
+    let x = -40;
+    while (x < S + 40) {
+      const len = 120 + r() * 420, gap = r() < .5 ? 8 + r() * 50 : 0, x1 = x + len;
+      for (const dy of [-S, 0, S]) {
+        g.beginPath();
+        const top = [], bot = [];
+        for (let xx = x; xx <= x1; xx += 6) {
+          const yy = y0 + dy + A * Math.sin(2 * Math.PI * k * xx / S + ph) + 1.6 * Math.sin(xx * .21 + i);
+          const u = (xx - x) / len, taper = Math.min(1, u * 5, (1 - u) * 5);
+          const tt = th * taper * (.65 + .35 * Math.sin(xx * .043 + i * 3));
+          top.push([xx, yy]); bot.push([xx, yy + Math.max(.6, tt)]);
+        }
+        top.forEach((p, j) => j ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
+        for (let j = bot.length - 1; j >= 0; j--) g.lineTo(bot[j][0], bot[j][1]);
+        g.fill();
+      }
+      x = x1 + gap;
+    }
+  }
+  g.globalAlpha = 1;
+  return c;
+}
+const TEX = {}, PAT = {};
+function buildTextures() {
+  const defs = {
+    green:  ["#08604D", "#16846A", 11],
+    purple: ["#4E1BB8", "#7A3BEA", 12],
+    orange: ["#FF8A1C", "#FFB53C", 13],
+    red:    ["#E0183A", "#F5506A", 14],
+    blue:   ["#079ED6", "#2CC6F4", 15],
+    gold:   ["#C48E45", "#E8BD7E", 16, { n: 26, t1: 12 }],
+    inkBlue:["#0D0B17", "#4A9BD6", 17, { n: 16, t0: 10, t1: 26, a0: .85 }],
+    ink:    [null, "#0D0B17", 18, { n: 46, t0: 3, t1: 14, a0: .9, amp: 14 }],
+    pinkR:  ["#FF8FA3", "#FFC0CA", 19],
+    peach:  ["#FFB094", "#FFCBB6", 20, { n: 20 }],
+    lilac:  ["#5A22C8", "#8A4BF2", 21, { n: 30, t1: 22 }],
+  };
+  for (const [k, [b, s, seed, o]] of Object.entries(defs)) { TEX[k] = makeTex(b, s, seed, o); PAT[k] = ctx.createPattern(TEX[k], "repeat"); }
+}
+// pattern with rotation/scale and an anchor so the texture travels with its object
+function tex(name, angle = 0, scale = 1, ox = 0, oy = 0) {
+  const p = PAT[name];
+  p.setTransform(new DOMMatrix().translate(ox, oy).rotate(angle).scale(scale));
+  return p;
+}
+
+// ---------- geometry ----------
+function spline(ctrl, n = 18) {        // Catmull-Rom through control points
+  const out = [];
+  for (let i = 0; i < ctrl.length - 1; i++) {
+    const p0 = ctrl[Math.max(0, i - 1)], p1 = ctrl[i], p2 = ctrl[i + 1], p3 = ctrl[Math.min(ctrl.length - 1, i + 2)];
+    for (let j = 0; j < n; j++) {
+      const t = j / n, t2 = t * t, t3 = t2 * t;
+      out.push([0, 1].map(k => .5 * ((2 * p1[k]) + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3)));
+    }
+  }
+  out.push(ctrl[ctrl.length - 1]);
+  return out;
+}
+function polyRange(pts, a, b) {        // sub-polyline between length fractions a..b
+  const L = [0];
+  for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const T = L[L.length - 1], la = a * T, lb = b * T, out = [];
+  const at = l => { let i = 1; while (i < L.length - 1 && L[i] < l) i++; const u = (l - L[i - 1]) / ((L[i] - L[i - 1]) || 1); return [lerp(pts[i - 1][0], pts[i][0], u), lerp(pts[i - 1][1], pts[i][1], u)]; };
+  out.push(at(la));
+  for (let i = 1; i < pts.length - 1; i++) if (L[i] > la && L[i] < lb) out.push(pts[i]);
+  out.push(at(lb));
+  return out;
+}
+function ribbon(pts, a, b, width, style, join = "miter", cap = "butt") {
+  if (b - a <= .001) return;
+  const q = polyRange(pts, clamp(a), clamp(b));
+  ctx.beginPath(); q.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+  ctx.lineWidth = width; ctx.lineJoin = join; ctx.lineCap = cap; ctx.miterLimit = 12; ctx.strokeStyle = style; ctx.stroke();
+}
+let BOIL = 0;                          // hand-drawn wobble seed, changes every 3 frames
+function starPath(cx, cy, R, r, rot = 0, n = 5, jit = 0, seed = 1) {
+  const g = rng(seed * 977 + BOIL * 13);
+  ctx.beginPath();
+  for (let i = 0; i < n * 2; i++) {
+    const a = rot + i * Math.PI / n - Math.PI / 2, rr = (i % 2 ? r : R) * (1 + (g() - .5) * jit);
+    const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+  }
+  ctx.closePath();
+}
+function outlineStar(x, y, R, rot, s, color = C.white, lw = 5, seed = 1) {
+  if (s <= 0) return;
+  starPath(x, y, R * s, R * s * .45, rot, 5, .12, seed);
+  ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineJoin = "round"; ctx.stroke();
+}
+function fillStar(x, y, R, rot, s, color = C.cream) {
+  if (s <= 0) return;
+  starPath(x, y, R * s, R * s * .45, rot, 5, 0); ctx.fillStyle = color; ctx.fill();
+}
+function sparkle(x, y, R, s, color = "#F6D58B", lw = 3) {
+  if (s <= 0) return;
+  ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = "round";
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4, l = (i % 2 ? .5 : 1) * R * s;
+    ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * R * .15 * s, y + Math.sin(a) * R * .15 * s); ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.stroke();
+  }
+}
+function dot(x, y, r, color) { if (r <= 0) return; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = color; ctx.fill(); }
+function withT(x, y, rot, s, fn) { if (s <= 0) return; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); fn(); ctx.restore(); }
+
+// stripes across a clipped shape (axis-aligned in local space, rotated by ang)
+function stripes(ang, period, width, color, off = 0, span = 1400) {
+  ctx.save(); ctx.rotate(ang); ctx.fillStyle = color;
+  for (let y = -span + (off % period); y < span; y += period) ctx.fillRect(-span, y, span * 2, width);
+  ctx.restore();
+}
+function wavyLines(x0, x1, y0, y1, n, color, lw, amp = 6, seed = 3) {
+  const g = rng(seed + BOIL);
+  ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = "round";
+  for (let i = 0; i < n; i++) {
+    const y = lerp(y0, y1, (i + .5) / n), ph = g() * 6;
+    ctx.beginPath();
+    for (let x = x0; x <= x1; x += 8) { const yy = y + amp * Math.sin(x * .03 + ph) + (g() - .5) * 2; x === x0 ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy); }
+    ctx.stroke();
+  }
+}
+
+// ---------- objects ----------
+function bauble(x, y, r, rot, s, o) {
+  withT(x, y, rot, s, () => {
+    // loop + cap
+    ctx.strokeStyle = o.loop || o.cap || C.white; ctx.lineWidth = r * .07;
+    ctx.beginPath(); ctx.arc(0, -r * 1.24, r * .11, 0, 7); ctx.stroke();
+    ctx.fillStyle = o.cap || o.base;
+    ctx.beginPath(); ctx.roundRect(-r * .24, -r * 1.14, r * .48, r * .26, r * .05); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fillStyle = o.base; ctx.fill();
+    if (o.paint) { ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.clip(); o.paint(r); ctx.restore(); }
+  });
+}
+function gift(x, y, w, h, rot, s, o) {
+  withT(x, y, rot, s, () => {
+    const lid = h * .2;
+    // bow loops
+    ctx.strokeStyle = o.bow; ctx.lineWidth = w * .055; ctx.lineJoin = "round";
+    for (const sx of [-1, 1]) {
+      ctx.save(); ctx.translate(sx * w * .13, -h / 2 - w * .11); ctx.rotate(sx * -.55);
+      ctx.beginPath(); ctx.ellipse(0, 0, w * .15, w * .095, 0, 0, 7); ctx.stroke(); ctx.restore();
+    }
+    ctx.fillStyle = o.body;
+    ctx.fillRect(-w / 2, -h / 2 + lid * .6, w, h - lid * .6);
+    if (o.paint) { ctx.save(); ctx.beginPath(); ctx.rect(-w / 2, -h / 2, w, h); ctx.clip(); o.paint(w, h); ctx.restore(); }
+    ctx.fillStyle = o.lid || o.body; ctx.fillRect(-w * .54, -h / 2, w * 1.08, lid);
+    if (o.band) { ctx.fillStyle = o.band; ctx.fillRect(-w * .07, -h / 2, w * .14, h); }
+  });
+}
+function snowflake(x, y, R, rot, s, color, lw, grow = 1) {
+  withT(x, y, rot, s, () => {
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw; ctx.lineCap = "butt"; ctx.lineJoin = "miter";
+    const L = R * grow;
+    for (let i = 0; i < 6; i++) {
+      ctx.save(); ctx.rotate(i * Math.PI / 3);
+      ctx.beginPath(); ctx.moveTo(0, -R * .2); ctx.lineTo(0, -L); ctx.stroke();
+      for (const [p, l] of [[.5, .24], [.78, .2]]) {
+        if (L < R * p) continue;
+        const ll = R * l * clamp((L - R * p) / (R * .2));
+        ctx.beginPath(); ctx.moveTo(-ll * .8, -R * p - ll * .75); ctx.lineTo(0, -R * p); ctx.lineTo(ll * .8, -R * p - ll * .75); ctx.stroke();
+      }
+      ctx.fillRect(R * .3 - lw * .5, -R * .36 - lw * .5, lw, lw);
+      ctx.restore();
+    }
+    ctx.beginPath(); ctx.arc(0, 0, R * .13, 0, 7); ctx.lineWidth = lw * .85; ctx.stroke();
+  });
+}
+function tree(x, baseY, h, sy, rot, o) {
+  if (sy <= 0) return;
+  ctx.save(); ctx.translate(x, baseY); ctx.rotate(rot); ctx.scale(1, sy);
+  const w = h * .62;
+  ctx.fillStyle = o.trunk; ctx.fillRect(-h * .03, -h * .16, h * .06, h * .16);
+  const tiers = [[-h * .14, w * .5, h * .42], [-h * .44, w * .4, h * .34], [-h * .7, w * .28, h * .3]];
+  tiers.forEach(([by, hw, th], k) => {
+    ctx.beginPath(); ctx.moveTo(-hw, by); ctx.lineTo(hw * 1.04, by - h * .02); ctx.lineTo(hw * .06, by - th); ctx.closePath();
+    ctx.fillStyle = o.color; ctx.fill();
+    if (o.garland) {
+      ctx.save(); ctx.clip();
+      ctx.strokeStyle = o.garland; ctx.lineWidth = h * .009; ctx.lineCap = "round";
+      for (let j = 0; j < 3; j++) {
+        const yy = by - th * (.2 + j * .28);
+        ctx.beginPath(); ctx.moveTo(-hw, yy - th * .08); ctx.quadraticCurveTo(0, yy + th * .12, hw, yy - th * .14); ctx.stroke();
+        for (let d = -3; d <= 3; d++) dot(d * hw * .26, yy + th * .03 - Math.abs(d) * th * .02 + th * .06, h * .011, o.garland);
+      }
+      ctx.restore();
+    }
+  });
+  ctx.restore();
+}
+function canePts(x, y, s, rot, flip = 1) {   // candy-cane J as a polyline
+  const pts = [];
+  for (let i = 0; i <= 16; i++) { const a = Math.PI + i / 16 * Math.PI; pts.push([Math.cos(a) * 80 * flip, -260 + Math.sin(a) * 80]); }
+  pts.push([80 * flip, 300]);
+  pts.reverse();
+  return pts.map(([px, py]) => { const c = Math.cos(rot), sn = Math.sin(rot); return [x + (px * c - py * sn) * s, y + (px * sn + py * c) * s]; });
+}
+function caneStripes(ang = -40) {      // red/white diagonal stripe pattern for strokes
+  if (!PAT.cane) {
+    const c = document.createElement("canvas"); c.width = c.height = 120; const g = c.getContext("2d");
+    g.fillStyle = C.white; g.fillRect(0, 0, 120, 120); g.fillStyle = "#EE2B35";
+    for (let i = -2; i < 4; i++) { g.beginPath(); g.moveTo(i * 60, 0); g.lineTo(i * 60 + 30, 0); g.lineTo(i * 60 + 150, 120); g.lineTo(i * 60 + 120, 120); g.fill(); }
+    PAT.cane = ctx.createPattern(c, "repeat");
+  }
+  PAT.cane.setTransform(new DOMMatrix().rotate(ang + 45)); return PAT.cane;
+}
+function holly(x, y, L, rot, s, color) {
+  withT(x, y, rot, s, () => {
+    ctx.beginPath(); ctx.moveTo(-L / 2, 0);
+    const n = 4;
+    for (let i = 0; i < n; i++) { const x0 = -L / 2 + L * i / n, x1 = -L / 2 + L * (i + 1) / n, w = L * .22 * Math.sin(Math.PI * (i + .5) / n);
+      ctx.quadraticCurveTo((x0 + x1) / 2, -w * .8, x1, -w * (i === n - 1 ? 0 : 1.15)); }
+    for (let i = n - 1; i >= 0; i--) { const x0 = -L / 2 + L * i / n, x1 = -L / 2 + L * (i + 1) / n, w = L * .22 * Math.sin(Math.PI * (i + .5) / n);
+      ctx.quadraticCurveTo((x0 + x1) / 2, w * .8, x0, i === 0 ? 0 : w * 1.15); }
+    ctx.fillStyle = color; ctx.fill();
+  });
+}
+function bg(color) { ctx.fillStyle = color; ctx.fillRect(-200, -200, W + 400, H + 400); }
+
+// ---------- montage scenes (t = local frame 0..24, fractional) ----------
+const SCENES = [
+  // 1 — mustard, green zigzag ribbon, striped baubles
+  t => {
+    bg(C.mustard);
+    const rib = [[-250, 2150], [420, 1180], [150, 1110], [760, 320], [520, 260], [1350, -400]];
+    ribbon(rib, 0, outExpo(seg(t, -6, 16)), 300, tex("green", -20, 1.3), "miter");
+    outlineStar(300, 330, 120, .2 + t * .01, pop(t, 2, 7), C.white, 5, 1);
+    outlineStar(880, 980, 80, -.3, pop(t, 6, 7), C.white, 5, 2);
+    for (const [x, y, r, d] of [[170, 620, 20, 3], [950, 420, 26, 5], [620, 1500, 22, 8], [90, 1180, 18, 10], [980, 1320, 24, 4], [470, 820, 16, 11]])
+      fillStar(x, y, r, .3, pop(t, d, 6) * (1 + .12 * Math.sin(t * .8 + d)), C.cream);
+    const sw = Math.sin(t * .35) * .06;
+    bauble(250, 1420, 250, -.25 + sw, pop(t, -2, 8), { base: C.cream, cap: C.mustard, loop: C.white,
+      paint: r => stripes(.5, r * .42, r * .2, C.orangeRed, -t * 4) });
+    bauble(840, 1720, 300, .2 - sw, pop(t, 1, 8), { base: C.orangeRed, cap: C.cream,
+      paint: r => stripes(-.45, r * .36, r * .15, C.cream, t * 4) });
+    bauble(860, 560, 150, .15 + sw, pop(t, 4, 7), { base: C.cream, cap: C.white,
+      paint: r => stripes(.6, r * .45, r * .2, C.orangeRed) });
+    sparkle(700, 1150, 60, pop(t, 9, 5) * (.8 + .2 * Math.sin(t)), C.white, 4);
+  },
+  // 2 — orange-red, purple band, stacked gifts
+  t => {
+    bg(C.orangeRed);
+    ribbon([[-300, 1780], [1400, 820]], 0, outExpo(seg(t, -4, 12)), 560, tex("purple", -29, 1.2), "miter");
+    outlineStar(170, 1620, 110, -.2, pop(t, 6, 7), "#A57CFF", 5, 3);
+    outlineStar(900, 1000, 70, .3, pop(t, 3, 7), "#A57CFF", 5, 4);
+    for (const [x, y, r, d] of [[140, 520, 22, 2], [980, 400, 20, 6], [80, 980, 16, 9], [930, 1500, 24, 4]]) fillStar(x, y, r, 0, pop(t, d, 6), C.cream);
+    const g1 = back(seg(t, -3, 10)), g2 = back(seg(t, 0, 10));
+    gift(500, lerp(-300, 720, g1), 560, 470, -.16 + .04 * Math.sin(t * .3), 1, { body: C.mustard, bow: C.mustard, lid: "#F59E16",
+      paint: (w, h) => wavyLines(-w / 2, w / 2, -h * .3, h / 2, 6, C.white, 4, 7, 5) });
+    gift(560, lerp(2200, 1300, g2), 600, 400, .12 - .03 * Math.sin(t * .3), 1, { body: C.cream, bow: C.cream, lid: C.white,
+      paint: (w, h) => { ctx.fillStyle = C.orangeRed; for (let k = 0; k < 6; k++) ctx.fillRect(-w / 2, -h / 2 + 60 + k * 58, w, 26); } });
+    tree(890, 1720, 360, back(seg(t, 5, 8)), .08, { color: C.cream, trunk: C.cream });
+  },
+  // 3 — purple, orange zigzag, green tree
+  t => {
+    bg(C.purple);
+    const rib = [[1400, 2200], [700, 1380], [1050, 1300], [420, 560], [820, 480], [260, -300]];
+    ribbon(rib, 0, outExpo(seg(t, -2, 18)), 330, tex("orange", 35, 1.2), "miter");
+    const sy = elastic(seg(t, -1, 16));
+    tree(470, 1650, 1250, sy, Math.sin(t * .3) * .03, { color: C.green, trunk: "#6FAE18", garland: C.white });
+    tree(890, 1800, 520, elastic(seg(t, 6, 14)), .1, { color: C.green, trunk: "#6FAE18", garland: C.white });
+    fillStar(475, 1650 - 1250 * 1.0 * sy, 80, .1, pop(t, 10, 6), C.mustard);
+  },
+  // 4 — pink, white snowflake, confetti
+  t => {
+    bg(C.pink);
+    const g = rng(44), cols = ["#FF8FB5", "#00A99D", "#FF8A3D", "#FFB7CE"];
+    for (let i = 0; i < 46; i++) {
+      const side = i % 4; let x = g() * W, y = g() * H;
+      if (side === 0) y = g() * 220; else if (side === 1) y = H - g() * 220; else if (side === 2) x = g() * 160; else x = W - g() * 160;
+      dot(x, y + Math.sin(t * .2 + i) * 6, (26 + g() * 30) * pop(t, g() * 10, 6), cols[i % 4]);
+    }
+    const gr = outQuart(seg(t, -3, 14));
+    snowflake(540, 960, lerp(250, 470, outCubic(seg(t, -2, 24))), t * .025, 1, C.white, 54, .35 + .65 * gr);
+    snowflake(220, 1520, 120, -t * .04, pop(t, 7, 7), C.white, 18);
+    snowflake(860, 380, 100, t * .05, pop(t, 10, 7), C.white, 16);
+  },
+  // 5 — indigo, swinging bauble filled by orange ribbon
+  t => {
+    bg(C.indigo);
+    const drop = elastic(seg(t, -3, 18)), sw = Math.sin(t * .45) * .12 * (1 - seg(t, 0, 24) * .5);
+    ctx.strokeStyle = C.cream; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(540, -50); ctx.lineTo(540 + Math.sin(sw) * 0, lerp(-500, 470, drop)); ctx.stroke();
+    ctx.save(); ctx.translate(540, -50); ctx.rotate(sw); ctx.translate(-540, 50);
+    const cy = lerp(-200, 1050, drop);
+    bauble(540, cy, 430, 0, 1, { base: C.orangeRed, cap: C.orangeRed, loop: C.orangeRed, paint: r => {
+      const rib = [[-520, 380], [-120, -260], [40, 40], [420, -480], [200, 520], [560, -120]];
+      ribbon(rib, 0, outExpo(seg(t, 3, 14)), 190, tex("orange", 30, 1.1), "miter");
+      for (const [x, y, d] of [[-200, 140, 6], [180, -60, 8], [80, 260, 10], [-80, -230, 12], [300, 200, 9]]) fillStar(x, y, 24, 0, pop(t, d, 5), C.cream);
+    } });
+    ctx.restore();
+    outlineStar(180, 1480, 100, -.2, pop(t, 8, 7), C.white, 5, 5);
+    for (const [x, y, d] of [[920, 1500, 5], [150, 600, 9], [930, 420, 11]]) fillStar(x, y, 22, 0, pop(t, d, 5), C.cream);
+  },
+  // 6 — off-white, red textured zigzag, yellow band, little tree
+  t => {
+    bg(C.offwhite);
+    ribbon([[1300, 900], [600, 2100]], 0, outExpo(seg(t, 0, 12)), 210, tex("peach", 10), "miter");
+    ribbon([[1250, 300], [820, 1050]], 0, outExpo(seg(t, 3, 12)), 160, tex("peach", 10), "miter");
+    const rib = [[-200, 1800], [230, 560], [420, 1380], [700, 480], [880, 1280], [1350, 300]];
+    ribbon(rib, 0, outExpo(seg(t, -4, 16)), 250, tex("red", -15, 1.2), "round");
+    ribbon([[-200, 1420], [1300, 1680]], 0, outExpo(seg(t, 2, 12)), 170, C.mustard, "miter");
+    tree(560, lerp(1560, 1545, 1), 300, back(seg(t, 8, 8)), .1, { color: C.mustard, trunk: C.mustard });
+    withT(540, 470, Math.sin(t * .5) * .1, pop(t, 6, 7), () => { ctx.fillStyle = C.red; starPath(0, 0, 70, 32, 0, 5); ctx.fill(); });
+  },
+  // 7 — off-white, blue ribbon arms lifting gifts
+  t => {
+    bg(C.offwhite);
+    const up = outCubic(seg(t, -2, 22)) * 260;
+    const rib = [[-200, 2150], [420, 1400], [80, 1280], [560, 560 - up * .5]];
+    ribbon(rib, 0, outExpo(seg(t, -3, 14)), 230, tex("blue", 20, 1.2), "miter");
+    ribbon([[1300, 2150], [820, 1250]], 0, outExpo(seg(t, 0, 12)), 120, tex("peach", 20), "butt");
+    ctx.fillStyle = "#FFC2A8";
+    ctx.save(); ctx.translate(560, 560 - up * .5); ctx.rotate(.5); ctx.beginPath(); ctx.roundRect(-55, -120, 110, 170, 40); ctx.fill(); ctx.restore();
+    gift(820, lerp(1500, 1120 - up * .3, back(seg(t, 1, 10))), 230, 200, .06, 1, { body: "#FF3D5A", bow: "#FF3D5A", lid: "#F0284A" });
+    gift(500, lerp(900, 460 - up * .5, back(seg(t, -1, 10))), 260, 230, -.25, 1, { body: "#11B4EE", bow: "#11B4EE", lid: "#0A9ED6" });
+    gift(780, lerp(-400, 150 - up * .2, back(seg(t, 3, 10))), 300, 240, .2, 1, { body: C.orange, bow: C.mustard, lid: "#F07A10" });
+    gift(240, lerp(-400, 200, back(seg(t, 6, 10))), 200, 170, -.3, 1, { body: C.mustard, bow: C.orange });
+  },
+  // 8 — giant red snowflake, kaleidoscope zoom
+  t => {
+    bg(C.white);
+    const s = lerp(.75, 1.15, outCubic(seg(t, -4, 28)));
+    snowflake(540, 960, 1150, .15 + t * .018, s, "#FF3B30", 170);
+    snowflake(540, 960, 520, -.3 - t * .03, s, "#FF3B30", 90);
+  },
+  // 9 — white, blue S-ribbon and small snowflakes
+  t => {
+    bg(C.white);
+    const rib = [[1350, 230], [160, 360], [950, 760], [120, 900], [950, 1320], [150, 1460], [980, 1830], [-200, 2050]];
+    ribbon(rib, 0, outExpo(seg(t, -5, 17)), 250, tex("blue", -5, 1.2), "miter");
+    snowflake(760, 560, 95, t * .06, pop(t, 4, 7), "#12A6DE", 16);
+    snowflake(220, 1180, 130, -t * .05, pop(t, 7, 7), "#12A6DE", 20);
+    snowflake(860, 1640, 80, t * .07, pop(t, 10, 7), "#12A6DE", 14);
+  },
+  // 10 — dark teal, hanging baubles on strings
+  t => {
+    bg(C.teal);
+    const hang = (x, top, len, r, d, fn) => {
+      const k = elastic(seg(t, d, 18)), sw = Math.sin((t - d) * .4) * .18 * (1 - k * .6);
+      ctx.save(); ctx.translate(x, top); ctx.rotate(sw);
+      const L = lerp(-r * 3, len, k);
+      ctx.strokeStyle = "#E8E2D6"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, L - r * 1.3); ctx.stroke();
+      fn(L); ctx.restore();
+    };
+    hang(800, -40, 780, 210, 2, L => bauble(0, L, 210, 0, 1, { base: C.gold, cap: "#EEE6D6", loop: "#EEE6D6",
+      paint: r => { ctx.fillStyle = tex("gold", 45, 1); ctx.fillRect(-r, -r, 2 * r, 2 * r); ctx.fillStyle = tex("gold", -45, 1); ctx.globalAlpha = .5; ctx.fillRect(-r, -r, 2 * r, 2 * r); ctx.globalAlpha = 1; } }));
+    hang(200, -40, 520, 150, 5, L => bauble(0, L, 150, 0, 1, { base: "#1F8A6B", cap: "#EEE6D6", loop: "#EEE6D6",
+      paint: r => stripes(.4, r * .5, r * .16, C.cream) }));
+    hang(520, -40, 1060, 300, -2, L => bauble(0, L, 300, 0, 1, { base: "#F2433A", cap: "#EEE6D6", loop: "#EEE6D6", paint: r => {
+      ctx.strokeStyle = C.white; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = r * .09;
+      ctx.beginPath(); ctx.arc(0, 0, r * .78, -2.6, -1.9); ctx.stroke();
+      const sq = spline([[-r, r * .2], [-r * .4, -r * .1], [-r * .3, r * .4], [r * .1, -r * .2], [r * .15, r * .5], [r * .55, -r * .1], [r * .9, r * .3]], 14);
+      ribbon(sq, 0, outCubic(seg(t, 6, 14)), r * .09, C.white, "round", "round");
+    } }));
+    sparkle(930, 600, 70, pop(t, 10, 5) * (.8 + .2 * Math.sin(t * 1.3)), "#F6D58B", 4);
+    sparkle(330, 1000, 45, pop(t, 13, 5), "#F6D58B", 3);
+  },
+  // 11 — candy canes and holly on navy/sage
+  t => {
+    bg(C.offwhite);
+    withT(300, 300, -.3 + t * .01, back(seg(t, -4, 12)), () => { ctx.fillStyle = C.navy; ctx.beginPath(); ctx.ellipse(0, 0, 700, 520, .4, 0, 7); ctx.fill(); });
+    holly(820, 760, 900, -.7 + t * .01, back(seg(t, -2, 12)), C.sage);
+    holly(260, 1500, 1000, .6 - t * .01, back(seg(t, 0, 12)), C.sage);
+    holly(900, 1700, 700, 2.4, back(seg(t, 4, 12)), "#5E9C68");
+    const c1 = canePts(420, 900, 1.25, -.5), c2 = canePts(700, 1250, 1.1, .7, -1);
+    ribbon(c1, 0, outExpo(seg(t, -2, 14)), 100, caneStripes(-30), "round", "butt");
+    ribbon(c2, 0, outExpo(seg(t, 3, 14)), 92, caneStripes(30), "round", "butt");
+    for (const [x, y, d] of [[640, 560, 6], [690, 610, 8], [980, 1000, 9], [200, 1080, 11], [250, 1130, 12]]) dot(x, y, 34 * pop(t, d, 5), "#E2312E");
+  },
+  // 12 — sand, black & striped baubles, dry brush scribbles, gift, pink ribbon
+  t => {
+    bg(C.sand);
+    ribbon([[1300, 300], [700, 1000], [1100, 1100], [500, 2000]], 0, outExpo(seg(t, -2, 14)), 190, tex("pinkR", 40, 1.1), "miter");
+    // fringe
+    ctx.strokeStyle = "#FF9A1F"; ctx.lineWidth = 10; ctx.lineCap = "round";
+    for (let i = 0; i < 9; i++) { const x = 760 + i * 30, l = 260 * outCubic(seg(t, i * .5, 10)); ctx.beginPath(); ctx.moveTo(x, -10); ctx.quadraticCurveTo(x + 14 * Math.sin(t * .3 + i), l * .5, x - 6, l); ctx.stroke(); }
+    // dry-brush scribble block
+    const sc = outExpo(seg(t, 0, 12));
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 1920 - 900 * sc, 1080, 900); ctx.clip();
+    ctx.translate(60, 1500); ctx.rotate(-1.35); ctx.fillStyle = tex("ink", 0, 1.3); ctx.fillRect(-480, -40, 900, 380); ctx.restore();
+    bauble(350, lerp(-300, 700, back(seg(t, -3, 10))), 290, -.1, 1, { base: C.ink, cap: C.ink, loop: C.ink });
+    bauble(760, lerp(2300, 1130, back(seg(t, -1, 11))), 250, .5, 1, { base: C.ink, cap: C.ink, loop: C.ink,
+      paint: r => { ctx.fillStyle = tex("inkBlue", 65, 1.1); ctx.fillRect(-r, -r, 2 * r, 2 * r); } });
+    gift(720, 1560, 260, 220, -.2 + .05 * Math.sin(t * .4), pop(t, 4, 8), { body: C.mustard, bow: C.mustard, lid: "#F5A21C" });
+  },
+];
+
+// ---------- end card: logo + MERRY CHRISTMAS ----------
+const END_LEN = 114;                   // 3.8 s
+const LOGO = [];                       // logo animation strip frames 16..60 (1080×130 each, cropped at y=895)
+const LOGO_FIRST = 16, LOGO_LAST = 60;
+const WORDS = [["MERRY", 1180, 300], ["CHRISTMAS", 1440, 255]];
+const CONDENSE = .7;
+function endCard(t) {
+  bg(C.orangeRed);
+  // three purple brush bands (echoing the logo's three lines) sweep in, then drift
+  const drift = t * .35;
+  const bands = [
+    { p: [[-300, 640], [1400, 60]], w: 250, d: -2 },
+    { p: [[-300, 1500], [1400, 900]], w: 200, d: 2 },
+    { p: [[-300, 2120], [1400, 1500]], w: 280, d: 5 },
+  ];
+  for (const b of bands) {
+    const pts = b.p.map(([x, y]) => [x + drift, y - drift * .3]);
+    ribbon(pts, 0, outExpo(seg(t, b.d, 13)), b.w, tex("lilac", -19, 1.25, drift, 0), "miter");
+  }
+  // small dots + stars
+  outlineStar(930, 1000, 70, .25 + t * .006, pop(t, 34, 8), C.cream, 5, 7);
+  outlineStar(170, 1640, 52, -.2, pop(t, 44, 8), C.cream, 4, 8);
+  for (const [x, y, r, d] of [[160, 430, 18, 20], [930, 560, 22, 24], [110, 1150, 14, 30], [960, 1720, 20, 40], [560, 1760, 14, 48]])
+    fillStar(x, y, r, 0, pop(t, d, 6) * (1 + .15 * Math.sin(t * .5 + d)), C.cream);
+  // logo animation, scaled up; it begins with the bands
+  const lf = Math.round(clamp(LOGO_FIRST + (t - 4), LOGO_FIRST, LOGO_LAST));
+  const img = LOGO[lf - LOGO_FIRST];
+  const S = 1.95, settle = 1 + .035 * Math.sin(seg(t, 34, 16) * Math.PI) * (1 - seg(t, 34, 16));
+  if (img && img.complete) {
+    ctx.save(); ctx.translate(540, 760); ctx.scale(S * settle, S * settle);
+    ctx.drawImage(img, -540, -65);
+    ctx.restore();
+  }
+  // lettering: letters pop in one by one, slightly irregular like hand lettering
+  ctx.font = "900 200px Londrina"; ctx.textBaseline = "alphabetic"; ctx.textAlign = "center";
+  let k = 0;
+  for (const [word, y, size] of WORDS) {
+    ctx.font = `900 ${size}px Londrina`;
+    const letters = [...word], g = rng(word.length * 31);
+    const widths = letters.map(ch => ctx.measureText(ch).width * CONDENSE * .93);
+    const total = widths.reduce((a, b) => a + b, 0);
+    let x = 540 - total / 2;
+    letters.forEach((ch, i) => {
+      const jr = (g() - .5) * .14, jy = (g() - .5) * size * .1, js = (i === 0 ? 1.18 : .88 + g() * .2);
+      const d = 30 + k * 1.6, p = back(seg(t, d, 7), 2.6);
+      const b = rng(k * 7 + BOIL)();
+      if (p > 0) {
+        ctx.save(); ctx.translate(x + widths[i] / 2, y + jy + (1 - seg(t, d, 5)) * 40);
+        ctx.rotate(jr + (1 - p) * .5 + (b - .5) * .02); ctx.scale(js * p * CONDENSE, js * p);
+        ctx.fillStyle = C.cream; ctx.fillText(ch, 0, size * .35);
+        ctx.restore();
+      }
+      x += widths[i]; k++;
+    });
+  }
+}
+
+// ---------- timeline ----------
+const MONTAGE = SCENES.length * SC;
+const FRAMES = MONTAGE + END_LEN;
+function drawFrame(f) {                 // f may be fractional (motion-blur sub-frames)
+  BOIL = Math.floor(f / 3);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (f < MONTAGE) {
+    const i = Math.min(SCENES.length - 1, Math.floor(f / SC)), t = f - i * SC;
+    // each cut lands mid-move: a slight push-in and rotation per scene
+    const z = 1.02 + .05 * outCubic(t / SC), r = (i % 2 ? -1 : 1) * .012 * (1 - t / SC);
+    ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.rotate(r); ctx.translate(-W / 2, -H / 2);
+    SCENES[i](t);
+  } else {
+    const t = f - MONTAGE;
+    const z = 1 + .03 * (1 - outCubic(seg(t, 0, 30))) + .015 * seg(t, 30, END_LEN - 30);
+    ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-W / 2, -H / 2);
+    endCard(t);
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+}
+// motion blur: average sub-frames across a 180° shutter
+const acc = document.createElement("canvas"); acc.width = W; acc.height = H; const actx = acc.getContext("2d");
+function renderFrame(f, sub = 1) {
+  if (sub <= 1) return drawFrame(f);
+  const scene = f < MONTAGE ? Math.floor(f / SC) : -1;
+  actx.clearRect(0, 0, W, H);
+  for (let s = 0; s < sub; s++) {
+    let ff = f + (s / sub - .25) * .5;
+    // keep sub-frames inside the same shot so hard cuts stay hard
+    const lo = scene >= 0 ? scene * SC : MONTAGE, hi = scene >= 0 ? lo + SC - .001 : FRAMES;
+    ff = clamp(ff, lo, hi);
+    drawFrame(ff);
+    actx.globalAlpha = 1 / (s + 1); actx.drawImage(cv, 0, 0);
+  }
+  actx.globalAlpha = 1;
+  ctx.drawImage(acc, 0, 0);
+}
+
+// ---------- boot ----------
+const params = new URLSearchParams(location.search);
+window.FILM = { FRAMES, FPS, renderFrame };
+window.filmReady = (async () => {
+  buildTextures();
+  await Promise.all([...Array(LOGO_LAST - LOGO_FIRST + 1)].map((_, i) => new Promise(res => {
+    const im = new Image(); im.onload = res; im.onerror = res; im.src = `logo/${String(LOGO_FIRST + i).padStart(3, "0")}.png`; LOGO[i] = im;
+  })));
+  await document.fonts.load('900 200px "Londrina"');
+  return true;
+})();
+if (params.has("render")) document.body.classList.add("render");
+else window.filmReady.then(() => {
+  const scrub = document.getElementById("scrub"), lbl = document.getElementById("lbl"), btn = document.getElementById("play");
+  scrub.max = FRAMES - 1;
+  let f = +(params.get("f") || 0), playing = !params.has("f"), last = performance.now();
+  btn.textContent = playing ? "Pause" : "Play";
+  btn.onclick = () => { playing = !playing; btn.textContent = playing ? "Pause" : "Play"; };
+  scrub.oninput = () => { f = +scrub.value; playing = false; btn.textContent = "Play"; };
+  (function loop(now) {
+    if (playing) { f += (now - last) / 1000 * FPS; if (f >= FRAMES) f = 0; }
+    last = now;
+    renderFrame(Math.floor(f)); scrub.value = Math.floor(f);
+    lbl.textContent = `frame ${Math.floor(f)} / ${FRAMES}  ·  ${(f / FPS).toFixed(2)} s`;
+    requestAnimationFrame(loop);
+  })(performance.now());
+});
+</script>
+</body>
+</html>
