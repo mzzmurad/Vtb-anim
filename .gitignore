@@ -5,3 +5,4 @@ out/check/
 fonts/vtb/
 # extracted from footage/worker.mp4 by render.mjs
 footage/frames/
+*.blend1
