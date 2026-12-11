@@ -672,11 +672,35 @@ tris = sum(len(o.data.polygons) for o in scn.objects if o.type == 'MESH')
 print(f"objects: {len(scn.objects)}  polygons: {tris}")
 
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "mes_tree.blend"), relative_remap=True)
-bpy.ops.export_scene.fbx(filepath=os.path.join(HERE, "mes_tree.fbx"), use_selection=False,
-                         object_types={'EMPTY', 'CAMERA', 'LIGHT', 'MESH'}, apply_unit_scale=True,
-                         apply_scale_options='FBX_SCALE_UNITS', axis_forward='-Z', axis_up='Y',
-                         mesh_smooth_type='FACE', use_mesh_modifiers=True, path_mode='COPY',
-                         embed_textures=True, bake_anim=False)
+def export_fbx(path, objects=None):
+    """Cinema-4D-safe FBX: textures as separate files next to it (not embedded), no lights,
+    plain vertex normals instead of smoothing groups, no custom properties."""
+    for o in scn.objects:
+        o.select_set(False)
+    if objects:
+        for o in objects:
+            for c in [o] + list(o.children_recursive):
+                c.select_set(True)
+    bpy.ops.export_scene.fbx(filepath=path, use_selection=bool(objects),
+                             object_types={'EMPTY', 'CAMERA', 'MESH'}, apply_unit_scale=True,
+                             apply_scale_options='FBX_SCALE_UNITS', axis_forward='-Z', axis_up='Y',
+                             mesh_smooth_type='OFF', use_mesh_modifiers=True, use_custom_props=False,
+                             use_tspace=False, add_leaf_bones=False, path_mode='RELATIVE',
+                             embed_textures=False, bake_anim=False)
+
+
+obj = bpy.data.objects
+export_fbx(os.path.join(HERE, "mes_tree.fbx"))
+split = os.path.join(HERE, "split")
+os.makedirs(split, exist_ok=True)
+export_fbx(os.path.join(split, "mes_products.fbx"),
+           [obj["Ornament_MULTITASK_Jar"], obj["Ornament_GOOD_ROOTS_Mist"], obj["Ornament_OFF_DUTY_Serum"]])
+export_fbx(os.path.join(split, "mes_card_clip.fbx"), [obj["Card_with_Clip"]])
+export_fbx(os.path.join(split, "mes_pine_tree.fbx"), [obj["Pine_Tree"]])
+export_fbx(os.path.join(split, "mes_camera_backdrop.fbx"), [obj["Camera_Photo_Match"], obj["Backdrop"]])
+# Alembic: geometry, hierarchy, UVs and camera, no materials; scaled to centimetres for C4D
+bpy.ops.wm.alembic_export(filepath=os.path.join(HERE, "mes_tree.abc"), selected=False, uvs=True,
+                          normals=True, face_sets=True, global_scale=100.0, start=1, end=1)
 bpy.ops.wm.obj_export(filepath=os.path.join(HERE, "mes_tree.obj"), export_materials=True,
                       path_mode='RELATIVE', forward_axis='NEGATIVE_Z', up_axis='Y', export_normals=True,
                       export_uv=True)

@@ -6,21 +6,26 @@ A 3D rebuild of the reference photo: three mes° products hanging as ornaments f
 
 ## Files
 
+**Keep the folder together:** the FBX files load their label textures from `textures/`.
+
 | File | Use |
 |---|---|
-| `mes_tree.fbx` | **Use this in Cinema 4D.** Textures are embedded. Open it with File > Open, or File > Merge into an existing scene |
-| `mes_tree.usdc` | USD alternative for C4D 2024+, which brings in materials more cleanly from USD. Keep `textures/` next to it |
-| `mes_tree.obj` + `.mtl` | Fallback: one object per mesh, with no hierarchy, camera or lights |
-| `mes_tree.blend` | Blender source scene |
+| `mes_tree.fbx` | **Whole scene for Cinema 4D** (File > Merge). This is a C4D-safe export: no lights, no embedded textures, plain vertex normals |
+| `split/mes_products.fbx`, `split/mes_card_clip.fbx`, `split/mes_pine_tree.fbx`, `split/mes_camera_backdrop.fbx` | The same scene in four parts. Merge them one at a time if the full file gives trouble; the pine tree holds about 95% of the polygons |
+| `mes_tree.abc` | Alembic fallback that C4D always reads (File > Merge): every object, the hierarchy, UVs and the camera, already in centimetres. It has no materials |
+| `mes_tree.usdc` | USD alternative for C4D 2024+ |
+| `mes_tree.obj` + `.mtl` | Fallback: one object per mesh, with no hierarchy or camera |
+| `mes_tree.blend` | Blender source scene (it still has the three area lights) |
 | `textures/` | Label wraps for the three products and the card face (10 px per mm) |
 | `build_scene.py` | Generates everything. `pip install bpy`, then `python3 build_scene.py` (add `--preview` to render `preview.png`) |
+
+If Cinema 4D crashes on import: merge `split/mes_card_clip.fbx` first (it is tiny), then the other parts, to find the one it stops on, or use `mes_tree.abc`.
 
 ## Hierarchy (as it appears in the C4D Object Manager)
 
 ```
 MES_Scene
 ├─ Camera_Photo_Match           93.6 mm lens, 36 mm sensor, 1024×1280 frame: matches the photo
-├─ Light_Key / Light_Fill / Light_Rim   area lights (rebuild them in C4D if they come in odd)
 ├─ Backdrop                     taupe wall
 ├─ Ornament_MULTITASK_Jar       null at the hanging point
 │   ├─ Jar_Body (label texture) · Jar_Collar · Jar_Cap
@@ -39,6 +44,7 @@ MES_Scene
 **The ornament and card nulls sit exactly where each ribbon loops over its twig.** Rotate a null and the ornament swings like a pendulum, which makes a gentle sway animation easy: put a Vibrate tag on the null, or keyframe its rotation.
 
 ## Notes for Cinema 4D
+- **Lights** are left out of the FBX. Light it in C4D: a large soft key from the upper left front, a dim fill from the right and a warm rim from behind.
 - **Scale:** Blender metres arrive as C4D centimetres (the white bottle is about 16 cm tall and the card is 14.2 × 10.8 cm). If the scene comes in 100× too small or too big, change the scale in the FBX import dialog.
 - **Materials:** these are standard PBR materials with base colour, roughness and metalness. The needles use three greens (`Pine_Needle_Dark/Mid/Light`) assigned per needle. For a closer match to the photo, re-make them in Redshift or Octane: velvet sheen on `Ribbon_Velvet`, a fine noise bump on `Mist_Body_Label` and `Card_Paper`, and translucency on the needles.
 - **Polycount:** about 250k polygons, almost all of them needles. To thin the tree, change the needle density in `needle_brush(axis, 7500, …)` and `needle_brush(sax, 6500, …)` in `build_scene.py` and run it again.
