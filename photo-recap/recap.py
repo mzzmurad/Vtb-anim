@@ -35,13 +35,13 @@ def load_photos(folder, W, H, oversample):
         # Keep up to `oversample`x the frame, but never upscale past the photo's own resolution
         native = min(im.width / W, im.height / H)
         k = max(1.0, min(oversample, native))
-        im = ImageOps.fit(im, (int(W * k), int(H * k)), Image.LANCZOS)
+        im = ImageOps.fit(im, (int(W * k), int(H * k)), Image.LANCZOS, centering=face_centering(im, W, H))
         out.append(im)
         print(f"  {f}  {im.size}", file=sys.stderr)
     return files, out
 
 
-def detect_faces(img, thresh=0.3):
+def detect_faces(img, thresh=0.3, scores=False):
     """Face boxes in img as normalised (x0, y0, x1, y1), padded generously (hair, chin)."""
     model = os.path.join(HERE, "models", "yunet.onnx")
     try:
@@ -58,8 +58,29 @@ def detect_faces(img, thresh=0.3):
     for f in ([] if found is None else found):
         x, y, bw, bh = (float(v) for v in f[:4])
         X, Y = sm.shape[1], sm.shape[0]
-        out.append(((x - 0.35 * bw) / X, (y - 0.45 * bh) / Y, (x + 1.35 * bw) / X, (y + 1.3 * bh) / Y))
+        box = ((x - 0.35 * bw) / X, (y - 0.45 * bh) / Y, (x + 1.35 * bw) / X, (y + 1.3 * bh) / Y)
+        out.append((box, float(f[-1]), bw * bh) if scores else box)
     return out
+
+
+def face_centering(im, W, H):
+    """Where to crop a photo that is wider or taller than the frame, so the faces stay in shot."""
+    # Only the confident, prominent faces decide the crop (not blurry background people)
+    found = [f for f in detect_faces(im, scores=True) if f[1] >= 0.6]
+    if not found:
+        return (0.5, 0.5)
+    big = max(f[2] for f in found)
+    faces = [f[0] for f in found if f[2] >= 0.3 * big]
+    fx0 = max(0.0, min(f[0] for f in faces)); fx1 = min(1.0, max(f[2] for f in faces))
+    fy0 = max(0.0, min(f[1] for f in faces)); fy1 = min(1.0, max(f[3] for f in faces))
+    cw = min(1.0, (im.height * W / H) / im.width)   # kept width, as a fraction of the photo
+    ch = min(1.0, (im.width * H / W) / im.height)   # kept height
+    def axis(lo, hi, keep):
+        if keep >= 0.999:
+            return 0.5
+        start = min(max((lo + hi) / 2 - keep / 2, 0.0), 1 - keep)
+        return start / (1 - keep)
+    return (axis(fx0, fx1, cw), axis(fy0, fy1, ch))
 
 
 def place_inset(faces, s0, rnd, prev):
@@ -224,7 +245,7 @@ def main():
     cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
            "-s", f"{W}x{H}", "-r", str(a.fps), "-i", "-"]
     if a.audio and os.path.exists(a.audio):
-        cmd += ["-i", a.audio, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "192k", "-shortest",
+        cmd += ["-stream_loop", "-1", "-i", a.audio, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "192k", "-shortest",
                 "-af", f"afade=t=out:st={max(0, total - 0.8):.2f}:d=0.8"]
     cmd += ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "17", "-preset", "medium",
             "-movflags", "+faststart", a.out]
