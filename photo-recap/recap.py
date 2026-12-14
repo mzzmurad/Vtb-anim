@@ -32,10 +32,61 @@ def load_photos(folder, W, H, oversample):
     for f in files:
         im = ImageOps.exif_transpose(Image.open(os.path.join(folder, f))).convert("RGB")
         # Cover-crop to the frame, stored larger than the frame so zooms stay sharp
-        im = ImageOps.fit(im, (int(W * oversample), int(H * oversample)), Image.LANCZOS)
+        # Keep up to `oversample`x the frame, but never upscale past the photo's own resolution
+        native = min(im.width / W, im.height / H)
+        k = max(1.0, min(oversample, native))
+        im = ImageOps.fit(im, (int(W * k), int(H * k)), Image.LANCZOS)
         out.append(im)
         print(f"  {f}  {im.size}", file=sys.stderr)
     return files, out
+
+
+def detect_faces(img, thresh=0.3):
+    """Face boxes in img as normalised (x0, y0, x1, y1), padded generously (hair, chin)."""
+    model = os.path.join(HERE, "models", "yunet.onnx")
+    try:
+        import cv2, numpy as np
+    except ImportError:
+        print("  (opencv not installed: insets placed at random)", file=sys.stderr)
+        return []
+    w, h = img.size
+    sc = 640 / max(w, h)
+    sm = np.array(img.resize((int(w * sc), int(h * sc))))[:, :, ::-1].copy()
+    det = cv2.FaceDetectorYN.create(model, "", (sm.shape[1], sm.shape[0]), thresh)
+    _, found = det.detect(sm)
+    out = []
+    for f in ([] if found is None else found):
+        x, y, bw, bh = (float(v) for v in f[:4])
+        X, Y = sm.shape[1], sm.shape[0]
+        out.append(((x - 0.35 * bw) / X, (y - 0.45 * bh) / Y, (x + 1.35 * bw) / X, (y + 1.3 * bh) / Y))
+    return out
+
+
+def place_inset(faces, s0, rnd, prev):
+    """Pick a top-left (x, y) and size for an inset that overlaps no face (or as little as possible)."""
+    best = None
+    for s in (s0, s0 * 0.85, s0 * 0.7, s0 * 0.55):
+        cands = []
+        for gx in range(25):
+            for gy in range(25):
+                x = 0.04 + (0.92 - s) * gx / 24
+                y = 0.05 + (0.90 - s) * gy / 24
+                hit = sum(max(0, min(x + s, f[2]) - max(x, f[0])) * max(0, min(y + s, f[3]) - max(y, f[1]))
+                          for f in faces)
+                cands.append((hit, x, y))
+        free = [c for c in cands if c[0] == 0]
+        if free:
+            # Prefer spots away from the previous inset so it wanders around the frame
+            if prev:
+                free.sort(key=lambda c: -((c[1] - prev[0]) ** 2 + (c[2] - prev[1]) ** 2))
+                free = free[:max(1, len(free) // 2)]
+            _, x, y = rnd.choice(free)
+            return (x, y), s
+        m = min(cands)
+        if best is None or m[0] < best[0][0]:
+            best = (m, s)
+    (_, x, y), s = best
+    return (x, y), s
 
 
 def main():
@@ -44,7 +95,7 @@ def main():
     ap.add_argument("-o", "--out", default=os.path.join(HERE, "out", "my-2026.mp4"))
     ap.add_argument("--size", default="1080x1920", help="WxH (default full-screen 9:16 reel; 1080x900 matches the reference frame)")
     ap.add_argument("--fps", type=int, default=30)
-    ap.add_argument("--step", type=float, default=0.6, help="seconds per photo")
+    ap.add_argument("--step", type=float, default=1.0, help="seconds per photo")
     ap.add_argument("--hold-start", type=float, default=0.6)
     ap.add_argument("--hold-end", type=float, default=0.9)
     ap.add_argument("--inset", type=float, default=0.3, help="inset size as a fraction of the frame")
@@ -54,10 +105,11 @@ def main():
     ap.add_argument("--seed", type=int, default=2026)
     ap.add_argument("--anim-fps", type=float, default=10,
                     help="stop-motion rate: the picture only changes this often (0 = smooth)")
-    ap.add_argument("--snap", type=float, default=0.6,
+    ap.add_argument("--snap", type=float, default=0.7,
                     help="fraction of each step spent zooming; the rest holds")
     ap.add_argument("--jitter", type=float, default=0.006,
                     help="hand-held shake per stop-motion frame, as a fraction of the frame (0 = off)")
+    ap.add_argument("--no-faces", action="store_true", help="place insets at random, ignoring faces")
     ap.add_argument("--preview", action="store_true", help="half-res fast render")
     ap.add_argument("--stills", default="", help="comma list of seconds to save as PNG instead of video")
     a = ap.parse_args()
@@ -69,14 +121,15 @@ def main():
     N = len(imgs)
     rnd = random.Random(a.seed)
 
-    # Where photo i-1 sits inside photo i: (x, y) top-left, normalised; size = inset.
-    # Alternate sides so it wanders around the frame like the reference.
-    s = a.inset
-    pos = [None]
+    # Where photo i-1 sits inside photo i: (x, y) top-left and size sz[i], all normalised.
+    # The inset is placed where it covers no detected face in photo i.
+    faces = [[] for _ in imgs] if a.no_faces else [detect_faces(im) for im in imgs]
+    pos, sz = [None], [a.inset]
     for i in range(1, N):
-        x = rnd.uniform(0.06, 0.94 - s)
-        y = rnd.uniform(0.08, 0.92 - s)
-        pos.append((x, y))
+        p, s_i = place_inset(faces[i], a.inset, rnd, pos[-1])
+        pos.append(p)
+        sz.append(s_i)
+        print(f"  {names[i]}: {len(faces[i])} face(s), inset {s_i:.2f} at ({p[0]:.2f}, {p[1]:.2f})", file=sys.stderr)
 
     font = ImageFont.truetype(os.path.join(HERE, "fonts", "courier-prime-latin-700-normal.woff"),
                               max(10, int(W * a.title_size)))
@@ -114,6 +167,7 @@ def main():
         frame.paste(piece, (ox, oy))
         if i > 0:
             px, py = pos[i]
+            s = sz[i]
             w, h = x1 - x0, y1 - y0
             draw(frame, i - 1, (x0 + px * w, y0 + py * h, x0 + (px + s) * w, y0 + (py + s) * h), depth + 1)
 
@@ -138,6 +192,7 @@ def main():
             v, ox, oy = 1.0, 0.0, 0.0
         else:
             e = 1 - (1 - min(1.0, p / a.snap)) ** 2   # fast snap out, then hold
+            s = sz[k]
             v = s ** (1 - e)                       # view size, in photo-k units, exponential zoom
             u = (v - s) / (1 - s)                  # 0 at inset, 1 at full frame
             ox, oy = pos[k][0] * (1 - u), pos[k][1] * (1 - u)
