@@ -38,10 +38,6 @@ def load_photos(folder, W, H, oversample):
     return files, out
 
 
-def ease(p):  # smooth in/out
-    return 0.5 - 0.5 * math.cos(math.pi * p)
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("photos", nargs="?", default=os.path.join(HERE, "photos"))
@@ -56,6 +52,12 @@ def main():
     ap.add_argument("--title-size", type=float, default=0.052, help="font size as a fraction of frame width")
     ap.add_argument("--audio", default=os.path.join(HERE, "soundtrack.m4a"), help="'' for silent")
     ap.add_argument("--seed", type=int, default=2026)
+    ap.add_argument("--anim-fps", type=float, default=10,
+                    help="stop-motion rate: the picture only changes this often (0 = smooth)")
+    ap.add_argument("--snap", type=float, default=0.6,
+                    help="fraction of each step spent zooming; the rest holds")
+    ap.add_argument("--jitter", type=float, default=0.006,
+                    help="hand-held shake per stop-motion frame, as a fraction of the frame (0 = off)")
     ap.add_argument("--preview", action="store_true", help="half-res fast render")
     ap.add_argument("--stills", default="", help="comma list of seconds to save as PNG instead of video")
     a = ap.parse_args()
@@ -119,6 +121,10 @@ def main():
 
     def render(t):
         frame = Image.new("RGB", (W, H))
+        q = None
+        if a.anim_fps > 0:  # stop motion: hold each drawing for 1/anim_fps s
+            q = int(math.floor(t * a.anim_fps + 1e-6))
+            t = q / a.anim_fps
         tt = t - a.hold_start
         if tt < 0:
             k, p = 0, 1.0
@@ -131,12 +137,20 @@ def main():
         if k == 0:
             v, ox, oy = 1.0, 0.0, 0.0
         else:
-            e = ease(p)
+            e = 1 - (1 - min(1.0, p / a.snap)) ** 2   # fast snap out, then hold
             v = s ** (1 - e)                       # view size, in photo-k units, exponential zoom
             u = (v - s) / (1 - s)                  # 0 at inset, 1 at full frame
             ox, oy = pos[k][0] * (1 - u), pos[k][1] * (1 - u)
         # Map photo k's full extent to screen given view (ox, oy, v)
         rect = (-ox / v * W, -oy / v * H, (1 - ox) / v * W, (1 - oy) / v * H)
+        if a.jitter > 0 and q is not None:  # small random nudge per frame, slightly overscaled so no edges show
+            jr = random.Random(a.seed * 100003 + q)
+            J = a.jitter
+            z = 1 + 2.5 * J + jr.uniform(0, J)
+            dx, dy = jr.uniform(-J, J) * W, jr.uniform(-J, J) * H
+            cx, cy = W / 2 + dx, H / 2 + dy
+            rect = (cx + (rect[0] - W / 2) * z, cy + (rect[1] - H / 2) * z,
+                    cx + (rect[2] - W / 2) * z, cy + (rect[3] - H / 2) * z)
         draw(frame, k, rect, 0)
         if title:
             frame.paste(title, ((W - title.width) // 2, (H - title.height) // 2), title)
