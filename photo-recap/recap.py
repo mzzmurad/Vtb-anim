@@ -42,7 +42,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("photos", nargs="?", default=os.path.join(HERE, "photos"))
     ap.add_argument("-o", "--out", default=os.path.join(HERE, "out", "my-2026.mp4"))
-    ap.add_argument("--size", default="1080x900", help="WxH. Reference is ~6:5; 1080x1920 for a full-screen reel")
+    ap.add_argument("--size", default="1080x1920", help="WxH (default full-screen 9:16 reel; 1080x900 matches the reference frame)")
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--step", type=float, default=0.6, help="seconds per photo")
     ap.add_argument("--hold-start", type=float, default=0.6)

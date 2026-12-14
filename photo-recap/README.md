@@ -7,6 +7,6 @@ An infinite zoom-out photo dump, styled after an Instagram "2026 recap in photos
 
 Stop-motion look (on by default, like the reference): `--anim-fps 10` (picture changes 10×/s; `0` = smooth), `--snap 0.6` (share of each step spent zooming before it holds), `--jitter 0.006` (hand-held shake; `0` = off).
 
-Options: `--size 1080x1920` (full-screen reel; the default `1080x900` matches the reference), `--step 0.6` (seconds per photo), `--inset 0.3`, `--title "my 2026"`, `--audio song.m4a` (`--audio ''` for silent), `--seed` (inset positions), `--stills 1.0,2.5` (PNG frames).
+Options: `--size 1080x900` (the reference's wide frame; the default is `1080x1920`), `--step 0.6` (seconds per photo), `--inset 0.3`, `--title "my 2026"`, `--audio song.m4a` (`--audio ''` for silent), `--seed` (inset positions), `--stills 1.0,2.5` (PNG frames).
 
 `soundtrack.m4a` is the audio from the reference screen recording. Font: Courier Prime (OFL).
