@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""
+"my 2026" photo recap: an infinite zoom-out photo dump.
+
+Each photo shrinks into a small inset while the next photo opens up around
+it. The old photo stays visible as a tiny picture-in-picture, and a fixed
+typewriter title sits in the middle.
+
+    python3 recap.py photos/                 # renders out/my-2026.mp4
+    python3 recap.py photos/ --size 1080x1920 --title "my 2026" --step 0.6
+
+Photos are used in file-name order (01.jpg, 02.jpg, ...). Any size or
+orientation works: each is centre-cropped to fill the frame.
+"""
+import argparse, math, os, random, subprocess, sys
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+EXTS = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif", ".bmp", ".tif", ".tiff"}
+
+
+def load_photos(folder, W, H, oversample):
+    try:  # iPhone HEIC support if pillow-heif is installed
+        import pillow_heif
+        pillow_heif.register_heif_opener()
+    except ImportError:
+        pass
+    files = sorted(f for f in os.listdir(folder) if os.path.splitext(f)[1].lower() in EXTS)
+    if len(files) < 2:
+        sys.exit(f"Need at least 2 photos in {folder}, found {len(files)}")
+    out = []
+    for f in files:
+        im = ImageOps.exif_transpose(Image.open(os.path.join(folder, f))).convert("RGB")
+        # Cover-crop to the frame, stored larger than the frame so zooms stay sharp
+        im = ImageOps.fit(im, (int(W * oversample), int(H * oversample)), Image.LANCZOS)
+        out.append(im)
+        print(f"  {f}  {im.size}", file=sys.stderr)
+    return files, out
+
+
+def ease(p):  # smooth in/out
+    return 0.5 - 0.5 * math.cos(math.pi * p)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("photos", nargs="?", default=os.path.join(HERE, "photos"))
+    ap.add_argument("-o", "--out", default=os.path.join(HERE, "out", "my-2026.mp4"))
+    ap.add_argument("--size", default="1080x900", help="WxH. Reference is ~6:5; 1080x1920 for a full-screen reel")
+    ap.add_argument("--fps", type=int, default=30)
+    ap.add_argument("--step", type=float, default=0.6, help="seconds per photo")
+    ap.add_argument("--hold-start", type=float, default=0.6)
+    ap.add_argument("--hold-end", type=float, default=0.9)
+    ap.add_argument("--inset", type=float, default=0.3, help="inset size as a fraction of the frame")
+    ap.add_argument("--title", default="my 2026")
+    ap.add_argument("--title-size", type=float, default=0.052, help="font size as a fraction of frame width")
+    ap.add_argument("--audio", default=os.path.join(HERE, "soundtrack.m4a"), help="'' for silent")
+    ap.add_argument("--seed", type=int, default=2026)
+    ap.add_argument("--preview", action="store_true", help="half-res fast render")
+    ap.add_argument("--stills", default="", help="comma list of seconds to save as PNG instead of video")
+    a = ap.parse_args()
+
+    W, H = map(int, a.size.lower().split("x"))
+    if a.preview:
+        W, H = W // 2 // 2 * 2, H // 2 // 2 * 2
+    names, imgs = load_photos(a.photos, W, H, 1.0 / a.inset)
+    N = len(imgs)
+    rnd = random.Random(a.seed)
+
+    # Where photo i-1 sits inside photo i: (x, y) top-left, normalised; size = inset.
+    # Alternate sides so it wanders around the frame like the reference.
+    s = a.inset
+    pos = [None]
+    for i in range(1, N):
+        x = rnd.uniform(0.06, 0.94 - s)
+        y = rnd.uniform(0.08, 0.92 - s)
+        pos.append((x, y))
+
+    font = ImageFont.truetype(os.path.join(HERE, "fonts", "courier-prime-latin-700-normal.woff"),
+                              max(10, int(W * a.title_size)))
+    # Pre-render title with a soft shadow
+    title = None
+    if a.title:
+        tw, th = font.getbbox(a.title)[2], font.getbbox(a.title)[3]
+        pad = int(font.size * 0.6)
+        title = Image.new("RGBA", (tw + 2 * pad, th + 2 * pad), (0, 0, 0, 0))
+        sh = Image.new("L", title.size, 0)
+        ImageDraw.Draw(sh).text((pad, pad), a.title, font=font, fill=150)
+        sh = sh.filter(ImageFilter.GaussianBlur(font.size * 0.12))
+        title.paste((0, 0, 0, 255), (0, 0), sh)
+        ImageDraw.Draw(title).text((pad, pad), a.title, font=font, fill=(255, 255, 255, 240))
+
+    def draw(frame, i, rect, depth):
+        """Draw photo i so that its full extent maps to screen rect (x0,y0,x1,y1)."""
+        x0, y0, x1, y1 = rect
+        if depth > 4 or x1 - x0 < 3:
+            return
+        cx0, cy0, cx1, cy1 = max(0, x0), max(0, y0), min(W, x1), min(H, y1)
+        if cx1 - cx0 < 1 or cy1 - cy0 < 1:
+            return
+        img = imgs[i]
+        iw, ih = img.size
+        sx, sy = iw / (x1 - x0), ih / (y1 - y0)
+        box = ((cx0 - x0) * sx, (cy0 - y0) * sy, (cx1 - x0) * sx, (cy1 - y0) * sy)
+        ox, oy = math.floor(cx0), math.floor(cy0)
+        tw_, th_ = math.ceil(cx1) - ox, math.ceil(cy1) - oy
+        # Expand box to whole-pixel target to avoid seams
+        box = (max(0.0, (ox - x0) * sx), max(0.0, (oy - y0) * sy),
+               min(iw, (ox + tw_ - x0) * sx), min(ih, (oy + th_ - y0) * sy))
+        piece = img.resize((tw_, th_), Image.BILINEAR, box=box,
+                           reducing_gap=None if (x1 - x0) > W * 0.5 else 2.0)
+        frame.paste(piece, (ox, oy))
+        if i > 0:
+            px, py = pos[i]
+            w, h = x1 - x0, y1 - y0
+            draw(frame, i - 1, (x0 + px * w, y0 + py * h, x0 + (px + s) * w, y0 + (py + s) * h), depth + 1)
+
+    total = a.hold_start + (N - 1) * a.step + a.hold_end
+
+    def render(t):
+        frame = Image.new("RGB", (W, H))
+        tt = t - a.hold_start
+        if tt < 0:
+            k, p = 0, 1.0
+        else:
+            k = min(N - 1, 1 + int(tt // a.step))
+            p = 1.0 if k == N - 1 and tt >= (N - 1) * a.step else (tt % a.step) / a.step
+            if tt >= (N - 1) * a.step:
+                k, p = N - 1, 1.0
+        # Photo k is opening up; at p=0 the view is exactly its inset (photo k-1 full screen)
+        if k == 0:
+            v, ox, oy = 1.0, 0.0, 0.0
+        else:
+            e = ease(p)
+            v = s ** (1 - e)                       # view size, in photo-k units, exponential zoom
+            u = (v - s) / (1 - s)                  # 0 at inset, 1 at full frame
+            ox, oy = pos[k][0] * (1 - u), pos[k][1] * (1 - u)
+        # Map photo k's full extent to screen given view (ox, oy, v)
+        rect = (-ox / v * W, -oy / v * H, (1 - ox) / v * W, (1 - oy) / v * H)
+        draw(frame, k, rect, 0)
+        if title:
+            frame.paste(title, ((W - title.width) // 2, (H - title.height) // 2), title)
+        return frame
+
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    if a.stills:
+        base = os.path.splitext(a.out)[0]
+        for sec in a.stills.split(","):
+            fn = f"{base}-{float(sec):05.2f}s.png"
+            render(float(sec)).save(fn)
+            print(fn)
+        return
+
+    nfr = int(round(total * a.fps))
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+           "-s", f"{W}x{H}", "-r", str(a.fps), "-i", "-"]
+    if a.audio and os.path.exists(a.audio):
+        cmd += ["-i", a.audio, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "192k", "-shortest",
+                "-af", f"afade=t=out:st={max(0, total - 0.8):.2f}:d=0.8"]
+    cmd += ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "17", "-preset", "medium",
+            "-movflags", "+faststart", a.out]
+    ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    for f in range(nfr):
+        ff.stdin.write(render(f / a.fps).tobytes())
+        if f % 30 == 0:
+            print(f"\r  frame {f}/{nfr}", end="", file=sys.stderr)
+    ff.stdin.close()
+    ff.wait()
+    print(f"\n{N} photos, {total:.1f} s -> {a.out}", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
