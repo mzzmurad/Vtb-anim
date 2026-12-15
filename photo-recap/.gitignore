@@ -3,3 +3,4 @@ photos/*
 out/*
 !out/demo-placeholders.mp4
 *.wav
+photos-40/*
