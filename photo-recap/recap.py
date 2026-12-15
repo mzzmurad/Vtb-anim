@@ -110,6 +110,74 @@ def place_inset(faces, s0, rnd, prev):
     return (x, y), s
 
 
+SR = 44100
+
+
+def _load_audio(path):
+    import numpy as np
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"],
+                         capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
+
+
+def _find_loop(x, min_len=6.0, win_after=2.0, win_before=1.0, hop=512, n=2048):
+    """Two moments in the song that sound alike (same spot in the bar), for a seamless repeat.
+    Compares log-band spectra of the music around every pair of points at least min_len apart."""
+    import numpy as np
+    m = x.mean(1)
+    fr = (len(m) - n) // hop
+    idx = np.arange(n)[None, :] + hop * np.arange(fr)[:, None]
+    spec = np.abs(np.fft.rfft(m[idx] * np.hanning(n), axis=1))
+    edges = np.unique(np.geomspace(2, spec.shape[1] - 1, 49).astype(int))
+    F = np.log1p(np.stack([spec[:, a:b].mean(1) for a, b in zip(edges[:-1], edges[1:])], 1) * 10)
+    F /= np.linalg.norm(F, axis=1, keepdims=True) + 1e-9
+    fps, N = SR / hop, len(F)
+    # Only loop inside the part where the song is actually playing (skip silent head, abrupt tail)
+    loud = np.sqrt((x ** 2).mean(1))
+    on = np.convolve(loud > 0.02 * loud.max(), np.ones(SR // 10), "same") > 0
+    s0 = np.argmax(on) / SR + 0.3
+    s1 = (len(on) - np.argmax(on[::-1])) / SR - 0.8
+    wa, wb = int(win_after * fps), int(win_before * fps)
+    best = (1e9, None, None)
+    for L in range(int(min_len * fps), N):
+        d = 1 - (F[:N - L] * F[L:]).sum(1)
+        c = np.concatenate([[0], np.cumsum(d)])
+        i = np.arange(wb, N - L - wa)
+        if len(i) == 0:
+            break
+        score = (c[i + wa] - c[i - wb]) / (wa + wb)
+        t = i / fps
+        score = np.where((t >= s0) & (t + L / fps <= s1), score, 1e9)
+        k = int(np.argmin(score))
+        if score[k] < best[0]:
+            best = (float(score[k]), t[k], t[k] + L / fps)
+    return best
+
+
+def fit_audio(path, total, out_wav, xfade=0.06, fade_out=1.2):
+    """Write the song, made exactly `total` seconds long: if it is too short, it repeats a
+    musically matching section (equal-power crossfade at each seam, no clicks); ends with a fade."""
+    import numpy as np
+    x = _load_audio(path)
+    need = int(total * SR)
+    if len(x) < need:
+        score, a, b = _find_loop(x)
+        print(f"  music: repeating {a:.2f}-{b:.2f} s (match {score:.3f})", file=sys.stderr)
+        A, B, X = int(a * SR), int(b * SR), int(xfade * SR)
+        ramp = np.linspace(0, np.pi / 2, X)[:, None]
+        y = x[:B].copy()
+        while len(y) < need:
+            seg = x[A:B]
+            y[-X:] = y[-X:] * np.cos(ramp) + seg[:X] * np.sin(ramp)
+            y = np.concatenate([y, seg[X:]])
+        x = y
+    x = x[:need].copy()
+    f = int(fade_out * SR)
+    x[-f:] *= np.linspace(1, 0, f)[:, None] ** 2
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", out_wav],
+                   input=x.astype(np.float32).tobytes(), check=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("photos", nargs="?", default=os.path.join(HERE, "photos"))
@@ -145,6 +213,14 @@ def main():
     # Where photo i-1 sits inside photo i: (x, y) top-left and size sz[i], all normalised.
     # The inset is placed where it covers no detected face in photo i.
     faces = [[] for _ in imgs] if a.no_faces else [detect_faces(im) for im in imgs]
+    # photos/avoid.txt: extra areas to keep clear (pets, anything the detector misses), one per line:
+    #   28.jpg 0.45 0.08 0.92 0.36      <- file, then x0 y0 x1 y1 as fractions of the frame
+    avoid_file = os.path.join(a.photos, "avoid.txt")
+    if os.path.exists(avoid_file):
+        for line in open(avoid_file):
+            parts = line.split("#")[0].split()
+            if len(parts) == 5 and parts[0] in names:
+                faces[names.index(parts[0])].append(tuple(float(v) for v in parts[1:]))
     pos, sz = [None], [a.inset]
     for i in range(1, N):
         p, s_i = place_inset(faces[i], a.inset, rnd, pos[-1])
@@ -245,8 +321,9 @@ def main():
     cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
            "-s", f"{W}x{H}", "-r", str(a.fps), "-i", "-"]
     if a.audio and os.path.exists(a.audio):
-        cmd += ["-stream_loop", "-1", "-i", a.audio, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "192k", "-shortest",
-                "-af", f"afade=t=out:st={max(0, total - 0.8):.2f}:d=0.8"]
+        wav = os.path.splitext(a.out)[0] + "-audio.wav"
+        fit_audio(a.audio, total, wav)
+        cmd += ["-i", wav, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "192k", "-shortest"]
     cmd += ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "17", "-preset", "medium",
             "-movflags", "+faststart", a.out]
     ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
