@@ -19,7 +19,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EXTS = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif", ".bmp", ".tif", ".tiff"}
 
 
-def load_photos(folder, W, H, oversample):
+def fit_whole(im, W, H, k):
+    """Whole photo, full width, centred on a blurred, darkened copy of itself."""
+    cw, ch = int(W * k), int(H * k)
+    bg = ImageOps.fit(im, (cw // 8, ch // 8), Image.BILINEAR).filter(ImageFilter.GaussianBlur(6))
+    bg = bg.resize((cw, ch), Image.BILINEAR).point(lambda v: int(v * 0.45))
+    fg = im.resize((cw, max(1, round(cw * im.height / im.width))), Image.LANCZOS)
+    bg.paste(fg, (0, (ch - fg.height) // 2))
+    return bg
+
+
+def load_photos(folder, W, H, oversample, wide="fill"):
     try:  # iPhone HEIC support if pillow-heif is installed
         import pillow_heif
         pillow_heif.register_heif_opener()
@@ -33,6 +43,12 @@ def load_photos(folder, W, H, oversample):
         im = ImageOps.exif_transpose(Image.open(os.path.join(folder, f))).convert("RGB")
         # Cover-crop to the frame, stored larger than the frame so zooms stay sharp
         # Keep up to `oversample`x the frame, but never upscale past the photo's own resolution
+        if wide == "fit" and im.width >= im.height:
+            k = max(1.0, min(oversample, im.width / W))
+            im = fit_whole(im, W, H, k)
+            out.append(im)
+            print(f"  {f}  {im.size} (whole photo)", file=sys.stderr)
+            continue
         native = min(im.width / W, im.height / H)
         k = max(1.0, min(oversample, native))
         im = ImageOps.fit(im, (int(W * k), int(H * k)), Image.LANCZOS, centering=face_centering(im, W, H))
@@ -198,6 +214,8 @@ def main():
                     help="fraction of each step spent zooming; the rest holds")
     ap.add_argument("--jitter", type=float, default=0.006,
                     help="hand-held shake per stop-motion frame, as a fraction of the frame (0 = off)")
+    ap.add_argument("--wide", choices=["fill", "fit"], default="fill",
+                    help="landscape/square photos: fill = crop to fill the screen, fit = show the whole photo")
     ap.add_argument("--no-faces", action="store_true", help="place insets at random, ignoring faces")
     ap.add_argument("--preview", action="store_true", help="half-res fast render")
     ap.add_argument("--stills", default="", help="comma list of seconds to save as PNG instead of video")
@@ -206,7 +224,7 @@ def main():
     W, H = map(int, a.size.lower().split("x"))
     if a.preview:
         W, H = W // 2 // 2 * 2, H // 2 // 2 * 2
-    names, imgs = load_photos(a.photos, W, H, 1.0 / a.inset)
+    names, imgs = load_photos(a.photos, W, H, 1.0 / a.inset, a.wide)
     N = len(imgs)
     rnd = random.Random(a.seed)
 
