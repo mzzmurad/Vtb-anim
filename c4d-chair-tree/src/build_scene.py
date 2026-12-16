@@ -33,6 +33,9 @@ ap.add_argument("--seed", type=int, default=7)
 ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 ap.add_argument("--target", type=float, default=2.35, help="pile height before the top chair (m)")
 ap.add_argument("--max-chairs", type=int, default=95)
+ap.add_argument("--tree-scale", type=float, default=None,
+                help="scale the tree envelope (default 1.0, or 1.3 with --chair for the armchair)")
+ap.add_argument("--chair", help="use this chair model (FBX) instead of the built-in one")
 ap.add_argument("--render", action="store_true", help="also render a Cycles preview")
 args = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
 rng = random.Random(args.seed)
@@ -40,11 +43,25 @@ OUT = os.path.abspath(args.out)
 
 # Tree envelope (from the reference: ~3.3 m tall, ~2.5 m across the base)
 BASE_R = 1.20
-MIN_R = 0.44         # mould never narrower than this (room for one chair)
+# chair description used by the pile: feet (x, y), centre height, horizontal reach
+if args.chair:
+    import user_chair as CH
+else:
+    class CH:  # built-in bistro chair
+        FEET = [(0.2, -0.2), (-0.2, -0.2), (0.19, 0.245), (-0.19, 0.245)]
+        CENTER_H = 0.42
+        REACH = 0.33
+        build_proxy = staticmethod(build_proxy)
+REACH = CH.REACH
+MIN_R = max(0.44, REACH + 0.08)   # mould never narrower than this (room for one chair)
 
 
 # radius vs height, measured off the reference photo (chair = 82 cm for scale)
-PROFILE = [(0.0, 1.20), (0.9, 1.02), (1.9, 0.76), (2.5, 0.50), (2.9, MIN_R), (9.0, MIN_R)]
+TREE_S = args.tree_scale or (1.3 if args.chair else 1.0)   # bigger chairs need a bigger tree
+BASE_R *= TREE_S
+args.target *= TREE_S
+PROFILE = [(z * TREE_S, max(MIN_R, r * TREE_S))
+           for z, r in [(0.0, 1.20), (0.9, 1.02), (1.9, 0.76), (2.5, 0.50), (2.9, 0.44)]] + [(99.0, MIN_R)]
 
 
 def cone_r(z):
@@ -102,9 +119,15 @@ M_BULB = principled("Bulb_Glow", srgb("#fff3dc"), rough=0.2, emit=srgb("#ffe2b0"
 M_SOCKET = principled("Bulb_Socket", srgb("#202020"), rough=0.4)
 
 # ---------------------------------------------------------------- chair
-chair_master = build_chair(c_src)
-chair_master.data.materials.clear()
-chair_master.data.materials.append(M_CHAIR)
+if args.chair:
+    chair_master, dims = CH.load_chair(args.chair, c_src)
+    print(f"chair model: {dims.x * 100:.1f} x {dims.y * 100:.1f} x {dims.z * 100:.1f} cm, "
+          f"{len(chair_master.data.polygons)} polygons, materials "
+          f"{[m.name for m in chair_master.data.materials]}")
+else:
+    chair_master = build_chair(c_src)
+    chair_master.data.materials.clear()
+    chair_master.data.materials.append(M_CHAIR)
 chair_master.data.name = "Chair_Mesh"
 
 # ---------------------------------------------------------------- rigid body world
@@ -174,7 +197,7 @@ def make_chair(matrix):
     i = len(chairs) + 1
     vis = bpy.data.objects.new(f"Chair_{i:03d}", chair_master.data)   # linked mesh = instance
     c_chairs.objects.link(vis)
-    boxes = build_proxy(c_work, f"px{i:03d}")
+    boxes = CH.build_proxy(c_work, f"px{i:03d}")
     parent = boxes[0]
     for b in boxes[1:]:
         b.parent = parent
@@ -263,10 +286,10 @@ def yaw_out(angle):
 
 # stage 0: upright chairs standing around the base, fronts facing out
 active = []
-n_base = 7
+r = BASE_R - (0.9 * REACH if args.chair else 0.30)
+n_base = min(7, int(2 * math.pi * r / (2 * REACH + 0.12)))
 for k in range(n_base):
     a = 2 * math.pi * k / n_base + rng.uniform(-0.15, 0.15)
-    r = BASE_R - 0.30
     m = (Matrix.Translation((r * math.cos(a), r * math.sin(a), 0.002))
          @ yaw_out(a + rng.uniform(-0.5, 0.5)))
     make_chair(m)
@@ -317,17 +340,19 @@ while True:
     for k in range(n):
         best = None
         for _ in range(40):
-            rr = (BASE_R - 0.4) * math.sqrt(rng.random())
+            rr = (BASE_R - REACH - 0.07) * math.sqrt(rng.random())
             a = rng.uniform(0, 2 * math.pi)
             x, y = rr * math.cos(a), rr * math.sin(a)
-            if any((Vector((x, y)) - Vector(p[:2])).length < 0.8 for p in picks):
+            close = sum(1 for p in picks if (Vector((x, y)) - Vector(p[:2])).length < 2 * REACH + 0.14)
+            if close and not args.chair:
                 continue
+            # (imported chairs: too close to another chair of this round -> drop it from higher up)
             # highest surface under the chair's whole footprint (r = 0.45)
             hh = max(surface_h(bvh, x + dx, y + dy)
-                     for dx, dy in [(0, 0)] + [(0.45 * math.cos(t), 0.45 * math.sin(t))
+                     for dx, dy in [(0, 0)] + [((REACH + 0.12) * math.cos(t), (REACH + 0.12) * math.sin(t))
                                                for t in [j * math.pi / 4 for j in range(8)]])
-            z = hh + 0.55
-            if rr > cone_r(z) - 0.32:      # would not fit inside the mould here
+            z = hh + CH.CENTER_H + 0.13 + close * (2 * CH.CENTER_H + 0.2)
+            if rr > cone_r(z) - (REACH if args.chair else 0.32):      # would not fit inside the mould here
                 continue
             score = surface_h(bvh, x, y) + 0.3 * hh + rng.uniform(0, 0.2)
             if best is None or score < best[0]:
@@ -337,7 +362,7 @@ while True:
         _, x, y, z = best
         picks.append((x, y))
         q = Quaternion((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1))).normalized()
-        m = Matrix.Translation((x, y, z)) @ q.to_matrix().to_4x4() @ Matrix.Translation((0, 0, -0.42))
+        m = Matrix.Translation((x, y, z)) @ q.to_matrix().to_4x4() @ Matrix.Translation((0, 0, -CH.CENTER_H))
         make_chair(m)
         active.append(chairs[-1])
     if not active:
@@ -361,10 +386,12 @@ bvh = proxy_bvh()
 spots = [(0.0, 0.0)] + [(r * math.cos(t), r * math.sin(t)) for r in (0.12, 0.25, 0.38)
                         for t in [k * math.pi / 3 for k in range(6)]]
 spots.sort(key=lambda p: -surface_h(bvh, *p) + 0.6 * Vector(p).length)
+others_top = pile_top()
+H_CH = chair_master.dimensions.z if chair_master.name in bpy.data.objects else 0.8
 crown = None
 for x, y in spots[:8]:
     # the four leg tips decide the drop height
-    feet = [(0.2, -0.2), (-0.2, -0.2), (0.19, 0.245), (-0.19, 0.245)]
+    feet = CH.FEET
     yaw = Matrix.Rotation(math.radians(-20), 4, "Z")
     hz = max(surface_h(bvh, x + (yaw @ Vector((fx, fy, 0))).x, y + (yaw @ Vector((fx, fy, 0))).y)
              for fx, fy in feet)
@@ -383,8 +410,9 @@ for x, y in spots[:8]:
     mw = crown[1].evaluated_get(dg).matrix_world
     up = mw.to_3x3() @ Vector((0, 0, 1))
     drop = spawn_z - mw.translation.z
-    print(f"  crown try at ({x:.2f},{y:.2f}): tilt {math.degrees(math.acos(min(1, up.z))):.0f} deg, sank {drop:.2f} m")
-    if up.z > math.cos(math.radians(12)) and drop < 0.15:
+    crown_top = mw.translation.z + (H_CH - (base_off.translation.z - base_spawn.translation.z))
+    print(f"  crown try at ({x:.2f},{y:.2f}): tilt {math.degrees(math.acos(min(1, up.z))):.0f} deg, sank {drop:.2f} m, top {crown_top:.2f} vs pile {others_top:.2f}")
+    if up.z > math.cos(math.radians(15)) and (drop < 0.15 or crown_top >= others_top + 0.15):
         freeze([crown])
         break
     sc.frame_set(1)
@@ -649,6 +677,27 @@ for o in bpy.data.objects:
 print("objects:", len(bpy.data.objects))
 os.makedirs(OUT, exist_ok=True)
 bpy.context.preferences.filepaths.save_version = 0
+# textures of an imported chair: write them next to the exports (tex/), referenced relatively
+# (the FBX importer loads some images twice, as "x.png" and "x.png.001": use one)
+for m in bpy.data.materials:
+    if m.node_tree:
+        for n in m.node_tree.nodes:
+            if n.type == "TEX_IMAGE" and n.image and n.image.name[-4:-3] == "." and n.image.name[-3:].isdigit():
+                base = bpy.data.images.get(n.image.name[:-4])
+                if base:
+                    n.image = base
+used_imgs = {n.image for m in bpy.data.materials if m.users and m.node_tree
+             for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image}
+if used_imgs:
+    os.makedirs(os.path.join(OUT, "tex"), exist_ok=True)
+    for im in used_imgs:
+        fn = bpy.path.clean_name(os.path.splitext(im.name)[0]) + ".png"
+        im.filepath_raw = os.path.join(OUT, "tex", fn)
+        im.file_format = "PNG"
+        im.save()
+        if im.packed_file:
+            im.unpack(method="REMOVE")
+        im.filepath = os.path.join(OUT, "tex", fn)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "chair_tree.blend"), compress=True)
 # FBX stores light intensity as energy x 100 and C4D reads it as a percentage,
 # so set C4D-friendly values for the FBX only (restored afterwards)
@@ -664,7 +713,7 @@ bpy.ops.export_scene.fbx(
     object_types={"EMPTY", "MESH", "CAMERA", "LIGHT"},
     mesh_smooth_type="OFF", use_mesh_modifiers=True, use_custom_props=False,
     add_leaf_bones=False, bake_anim=False, axis_forward="-Z", axis_up="Y",
-    path_mode="AUTO")
+    path_mode="RELATIVE")
 # fallback 1: geometry only (no camera, lights or empties), all triangles
 bpy.ops.export_scene.fbx(
     filepath=os.path.join(OUT, "chair_tree_geometry_only.fbx"),

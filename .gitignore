@@ -5,3 +5,6 @@ out/check/
 fonts/vtb/
 # extracted from footage/worker.mp4 by render.mjs
 footage/frames/
+# scenes built from the user's own chair model (not ours to publish)
+c4d-chair-tree/armchair/
+__pycache__/

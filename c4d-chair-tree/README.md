@@ -91,3 +91,14 @@ python src/build_scene.py --seed 7 --render
 - `--target` sets the pile height in metres before the top chair goes on (default 2.35).
 - `--max-chairs` caps the chair count.
 - To change the chair itself (hole count, sizes, recline), edit the constants at the top of `chair.py`.
+
+### Using your own chair model
+
+```bash
+python src/build_scene.py --chair path/to/chairdv.fbx --out armchair
+```
+
+- The model is placed with its feet on the floor and centred, and the front is assumed to face -Y in Blender (front toward the camera). It keeps its own materials, and its textures are written to `tex/` next to the exports.
+- `src/user_chair.py` holds the collision proxy, foot positions and size for the pile. These values are fitted to "Armchair 01" (62 × 65 × 78 cm). A chair with a different shape needs these numbers updated.
+- With `--chair`, the tree is scaled 1.3×, because bigger chairs need a bigger tree to reach the reference's density. Use `--tree-scale` to change that.
+- Scenes built from your own model go to `armchair/`, which is git-ignored so the model is never pushed to this public repo.
