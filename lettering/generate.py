@@ -42,7 +42,7 @@ def stroke(pts, k=1.0, wfix=None):
     for i, p in enumerate(pts):
         a = pts[max(0, i-1)]; b = pts[min(len(pts)-1, i+1)]
         dx, dy = b[0]-a[0], b[1]-a[1]; d = math.hypot(dx, dy) or 1
-        w = wfix if wfix else width(dx, dy, k)
+        w = wfix if wfix else width(dx, dy, k[i] if isinstance(k, list) else k)
         nx, ny = -dy/d*w/2, dx/d*w/2
         L.append((p[0]+nx, p[1]+ny)); R.append((p[0]-nx, p[1]-ny))
     for i in range(len(pts)-1):
@@ -195,23 +195,29 @@ def L_swash(t):
     bot = stroke(path(('M', 6, H-4), ('C', 16, H-4, 28, H-5, 40, H-8)), wfix=8.5)
     return unary_union([s, bot]), 40
 
-def S_swash(t):
-    """S whose lower end runs on below the baseline, crosses itself in a loop and sweeps right
-    into an upturned hook -- the same move as the reference's Т in БЫТЬ. t = hook x."""
-    r = t / 124.0
-    X = lambda v: 6 + v * r
-    s = stroke(path(('M', 40, 20), ('C', 37, 7, 31, 0, 22, 0), ('C', 9, 0, 2, 12, 2, 30),
-                    ('C', 2, 52, 14, 60, 24, 67), ('C', 36, 76, 44, 86, 44, 106),
-                    ('C', 44, 126, 36, H, 22, H),                   # bottom of the S, heading left
-                    ('C', 8, H, 0, H-12, -10, H-16),                # lifts up a little, as an S ends
-                    ('C', -20, H-20, -27, H-10, -27, H+2),          # rolls over ...
-                    ('C', -27, H+20, -42, H+52, -74, H+52),        # ... and drops into the loop
-                    ('C', -92, H+52, -100, H+44, -98, H+35),       # round the left end
-                    ('C', -96, H+22, -80, H+15, -58, H+15),        # top of the loop, heading right
-                    ('C', -30, H+15, 0, H+28, 30, H+42),           # crosses the S's tail
-                    ('C', 60, H+56, X(70), H+62, X(88), H+62),     # long sweep under U and N
-                    ('C', X(108), H+62, X(118), H+46, X(118), H+14)), k=0.82)   # upturned hook
-    return affinity.translate(s, 30, 0), 75
+def S_swash(t=150):
+    """S whose bottom curls up into a small loop, drops down-left into a big loop under O-L,
+    crosses itself and sweeps right under U-N into an upturned hook. t = hook x."""
+    body = path(('M', 40, 20), ('C', 37, 7, 31, 0, 22, 0), ('C', 9, 0, 2, 12, 2, 30),
+                ('C', 2, 52, 14, 60, 24, 67), ('C', 36, 76, 44, 86, 44, 106),
+                ('C', 44, 126, 36, H, 22, H+1))                     # bottom of the S, heading left
+    r = (t - 112) / 30.0
+    tail = path(('M', 22, H+1),
+                ('C', 10, H+2, 0, H-4, -2, H-14),                 # small loop: up the left side
+                ('C', -4, H-26, 4, H-34, 11, H-34),               # over the top
+                ('C', 19, H-34, 25, H-26, 24, H-18),              # down the right side
+                ('C', 23, H-8, 16, H-2, 10, H+4),                 # crosses the S's own bottom
+                ('C', 2, H+12, -8, H+20, -16, H+27),              # drops down-left
+                ('C', -28, H+38, -42, H+53, -60, H+53),           # underside of the big loop
+                ('C', -80, H+53, -100, H+46, -98, H+34),          # round its left end
+                ('C', -96, H+20, -78, H+14, -56, H+14),           # top of the big loop, heading right
+                ('C', -38, H+14, -24, H+19, -12, H+26),           # through the crossing
+                ('C', 20, H+46, 70, H+62, 112, H+62),             # long sweep under U and N
+                ('C', 112 + 20*r, H+62, 112 + 30*r, H+44, 112 + 30*r, H+14))  # upturned hook
+    pts = body + tail[1:]
+    nb = len(body)
+    ks = [1.0 if n < nb else max(0.82, 1.0 - (n - nb) * 0.003) for n in range(len(pts))]
+    return affinity.translate(stroke(pts, k=ks), 8, 0), 53
 
 def E_big():
     """Opening initial: taller E, its top bar arched like the reference's Т bar."""
@@ -253,6 +259,6 @@ if __name__ == "__main__":
     out = sys.argv[1]
     geom = layout([
         [E_big, 'V', 'İ', 'N', 'İ', 'Z', 'D', 'Ə'],
-        ['B', 'A', 'Y', 'R', 'A', 'M', ' ', 'O', 'L', lambda: S_swash(118), 'U', 'N'],
+        ['B', 'A', 'Y', 'R', 'A', 'M', ' ', 'O', 'L', lambda: S_swash(150), 'U', 'N'],
     ])
     to_svg(geom, out, title="Evinizdə bayram olsun")
