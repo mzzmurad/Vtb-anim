@@ -624,6 +624,28 @@ for o in bpy.data.objects:
         seen.add(o.data.as_pointer())
         o.data.name = o.name
 
+# clean geometry for C4D: weld duplicate verts, drop degenerate edges/faces and
+# split the big n-gons (seat and back faces around the holes) into quads/tris.
+# C4D's FBX importer can crash on 200+ sided n-gons.
+done = set()
+for o in bpy.data.objects:
+    if o.type != "MESH" or o.data.as_pointer() in done:
+        continue
+    done.add(o.data.as_pointer())
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-6)
+    big = [f for f in bm.faces if len(f.verts) > 4]
+    if big:
+        bmesh.ops.triangulate(bm, faces=big, quad_method="BEAUTY", ngon_method="BEAUTY")
+        bmesh.ops.join_triangles(bm, faces=bm.faces, angle_face_threshold=0.05,
+                                 angle_shape_threshold=0.7, cmp_seam=False, cmp_sharp=True)
+    bm.normal_update()
+    bm.to_mesh(o.data)
+    bm.free()
+    o.data.update()
+
 print("objects:", len(bpy.data.objects))
 os.makedirs(OUT, exist_ok=True)
 bpy.context.preferences.filepaths.save_version = 0
@@ -643,6 +665,19 @@ bpy.ops.export_scene.fbx(
     mesh_smooth_type="OFF", use_mesh_modifiers=True, use_custom_props=False,
     add_leaf_bones=False, bake_anim=False, axis_forward="-Z", axis_up="Y",
     path_mode="AUTO")
+# fallback 1: geometry only (no camera, lights or empties), all triangles
+bpy.ops.export_scene.fbx(
+    filepath=os.path.join(OUT, "chair_tree_geometry_only.fbx"),
+    apply_unit_scale=True, global_scale=1.0, object_types={"MESH"},
+    mesh_smooth_type="FACE", use_triangles=True, use_custom_props=False,
+    add_leaf_bones=False, bake_anim=False, axis_forward="-Z", axis_up="Y")
+# fallback 2: OBJ + MTL, 1 unit = 1 cm, Y up (C4D's own OBJ defaults)
+bpy.ops.wm.obj_export(filepath=os.path.join(OUT, "chair_tree.obj"), global_scale=100.0,
+                      forward_axis="NEGATIVE_Z", up_axis="Y", export_selected_objects=False,
+                      export_materials=True, export_normals=True, export_uv=True,
+                      export_triangulated_mesh=False, apply_modifiers=True,
+                      export_object_groups=True, path_mode="RELATIVE")
+
 for name, e in saved_energy.items():
     bpy.data.lights[name].energy = e
 bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "chair_tree.glb"), export_format="GLB",

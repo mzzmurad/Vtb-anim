@@ -12,6 +12,8 @@ This scene rebuilds the reference image: a cone of dark green perforated chairs 
 |---|---|
 | `chair_tree.fbx` | **The file to use in C4D.** It holds the whole scene: 44 chairs, the garland, the bulbs, the backdrop, the camera and the lights |
 | `chair_tree.glb` | The same scene as glTF 2.0 (C4D 2023.1 and later can open it). Its PBR materials come through more cleanly than FBX |
+| `chair_tree_geometry_only.fbx` | Fallback: meshes and materials only (no camera, lights or nulls), all triangles |
+| `chair_tree.obj` + `.mtl` | Second fallback: OBJ, 1 unit = 1 cm, Y up. Keep the `.mtl` next to it |
 | `chair_single.fbx` | One chair standing at the origin, for building your own layouts or for cloners |
 | `chair_tree.blend` | The Blender source scene |
 | `src/` | The scripts that build everything (see "Rebuilding" below) |
@@ -54,6 +56,13 @@ ChairTree_Scene        (root null; it carries the Blender Z-up -> C4D Y-up rotat
 │     └─ Bulb_Lights   BulbLight_001 … BulbLight_070 (optional small point lights)
 └─ Studio              Cyclorama, Camera (70 mm), Key_Softbox, Fill_Softbox
 ```
+
+### If C4D crashes on import
+
+The first export had n-gons with up to 244 sides (the seat and back faces around the holes), and Cinema 4D 2026 crashed on them. Every mesh is now quads and triangles only, with no degenerate edges. If the main FBX still crashes, try these in order:
+
+1. `chair_tree_geometry_only.fbx`: no camera, lights or hierarchy.
+2. `chair_tree.obj`: in the import dialog, set the scale to 1 cm and turn off Swap Y/Z.
 
 ### Materials
 
