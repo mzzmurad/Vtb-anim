@@ -1,4 +1,6 @@
-"""Rearrange the holiday frame (2289x3369 source) into a 1080x1350 (4:5) grid.
+"""Rearrange the holiday frame (2289x3369 source) into a 1080x1350 (4:5) or 1080x1920 (9:16) grid.
+
+Usage: python3 build_frame.py source.svg out.svg [1080x1350|1080x1920]
 
 The source is split into its tiles and each one is placed in a 4x5 grid of square cells,
 so the whole frame is filled with no empty side bars:
@@ -23,9 +25,12 @@ title = lines[i_defs - 1]                       # the lettering (one white path)
 defs = "\n".join(lines[i_defs + 1:i_end])
 assert title.startswith('<path') and 'fill="white"' in title
 
-W, H, M, G = 1080, 1350, 6, 6          # canvas, outer margin, gutter (white, as in the source)
-CW = (W - 2*M - 3*G) / 4
-CH = (H - 2*M - 4*G) / 5
+FORMAT = sys.argv[3] if len(sys.argv) > 3 else "1080x1350"
+W, H = map(int, FORMAT.split("x"))
+M, G = 6, 6                             # outer margin, gutter (white, as in the source)
+COLS, ROWS = 4, (5 if H == 1350 else 7)
+CW = (W - 2*M - (COLS-1)*G) / COLS
+CH = (H - 2*M - (ROWS-1)*G) / ROWS
 BLUE = "#0033CC"
 
 def cell(c, r, cs=1, rs=1):
@@ -55,15 +60,29 @@ def place(ref, box, vb, mode="slice", bg=None):
     body.append(g)
 
 # lettering bbox in the source: 116,134 1209x713; leave breathing room around it
-place("title",   cell(0, 0, 3, 2), (116-110, 134-90, 1209+220, 713+180), "meet", BLUE)
-place("base",    cell(3, 0), (1441, 12, 836, 836))            # samovar
-place("base",    cell(3, 1), (12, 964, 957, 957))             # ornament
-place("base",    cell(0, 2, 2, 2), (675, 2040, 938, 1313), "meet", "#FEFEFE")   # trees
-place("circle",  cell(2, 2, 2, 2), (958, 835, 1343, 1343), "meet", BLUE)      # castle circle
-place("base",    cell(0, 4), (12, 1933, 637, 667))            # paisley
-place("base",    cell(1, 4), (12, 2652, 637, 637))            # star ornament
-place("base",    cell(2, 4), (1640, 2062, 637, 648))          # tea glass
-place("base",    cell(3, 4), (1640, 2722, 637, 635))          # pomegranate
+LETTERING = (116-110, 134-90, 1209+220, 713+180)
+TREES = (675, 2040, 938, 1313)
+CIRCLE = (958, 835, 1343, 1343)
+if FORMAT == "1080x1350":
+    # T T T S / T T T O / Tr Tr C C / Tr Tr C C / P St Te Po
+    place("title",   cell(0, 0, 3, 2), LETTERING, "meet", BLUE)
+    place("base",    cell(3, 0), (1441, 12, 836, 836))            # samovar
+    place("base",    cell(3, 1), (12, 964, 957, 957))             # ornament
+    place("base",    cell(0, 2, 2, 2), TREES, "meet", "#FEFEFE")  # trees
+    place("circle",  cell(2, 2, 2, 2), CIRCLE, "meet", BLUE)      # castle circle
+    bottom = 4
+else:
+    # 1080x1920 (9:16):  T T T T / T T T T / S S O O / S S O O / Tr Tr C C / Tr Tr C C / P St Te Po
+    place("title",   cell(0, 0, 4, 2), LETTERING, "meet", BLUE)
+    place("base",    cell(0, 2, 2, 2), (1441, 12, 836, 836))      # samovar
+    place("base",    cell(2, 2, 2, 2), (12, 964, 957, 957))       # ornament
+    place("base",    cell(0, 4, 2, 2), TREES, "meet", "#FEFEFE")  # trees
+    place("circle",  cell(2, 4, 2, 2), CIRCLE, "meet", BLUE)      # castle circle
+    bottom = 6
+place("base",    cell(0, bottom), (12, 1933, 637, 667))           # paisley
+place("base",    cell(1, bottom), (12, 2652, 637, 637))           # star ornament
+place("base",    cell(2, bottom), (1640, 2062, 637, 648))         # tea glass
+place("base",    cell(3, bottom), (1640, 2722, 637, 635))         # pomegranate
 
 svg = f'''<svg width="{W}" height="{H}" viewBox="0 0 {W} {H}" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <defs>
