@@ -72,17 +72,29 @@ if FORMAT == "1080x1350":
     place("circle",  cell(2, 2, 2, 2), CIRCLE, "meet", BLUE)      # castle circle
     bottom = 4
 else:
-    # 1080x1920 (9:16):  T T T T / T T T T / S S O O / S S O O / Tr Tr C C / Tr Tr C C / P St Te Po
-    place("title",   cell(0, 0, 4, 2), LETTERING, "meet", BLUE)
-    place("base",    cell(0, 2, 2, 2), (1441, 12, 836, 836))      # samovar
-    place("base",    cell(2, 2, 2, 2), (12, 964, 957, 957))       # ornament
-    place("base",    cell(0, 4, 2, 2), TREES, "meet", "#FEFEFE")  # trees
-    place("circle",  cell(2, 4, 2, 2), CIRCLE, "meet", BLUE)      # castle circle
-    bottom = 6
-place("base",    cell(0, bottom), (12, 1933, 637, 667))           # paisley
-place("base",    cell(1, bottom), (12, 2652, 637, 637))           # star ornament
-place("base",    cell(2, bottom), (1640, 2062, 637, 648))         # tea glass
-place("base",    cell(3, bottom), (1640, 2722, 637, 635))         # pomegranate
+    # 1080x1920 (9:16):
+    #   T  T  T  O
+    #   T  T  T  S
+    #   Tr Tr C  C
+    #   Tr Tr C  C
+    #   Tr Tr P  St
+    #   Te Te Po Po
+    #   Te Te Po Po
+    place("title",   cell(0, 0, 3, 2), LETTERING, "meet", BLUE)
+    place("base",    cell(3, 0), (12, 964, 957, 957))             # ornament, top right
+    place("base",    cell(3, 1), (1441, 12, 836, 836))            # samovar
+    place("base",    cell(0, 2, 2, 3), TREES, "meet", "#FEFEFE")  # trees
+    place("circle",  cell(2, 2, 2, 2), CIRCLE, "meet", BLUE)      # castle circle
+    place("base",    cell(2, 4), (12, 1933, 637, 667))            # paisley
+    place("base",    cell(3, 4), (12, 2652, 637, 637))            # star ornament
+    place("base",    cell(0, 5, 2, 2), (1640, 2062, 637, 648))    # tea glass
+    place("base",    cell(2, 5, 2, 2), (1640, 2722, 637, 635))    # pomegranate
+    bottom = None
+if bottom is not None:
+    place("base",    cell(0, bottom), (12, 1933, 637, 667))           # paisley
+    place("base",    cell(1, bottom), (12, 2652, 637, 637))           # star ornament
+    place("base",    cell(2, bottom), (1640, 2062, 637, 648))         # tea glass
+    place("base",    cell(3, bottom), (1640, 2722, 637, 635))         # pomegranate
 
 svg = f'''<svg width="{W}" height="{H}" viewBox="0 0 {W} {H}" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <defs>
