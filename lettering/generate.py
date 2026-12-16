@@ -202,15 +202,16 @@ def S_swash(t):
     X = lambda v: 6 + v * r
     s = stroke(path(('M', 40, 20), ('C', 37, 7, 31, 0, 22, 0), ('C', 9, 0, 2, 12, 2, 30),
                     ('C', 2, 52, 14, 60, 24, 67), ('C', 36, 76, 44, 86, 44, 106),
-                    ('C', 44, 126, 36, H, 22, H+2),                 # bottom of the S, heading left
-                    ('C', 8, H+4, -6, H+14, -22, H+28),            # runs on down-left
-                    ('C', -38, H+42, -56, H+52, -74, H+52),        # underside of the loop
+                    ('C', 44, 126, 36, H, 22, H),                   # bottom of the S, heading left
+                    ('C', 8, H, 0, H-12, -10, H-16),                # lifts up a little, as an S ends
+                    ('C', -20, H-20, -27, H-10, -27, H+2),          # rolls over ...
+                    ('C', -27, H+20, -42, H+52, -74, H+52),        # ... and drops into the loop
                     ('C', -92, H+52, -100, H+44, -98, H+35),       # round the left end
                     ('C', -96, H+22, -80, H+15, -58, H+15),        # top of the loop, heading right
                     ('C', -30, H+15, 0, H+28, 30, H+42),           # crosses the S's tail
-                    ('C', 60, H+58, X(70), H+62, X(88), H+62),     # long sweep under U and N
+                    ('C', 60, H+56, X(70), H+62, X(88), H+62),     # long sweep under U and N
                     ('C', X(108), H+62, X(118), H+46, X(118), H+14)), k=0.82)   # upturned hook
-    return s, 45
+    return affinity.translate(s, 30, 0), 75
 
 def E_big():
     """Opening initial: taller E, its top bar arched like the reference's Т bar."""
@@ -252,6 +253,6 @@ if __name__ == "__main__":
     out = sys.argv[1]
     geom = layout([
         [E_big, 'V', 'İ', 'N', 'İ', 'Z', 'D', 'Ə'],
-        ['B', 'A', 'Y', 'R', 'A', 'M', ' ', 'O', 'L', lambda: S_swash(140), 'U', 'N'],
+        ['B', 'A', 'Y', 'R', 'A', 'M', ' ', 'O', 'L', lambda: S_swash(118), 'U', 'N'],
     ])
     to_svg(geom, out, title="Evinizdə bayram olsun")
