@@ -73,6 +73,10 @@ def _A():
     bar = stroke(path(('M', 12, H*0.52), ('L', 44, H*0.52)), wfix=7)
     return clipv(unary_union([l, r, bar])), 56
 
+@glyph(' ')
+def _space():
+    return Polygon(), 34
+
 @glyph('V')
 def _V():
     g, w = _A()
@@ -231,7 +235,6 @@ if __name__ == "__main__":
     out = sys.argv[1]
     geom = layout([
         [E_big, 'V', 'İ', 'N', 'İ', 'Z', 'D', 'Ə'],
-        ['B', 'A', 'Y', 'R', 'A', 'M'],
-        ['O', lambda: L_swash(150), 'S', 'U', 'N'],
+        ['B', 'A', 'Y', 'R', 'A', 'M', ' ', 'O', lambda: L_swash(150), 'S', 'U', 'N'],
     ])
     to_svg(geom, out, title="Evinizdə bayram olsun")
