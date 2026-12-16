@@ -52,7 +52,27 @@ def stroke(pts, k=1.0, wfix=None):
     return unary_union(polys).buffer(0.05).buffer(-0.05)
 
 def stem(x, y0=0, y1=H, w=THICK):
-    return box(x - w/2, y0, x + w/2, y1)
+    """Hand-drawn stem: flares a little at both ends, bends very slightly, and its ends
+    are cut at a small angle -- like the stems of the reference lettering."""
+    n = 32
+    bend = 0.4 * (1 if int(x * 7 + y0) % 2 else -1)
+    L, R = [], []
+    for i in range(n + 1):
+        t = i / n
+        y = y0 + (y1 - y0) * t
+        half = w / 2 * (1 + 0.07 * (2*t - 1) ** 4)
+        dx = bend * math.sin(math.pi * t)
+        L.append((x - half + dx, y)); R.append((x + half + dx, y))
+    cut = min(1.0, (y1 - y0) * 0.012)
+    L[0] = (L[0][0], y0 + cut)          # top cut slopes down to the left
+    R[-1] = (R[-1][0], y1 - cut*0.7)    # bottom cut slopes up to the right
+    return Polygon(L + R[::-1])
+
+def soften(g, inner=1.8, outer=0.9):
+    """Round every corner: fill sharp inside corners (smooth joins), then ease outside corners."""
+    q = dict(quad_segs=24, join_style="round")
+    g = g.buffer(inner, **q).buffer(-inner, **q)
+    return g.buffer(-outer, **q).buffer(outer, **q)
 
 def clipv(g, y0=0, y1=H):
     return g.intersection(box(-500, y0, 500, y1))
@@ -224,7 +244,7 @@ def E_big():
     T = -40
     top = stroke(path(('M', 1, T+7), ('C', 10, T-1, 32, T-2, 50, T+4)), wfix=9.5)
     g = unary_union([stem(7, T+4, H, THICK+0.8), top,
-                     stroke(path(('M', 7, H*0.41), ('L', 38, H*0.405)), wfix=7.5),
+                     stroke(path(('M', 7, H*0.41), ('C', 18, H*0.412, 29, H*0.402, 38, H*0.385)), wfix=7.5),
                      stroke(path(('M', 7, H-4.5), ('C', 20, H-4, 34, H-5, 48, H-9)), wfix=8.5)])
     return clipv(g, T-20, H), 50
 
@@ -234,7 +254,13 @@ def layout(lines, gap=8, lead=H+24):
         built = [it() if callable(it) else G[it]() for it in items]
         tw = sum(w for _, w in built) + gap * (len(built) - 1)
         x = -tw / 2; y = li * lead
-        for (g, w) in built:
+        for k, (g, w) in enumerate(built):
+            if not g.is_empty:
+                g = soften(g)
+                # a hand-drawn wobble: each letter tilts and sits a touch off the line
+                h = ((li * 31 + k * 17) % 11) / 10.0 - 0.5          # deterministic -0.5..0.5
+                g = affinity.rotate(g, 1.1 * h, origin=(w / 2, H))
+                g = affinity.translate(g, 0, 1.1 * math.sin(k * 2.1 + li))
             geoms.append(affinity.translate(g, x, y)); x += w + gap
     return unary_union(geoms)
 
@@ -290,8 +316,10 @@ def _r():
 
 @glyph('z')
 def _z():
-    dg = Polygon([(28, T), (40.5, T), (13, H), (0.5, H)])
-    return unary_union([box(1, T, 40.5, T+8), dg, box(0.5, H-8, 41, H)]), 41
+    dg = Polygon([(28, T+2), (40.5, T+2), (13, H-2), (0.5, H-2)])
+    top = stroke(path(('M', 0.5, T+5), ('C', 12, T+3.2, 28, T+3.6, 41, T+3.2)), wfix=8)
+    bot = stroke(path(('M', 0.5, H-4.2), ('C', 14, H-3.8, 28, H-4.4, 41.5, H-6.2)), wfix=8)
+    return unary_union([top, dg, bot]), 41
 
 def bowl_left(xs):
     """round bowl to the left of a stem at xs (d, a)"""
