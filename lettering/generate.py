@@ -255,10 +255,130 @@ def to_svg(geom, fn, scale=4, pad=40, bg="#0032CC", fg="#FFFFFF", title=""):
            f'<path fill="{fg}" fill-rule="evenodd" d="{" ".join(d)}"/>\n</svg>\n')
     open(fn, "w").write(svg)
 
+# ---------- lowercase: x-height letters, ascenders (b, d, l) reach cap height ----------
+X = 88.0          # x-height
+T = H - X         # top of the x-height
+
+@glyph('v')
+def _v():
+    l = stroke(path(('M', 1, T-8), ('C', 7, T+X*0.45, 14, T+X*0.8, 21, H+6)), k=0.8)
+    r = stroke(path(('M', 20, H+6), ('L', 42, T-8)), k=1.05)
+    return clipv(unary_union([l, r]), T, H), 43
+
+@glyph('i')
+def _i():
+    return unary_union([stem(6, T, H), dot(6, T-17)]), 12
+
+def arch(x0, x1, top=T):
+    """n/m/r shoulder: leaves the stem at x0 and drops into a stem at x1."""
+    m = (x0 + x1) / 2
+    return stroke(path(('M', x0, top+26), ('C', x0+3, top+6, m-8, top, m, top),
+                       ('C', m+10, top, x1, top+10, x1, top+30), ('L', x1, H+8)))
+
+@glyph('n')
+def _n():
+    return clipv(unary_union([stem(6, T, H), arch(6, 42)]), T-10, H), 48
+
+@glyph('m')
+def _m():
+    return clipv(unary_union([stem(6, T, H), arch(6, 34), arch(34, 62)]), T-10, H), 68
+
+@glyph('r')
+def _r():
+    sh = stroke(path(('M', 6, T+26), ('C', 9, T+6, 16, T, 25, T), ('C', 30, T, 34, T+2, 37, T+6)))
+    return clipv(unary_union([stem(6, T, H), sh]), T-10, H), 38
+
+@glyph('z')
+def _z():
+    dg = Polygon([(28, T), (40.5, T), (13, H), (0.5, H)])
+    return unary_union([box(1, T, 40.5, T+8), dg, box(0.5, H-8, 41, H)]), 41
+
+def bowl_left(xs):
+    """round bowl to the left of a stem at xs (d, a)"""
+    return stroke(path(('M', xs, T+14), ('C', xs-6, T+3, xs-12, T, xs-19, T), ('C', xs-33, T, xs-38, T+22, xs-38, T+X/2),
+                       ('C', xs-38, H-20, xs-32, H, xs-19, H), ('C', xs-12, H, xs-5, H-4, xs, H-14)))
+
+def bowl_right(xs):
+    """round bowl to the right of a stem at xs (b)"""
+    return stroke(path(('M', xs, T+14), ('C', xs+6, T+3, xs+12, T, xs+19, T), ('C', xs+33, T, xs+38, T+22, xs+38, T+X/2),
+                       ('C', xs+38, H-20, xs+32, H, xs+19, H), ('C', xs+12, H, xs+5, H-4, xs, H-14)))
+
+@glyph('d')
+def _d():
+    return unary_union([bowl_left(45), stem(45, 0, H)]), 51
+
+@glyph('a')
+def _a():
+    return unary_union([bowl_left(45), stem(45, T, H)]), 51
+
+@glyph('b')
+def _b():
+    return unary_union([stem(6, 0, H), bowl_right(6)]), 51
+
+@glyph('o')
+def _o():
+    w = 44
+    o = stroke(path(('M', w/2, T), ('C', w-4, T, w, T+26, w, T+X/2), ('C', w, H-26, w-4, H, w/2, H),
+                    ('C', 4, H, 0, H-26, 0, T+X/2), ('C', 0, T+26, 4, T, w/2, T), ('L', w/2+1, T)))
+    return o, 44
+
+@glyph('l')
+def _l():
+    return stem(6, 0, H), 12
+
+@glyph('u')
+def _u():
+    u = stroke(path(('M', 6, T-8), ('L', 6, H-28), ('C', 6, H-6, 13, H, 22, H),
+                    ('C', 31, H, 37, H-7, 40, H-22)))
+    return unary_union([clipv(u, T, H+10), stem(40, T, H)]), 46
+
+@glyph('y')
+def _y():
+    l = stroke(path(('M', 2, T-8), ('C', 4, T+34, 12, T+X*0.78, 27, H)), k=0.85)
+    r = stroke(path(('M', 46, T-8), ('L', 28, H-2), ('C', 24, H+12, 19, H+26, 12, H+36),
+                    ('C', 9, H+40, 6, H+42, 2, H+42)), k=1.0)
+    return clipv(unary_union([l, r]), T, H+60), 48
+
+@glyph('ə')
+def _schwa():
+    from shapely.geometry import LineString
+    c = stroke(path(('M', 3, T+16), ('C', 8, T+4, 15, T, 23, T), ('C', 38, T, 45, T+24, 45, T+X*0.56),
+                    ('C', 45, H-14, 37, H, 23, H), ('C', 9, H, 1.5, H-20, 1.5, T+X*0.50)))
+    yb = T + X*0.52
+    x0 = c.intersection(LineString([(-20, yb), (20, yb)])).bounds[0]
+    bar = stroke(path(('M', x0 + 3.75, yb), ('L', 43, yb)), wfix=7.5).union(box(x0 + 0.3, yb-3.75, x0+4, yb+3.75))
+    return unary_union([c, bar]), 46
+
+def s_swash(t=130):
+    """lowercase s whose bottom curls into a small loop, drops into a big loop and sweeps right
+    into an upturned hook (same tail as the capital version)."""
+    sx = 0.88
+    Y = lambda y: T + y * X / H
+    body = path(('M', 40*sx, Y(20)), ('C', 37*sx, Y(7), 31*sx, Y(0), 22*sx, Y(0)), ('C', 9*sx, Y(0), 2*sx, Y(12), 2*sx, Y(30)),
+                ('C', 2*sx, Y(52), 14*sx, Y(60), 24*sx, Y(67)), ('C', 36*sx, Y(76), 44*sx, Y(86), 44*sx, Y(106)),
+                ('C', 44*sx, Y(126), 34*sx, H, 20, H+1))
+    r = (t - 112) / 30.0
+    tail = path(('M', 20, H+1),
+                ('C', 9, H+2, 0, H-4, -2, H-13),                  # small loop: up the left side
+                ('C', -4, H-24, 3, H-31, 10, H-31),               # over the top
+                ('C', 17, H-31, 23, H-24, 22, H-16),              # down the right side
+                ('C', 21, H-7, 15, H-2, 9, H+4),                  # crosses the s's own bottom
+                ('C', 1, H+12, -8, H+20, -16, H+27),              # drops down-left
+                ('C', -28, H+38, -42, H+53, -60, H+53),           # underside of the big loop
+                ('C', -80, H+53, -100, H+46, -98, H+34),          # round its left end
+                ('C', -96, H+20, -78, H+14, -56, H+14),           # top of the big loop
+                ('C', -38, H+14, -24, H+19, -12, H+26),           # through the crossing
+                ('C', 20, H+46, 70, H+62, 112, H+62),             # long sweep
+                ('C', 112 + 20*r, H+62, 112 + 30*r, H+44, 112 + 30*r, H+14))  # upturned hook
+    pts = body + tail[1:]
+    nb = len(body)
+    ks = [1.0 if n < nb else max(0.82, 1.0 - (n - nb) * 0.003) for n in range(len(pts))]
+    return affinity.translate(stroke(pts, k=ks), 8, 0), 48
+
 if __name__ == "__main__":
     out = sys.argv[1]
     geom = layout([
-        [E_big, 'V', 'İ', 'N', 'İ', 'Z', 'D', 'Ə'],
-        ['B', 'A', 'Y', 'R', 'A', 'M', ' ', 'O', 'L', lambda: S_swash(150), 'U', 'N'],
+        [E_big, 'v', 'i', 'n', 'i', 'z', 'd', 'ə'],
+        ['b', 'a', 'y', 'r', 'a', 'm', ' ', 'o', 'l', lambda: s_swash(130), 'u', 'n'],
     ])
     to_svg(geom, out, title="Evinizdə bayram olsun")
