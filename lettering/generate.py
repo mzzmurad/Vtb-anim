@@ -202,11 +202,14 @@ def S_swash(t):
     X = lambda v: 6 + v * r
     s = stroke(path(('M', 40, 20), ('C', 37, 7, 31, 0, 22, 0), ('C', 9, 0, 2, 12, 2, 30),
                     ('C', 2, 52, 14, 60, 24, 67), ('C', 36, 76, 44, 86, 44, 106),
-                    ('C', 44, 126, 36, H+1, 24, H+3), ('C', 14, H+5, 7, H+8, 2, H+14),
-                    ('C', -12, H+38, -38, H+53, -60, H+53), ('C', -78, H+53, -88, H+45, -88, H+36),
-                    ('C', -88, H+20, -70, H+8, -50, H+8), ('C', -28, H+8, -10, H+18, 10, H+32),
-                    ('C', X(44), H+52, X(64), H+60, X(84), H+60),
-                    ('C', X(108), H+60, X(118), H+44, X(118), H+12)), k=0.82)
+                    ('C', 44, 126, 36, H, 22, H+2),                 # bottom of the S, heading left
+                    ('C', 8, H+4, -6, H+14, -22, H+28),            # runs on down-left
+                    ('C', -38, H+42, -56, H+52, -74, H+52),        # underside of the loop
+                    ('C', -92, H+52, -100, H+44, -98, H+35),       # round the left end
+                    ('C', -96, H+22, -80, H+15, -58, H+15),        # top of the loop, heading right
+                    ('C', -30, H+15, 0, H+28, 30, H+42),           # crosses the S's tail
+                    ('C', 60, H+58, X(70), H+62, X(88), H+62),     # long sweep under U and N
+                    ('C', X(108), H+62, X(118), H+46, X(118), H+14)), k=0.82)   # upturned hook
     return s, 45
 
 def E_big():
@@ -249,6 +252,6 @@ if __name__ == "__main__":
     out = sys.argv[1]
     geom = layout([
         [E_big, 'V', 'İ', 'N', 'İ', 'Z', 'D', 'Ə'],
-        ['B', 'A', 'Y', 'R', 'A', 'M', ' ', 'O', 'L', lambda: S_swash(100), 'U', 'N'],
+        ['B', 'A', 'Y', 'R', 'A', 'M', ' ', 'O', 'L', lambda: S_swash(140), 'U', 'N'],
     ])
     to_svg(geom, out, title="Evinizdə bayram olsun")
