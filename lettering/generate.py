@@ -195,6 +195,20 @@ def L_swash(t):
     bot = stroke(path(('M', 6, H-4), ('C', 16, H-4, 28, H-5, 40, H-8)), wfix=8.5)
     return unary_union([s, bot]), 40
 
+def S_swash(t):
+    """S whose lower end runs on below the baseline, crosses itself in a loop and sweeps right
+    into an upturned hook -- the same move as the reference's Т in БЫТЬ. t = hook x."""
+    r = t / 124.0
+    X = lambda v: 6 + v * r
+    s = stroke(path(('M', 40, 20), ('C', 37, 7, 31, 0, 22, 0), ('C', 9, 0, 2, 12, 2, 30),
+                    ('C', 2, 52, 14, 60, 24, 67), ('C', 36, 76, 44, 86, 44, 106),
+                    ('C', 44, 126, 36, H+1, 24, H+3), ('C', 14, H+5, 7, H+8, 2, H+14),
+                    ('C', -12, H+38, -38, H+53, -60, H+53), ('C', -78, H+53, -88, H+45, -88, H+36),
+                    ('C', -88, H+20, -70, H+8, -50, H+8), ('C', -28, H+8, -10, H+18, 10, H+32),
+                    ('C', X(44), H+52, X(64), H+60, X(84), H+60),
+                    ('C', X(108), H+60, X(118), H+44, X(118), H+12)), k=0.82)
+    return s, 45
+
 def E_big():
     """Opening initial: taller E, its top bar arched like the reference's Т bar."""
     T = -40
@@ -235,6 +249,6 @@ if __name__ == "__main__":
     out = sys.argv[1]
     geom = layout([
         [E_big, 'V', 'İ', 'N', 'İ', 'Z', 'D', 'Ə'],
-        ['B', 'A', 'Y', 'R', 'A', 'M', ' ', 'O', lambda: L_swash(150), 'S', 'U', 'N'],
+        ['B', 'A', 'Y', 'R', 'A', 'M', ' ', 'O', 'L', lambda: S_swash(100), 'U', 'N'],
     ])
     to_svg(geom, out, title="Evinizdə bayram olsun")
