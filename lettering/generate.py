@@ -403,10 +403,44 @@ def s_swash(t=130):
     ks = [1.0 if n < nb else max(0.82, 1.0 - (n - nb) * 0.003) for n in range(len(pts))]
     return affinity.translate(stroke(pts, k=ks), 8, 0), 48
 
+def to_svg_smooth(geom, fn, scale=4, pad=40, bg="#0032CC", fg="#FFFFFF", title="", res=16, blur=0.85):
+    """Write the lettering as clean, smooth Bezier outlines.
+
+    The shapes are rasterised at `res` px per unit, lightly blurred (which irons out every
+    small kink, notch and facet), and traced back into curves with potrace."""
+    import subprocess, tempfile, os, re
+    from PIL import Image, ImageDraw, ImageFilter
+    minx, miny, maxx, maxy = geom.bounds
+    m = pad / scale
+    Wu, Hu = maxx - minx + 2*m, maxy - miny + 2*m
+    img = Image.new("L", (int(Wu*res), int(Hu*res)), 0)
+    d = ImageDraw.Draw(img)
+    P = lambda c: [((x - minx + m) * res, (y - miny + m) * res) for x, y in c]
+    polys = sorted(getattr(geom, "geoms", [geom]), key=lambda p: -p.area)
+    for p in polys:
+        d.polygon(P(p.exterior.coords), fill=255)
+        for hole in p.interiors:
+            d.polygon(P(hole.coords), fill=0)
+    img = img.filter(ImageFilter.GaussianBlur(blur * res)).point(lambda v: 0 if v >= 128 else 255).convert("1")
+    with tempfile.TemporaryDirectory() as tmp:
+        pbm, out = os.path.join(tmp, "in.pbm"), os.path.join(tmp, "out.svg")
+        img.save(pbm)
+        subprocess.run(["potrace", pbm, "-s", "-o", out, "--flat", "-a", "1.2", "-O", "0.4",
+                        "-t", str(int(4 * res)), "-r", "72"], check=True)
+        traced = open(out).read()
+    g = re.search(r"<g transform=\"([^\"]+)\"[^>]*>(.*?)</g>", traced, re.S)
+    W, Hh = Wu * scale, Hu * scale
+    k = scale / res
+    paths = re.sub(r'fill="[^"]*"', "", g.group(2))
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.0f} {Hh:.0f}" width="{W:.0f}" height="{Hh:.0f}">\n'
+           f'<title>{title}</title>\n<rect width="100%" height="100%" fill="{bg}"/>\n'
+           f'<g transform="scale({k:.6f})"><g transform="{g.group(1)}" fill="{fg}">{paths}</g></g>\n</svg>\n')
+    open(fn, "w").write(svg)
+
 if __name__ == "__main__":
     out = sys.argv[1]
     geom = layout([
         [E_big, 'v', 'i', 'n', 'i', 'z', 'd', 'ə'],
         ['b', 'a', 'y', 'r', 'a', 'm', ' ', 'o', 'l', lambda: s_swash(130), 'u', 'n'],
     ])
-    to_svg(geom, out, title="Evinizdə bayram olsun")
+    to_svg_smooth(geom, out, title="Evinizdə bayram olsun")
