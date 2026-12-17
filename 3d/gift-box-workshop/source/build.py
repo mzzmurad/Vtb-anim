@@ -374,7 +374,7 @@ L.obj_from_bm('FairyLights_Bulbs', bm, M['bulb'], FL, smooth=True)
 print('bulbs', len(bulbs), 'chairs', n_chair + 1)
 
 # ------------------------------------------------------------------ step ladder (front faces -X before rotation)
-LC = Vector((-0.98, -0.52, 0)); lyaw = 192  # front of the ladder points to -X rotated
+LC = Vector((-1.1, -0.38, 0)); lyaw = 192  # front of the ladder points to -X rotated
 LM = trs(LC, (0, 0, lyaw - 180))
 def lp(x, y, z): return LM @ Vector((x, y, z))
 LG = 'Ladder'
@@ -394,51 +394,15 @@ box('Ladder_Top', (0.34, 0.5, 0.04), lp(0.0, 0, 1.0), (0, 0, lyaw - 180), M['woo
 box('Ladder_BackBrace', (0.03, 0.46, 0.05), lp(0.27, 0, 0.35), (0, 0, lyaw - 180), M['wood'], LG, uv=2)
 
 # ------------------------------------------------------------------ carpenter
-CG = 'Carpenter'
-MP = lp(0.02, 0.0, 1.02)            # soles
+import carpenter
+MP = lp(0.02, 0.0, 1.02)            # soles on the ladder top
 fwd = (Vector((HELD.x, HELD.y, 0)) - Vector((MP.x, MP.y, 0))).normalized()
-side = Vector((0, 0, 1)).cross(fwd)  # his left
-def bp(f, s, z): return MP + fwd * f + side * s + Vector((0, 0, z))
-H = 0.94  # body scale: 1.64 m figure
-for s, tag in ((1, 'L'), (-1, 'R')):
-    # boots
-    bmb = L.bm_box(0.27, 0.11, 0.12, bevel=0.035, segs=3, center=(0.04, 0, 0.06))
-    L.box_uv(bmb, 3)
-    L.obj_from_bm(f'Boot_{tag}', bmb, M['boots'], CG, smooth=True, matrix=Matrix.Translation(bp(0, 0.1 * s, 0)) @ fwd.to_track_quat('X', 'Z').to_matrix().to_4x4())
-    limb(f'Leg_{tag}', bp(0.0, 0.1 * s, 0.1), bp(0.0, 0.1 * s, 0.82 * H), 0.06, 0.085, M['jeans'], CG)
-    cyl(f'Boot_{tag}_Cuff', 0.065, 0.065, 0.05, bp(0, 0.1 * s, 0.13), m=M['jeans'], parent=CG, segs=16)
-# torso (sweater): tapered, slightly leaning toward the tree
-hip = bp(0.0, 0, 0.82 * H); chest = bp(0.06, 0, 1.38 * H)
-limb('Torso', hip, chest, 0.16, 0.19, M['sweater'], CG, segs=24)
-o = bpy.data.objects['Torso']
-o.matrix_world = o.matrix_world @ Matrix.Diagonal((1.0, 0.72, 1, 1)) if abs(side.x) < abs(side.y) else o.matrix_world
-limb('Hips', bp(0, 0, 0.8 * H), bp(0, 0, 0.92 * H), 0.165, 0.16, M['jeans'], CG, segs=24)
-# apron (front) and its crossed straps (back)
-apz0, apz1 = 0.48 * H, 1.32 * H
-bm = L.bm_box(0.012, 0.36, apz1 - apz0, center=(0, 0, (apz1 - apz0) / 2)); L.box_uv(bm, 2)
-L.obj_from_bm('Apron', bm, M['apron'], CG, matrix=Matrix.Translation(bp(0.19, 0, apz0)) @ fwd.to_track_quat('X', 'Z').to_matrix().to_4x4() @ Matrix.Rotation(math.radians(-6), 4, 'Y'))
-for s, tag in ((1, 'A'), (-1, 'B')):
-    limb(f'Apron_Strap_{tag}', bp(-0.17, 0.15 * s, 1.36 * H), bp(-0.16, -0.13 * s, 0.98 * H), 0.012, 0.012, M['apron'], CG, segs=6)
-    limb(f'Apron_Strap_Side_{tag}', bp(-0.15, -0.13 * s, 0.98 * H), bp(0.15, -0.17 * s, 0.98 * H), 0.012, 0.012, M['apron'], CG, segs=6)
-limb('Neck', bp(0.05, 0, 1.38 * H), bp(0.06, 0, 1.48 * H), 0.05, 0.05, M['skin'], CG)
-head = bp(0.08, 0, 1.58 * H)
-sphere('Head', 0.105, head, (1.0, 0.92, 1.08), M['skin'], CG)
-sphere('Beanie', 0.112, head + Vector((0, 0, 0.035)), (1.0, 0.95, 1.05), M['beanie'], CG)
-bpy.ops.mesh.primitive_torus_add(major_radius=0.1, minor_radius=0.028, location=head + Vector((0, 0, 0.0)))
-t = bpy.context.active_object; t.name = 'Beanie_Cuff'; t.data.materials.append(M['beanie']); t.parent = group(CG)
-for p in t.data.polygons: p.use_smooth = True
-# arms raised to the held chair
-cf = Vector((C.POS[0] - HELD.x, C.POS[1] - HELD.y, 0)).normalized()
-cs = Vector((0, 0, 1)).cross(cf)
-grips = {'L': HELD + cs * 0.27 + Vector((0, 0, 0.42)), 'R': HELD - cs * 0.27 + Vector((0, 0, 0.42))}
-for s, tag in ((1, 'L'), (-1, 'R')):
-    sh = bp(0.05, 0.2 * s, 1.34 * H)
-    g = grips['L'] if (grips['L'] - sh).length < (grips['R'] - sh).length or (s > 0 and tag == 'L') else grips['R']
-    g = grips[tag] if (grips[tag] - sh).length < 0.9 else sh + (grips[tag] - sh).normalized() * 0.72
-    el = sh.lerp(g, 0.5) + side * 0.09 * s + Vector((0, 0, -0.05))
-    limb(f'UpperArm_{tag}', sh, el, 0.058, 0.05, M['sweater'], CG)
-    limb(f'Forearm_{tag}', el, g, 0.05, 0.042, M['sweater'], CG)
-    sphere(f'Hand_{tag}', 0.045, g + (g - el).normalized() * 0.03, (1, 1, 1.2), M['skin'], CG)
+# the chair he lifts: just in front of and above him, so his hands reach under its seat
+HELD = Vector((MP.x, MP.y, 0)) + fwd * 0.42 + Vector((0, 0, 2.33))
+held = bpy.data.objects['TreeChair_Top_Held']
+held_yaw = math.degrees(math.atan2(C.POS[1] - HELD.y, C.POS[0] - HELD.x)) + 20
+held.matrix_world = trs(HELD, (0, 8, held_yaw), (0.95, 0.95, 0.95))
+carpenter.build(M, MP, fwd, held, [(0.04, 0.29, 0.29), (0.04, -0.29, 0.29)], H=0.94, parent='Carpenter')
 
 # ------------------------------------------------------------------ right side props
 PG = 'Props'
