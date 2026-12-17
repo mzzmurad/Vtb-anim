@@ -1,0 +1,42 @@
+# Blender 5.3.1 MTL File: 'christmas_mailer_box.blend'
+# www.blender.org
+
+newmtl Corrugated_Edge
+Ns 22.499992
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd textures/corrugated_edge.png
+
+newmtl Kraft_Inside
+Ns 62.500000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd textures/kraft.png
+
+newmtl Print_Christmas_Red
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd textures/print_christmas_red.png
+
+newmtl Studio_Red
+Ns 10.000005
+Ka 1.000000 1.000000 1.000000
+Kd 0.144128 0.001821 0.009134
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
