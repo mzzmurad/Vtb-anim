@@ -4,7 +4,8 @@ A 3D rebuild of `reference.webp`: an opened gift box that turns into a carpenter
 
 | File | Use |
 |---|---|
-| `gift_box_workshop.fbx` | **Import this into C4D** (File > Merge/Open). Textures are embedded, and it includes the camera, the lights and a null hierarchy |
+| `gift_box_workshop_c4d.zip` | **Use this if C4D crashes on the FBX below.** A cleaned FBX and an OBJ with external textures: triangles and quads only, subdivision applied, no embedded media, no area light. Unzip it, keep `textures/` beside the models, and open `gift_box_workshop_c4d.fbx` (or the `.obj` as a fallback) |
+| `gift_box_workshop.fbx` | Original FBX (File > Merge/Open). Textures are embedded, and it includes the camera, the lights and a null hierarchy |
 | `gift_box_workshop.glb` | The same scene as glTF (C4D 2023+ can import it) |
 | `gift_box_workshop.blend` | Blender source with packed textures |
 | `textures/` | The same PNGs, in case C4D asks for texture paths |
