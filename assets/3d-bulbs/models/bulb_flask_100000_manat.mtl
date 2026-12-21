@@ -1,0 +1,56 @@
+newmtl Glass_Green
+Kd 0.700 0.950 0.200
+Ks 0.95 0.95 0.95
+Ns 855
+Ke 0.000 0.000 0.000
+d 0.35
+illum 2
+
+newmtl Filament_Glow
+Kd 1.000 0.780 0.350
+Ks 0.60 0.60 0.60
+Ns 540
+Ke 1.000 0.720 0.300
+d 1.00
+illum 2
+
+newmtl Lead_Wire
+Kd 0.800 0.620 0.400
+Ks 0.70 0.70 0.70
+Ns 630
+Ke 0.000 0.000 0.000
+d 1.00
+illum 2
+
+newmtl Stem_Glass
+Kd 0.950 0.950 0.850
+Ks 0.95 0.95 0.95
+Ns 855
+Ke 0.000 0.000 0.000
+d 0.40
+illum 2
+
+newmtl Copper
+Kd 0.860 0.470 0.300
+Ks 0.78 0.78 0.78
+Ns 702
+Ke 0.000 0.000 0.000
+d 1.00
+illum 2
+
+newmtl Insulator_Black
+Kd 0.020 0.020 0.020
+Ks 0.90 0.90 0.90
+Ns 810
+Ke 0.000 0.000 0.000
+d 1.00
+illum 2
+
+newmtl Brass_Contact
+Kd 0.880 0.720 0.380
+Ks 0.75 0.75 0.75
+Ns 675
+Ke 0.000 0.000 0.000
+d 1.00
+illum 2
+
