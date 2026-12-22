@@ -1,4 +1,4 @@
-"""Hand-drawn filament paths: each label is ONE continuous wire.
+"""Hand-drawn filament paths: each label is a few wire pieces, each on a lead.
 
 Units: glyph height = 1.0, baseline at y = 0. Points are control points of a
 centripetal Catmull-Rom spline; the italic slant is applied afterwards.
@@ -13,79 +13,60 @@ def ellipse(cx, cy, rx, ry, a0, a1, step=20):
     return [(cx + rx * np.cos(t), cy + ry * np.sin(t)) for t in a]
 
 
-def zero(cx, w=0.27, h=0.5, entry=-112, exit_=300):
-    """A cursive zero entered and left along the baseline, with a small
-    crossing loop at the bottom where the wire passes itself."""
-    return ellipse(cx, h, w, h, entry, exit_)
+def loop(cx, cy, rx, ry, start=90, overlap=14, step=15):
+    """A closed ring of wire that starts (and slightly overlaps) at `start` deg."""
+    return ellipse(cx, cy, rx, ry, start, start + 360 + overlap, step)
 
+
+# Each label is a list of wire pieces: (points, lead, z). `lead` says which
+# end hangs from a lead wire ("start"/"end"/None); `z` pushes a piece in
+# front of another where two separate pieces cross.
+# Shapes are plain, upright handwriting so the text reads at a glance.
 
 def label_100000_manat():
     p = []
-    # "1": curl in from the lower left, up to a flag, straight down, foot out
-    p += [(-0.42, 0.30), (-0.30, 0.52), (-0.12, 0.74), (0.05, 0.92), (0.16, 1.00),
-          (0.15, 0.70), (0.12, 0.35), (0.10, 0.06), (0.20, -0.02), (0.38, 0.0)]
-    # "0" "0"
-    p += zero(0.62)
-    p += zero(1.24)
-    # period: a tiny closed curl on the baseline
-    p += [(1.62, 0.02)] + ellipse(1.72, 0.08, 0.075, 0.08, -110, 250, 30) + [(1.84, 0.0)]
-    # "0" "0" "0"
-    p += zero(2.12)
-    p += zero(2.74)
-    p += zero(3.36)
-    # manat arch: up the left leg, over, down the right leg, and a small tail
-    cx = 4.12
-    p += [(cx - 0.36, 0.02), (cx - 0.37, 0.22), (cx - 0.37, 0.42)]
-    p += ellipse(cx, 0.42, 0.37, 0.40, 175, 5, 15)
-    p += [(cx + 0.37, 0.24), (cx + 0.37, 0.06), (cx + 0.42, -0.02), (cx + 0.52, 0.00),
-          (cx + 0.60, 0.12), (cx + 0.58, 0.22)]
-    # manat stem: a second, straight wire through the arch's centre, from the
-    # baseline to well above the arch, with a small curl at the top
-    stem = [(cx, -0.02), (cx, 0.40), (cx, 0.80), (cx, 1.16), (cx + 0.04, 1.26),
-            (cx + 0.13, 1.28), (cx + 0.18, 1.20)]
-    return [p, stem]
+    # "1": small flag, straight down
+    p += [(-0.16, 0.74), (-0.02, 0.86), (0.13, 1.0), (0.13, 0.66), (0.13, 0.33), (0.13, 0.03)]
+    p += [(0.22, -0.01), (0.40, 0.0)]
+    # "0" "0", joined along the baseline
+    for cx in (0.66, 1.26):
+        p += ellipse(cx, 0.5, 0.24, 0.5, -90, 270, 15)
+    # period: a small ring on the baseline, set apart
+    p += ellipse(1.68, 0.085, 0.085, 0.085, -90, 270, 30)
+    for cx in (2.10, 2.70, 3.30):
+        p += ellipse(cx, 0.5, 0.24, 0.5, -90, 270, 15)
+    # manat arch: up the left leg, over, down the right leg
+    cx = 4.08
+    p += [(3.56, 0.0), (3.72, 0.0), (cx - 0.34, 0.12), (cx - 0.34, 0.42)]
+    p += ellipse(cx, 0.42, 0.34, 0.40, 180, 0, 15)
+    p += [(cx + 0.34, 0.25), (cx + 0.34, 0.0)]
+    stem = [(cx, -0.04), (cx, 0.40), (cx, 0.80), (cx, 1.20)]
+    return [(p, "start", 0.0), (stem, "end", 1.3)]
 
 
 def label_26x():
-    p = []
-    # "2": curl at the top left, belly over, diagonal down, bottom loop, base stroke
-    p += [(0.10, 0.62), (0.03, 0.72), (0.08, 0.86), (0.25, 0.99), (0.45, 0.98),
-          (0.58, 0.84), (0.56, 0.64), (0.42, 0.44), (0.22, 0.24), (0.06, 0.07),
-          (0.00, 0.00), (0.04, -0.06), (0.14, -0.02), (0.22, 0.04), (0.38, 0.03),
-          (0.56, -0.01), (0.66, 0.04)]
-    # rise to the "6": small hook, long back, round belly
-    c = 1.00
-    p += [(c + 0.08, 0.62), (c + 0.20, 0.88), (c + 0.12, 0.98), (c - 0.02, 0.96),
-          (c - 0.14, 0.80), (c - 0.22, 0.52), (c - 0.22, 0.24), (c - 0.12, 0.04),
-          (c + 0.04, -0.01), (c + 0.18, 0.06), (c + 0.23, 0.22), (c + 0.16, 0.38),
-          (c + 0.00, 0.42), (c - 0.14, 0.34), (c - 0.21, 0.20)]
-    # swing out underneath the belly and on to the "x"
-    p += [(c - 0.18, 0.02), (c - 0.04, -0.08), (c + 0.20, -0.09), (c + 0.40, -0.02)]
-    # "x": hook at the top left, "\\" down, a loop back underneath,
-    # "/" up across it, curl at the top right
-    x = 1.74
-    p += [(x - 0.12, 0.42), (x - 0.08, 0.58), (x + 0.02, 0.62), (x + 0.08, 0.54),
-          (x + 0.18, 0.36), (x + 0.30, 0.16), (x + 0.40, 0.03), (x + 0.48, -0.04),
-          (x + 0.44, -0.13), (x + 0.28, -0.16), (x + 0.12, -0.12), (x + 0.04, -0.02),
-          (x + 0.10, 0.12), (x + 0.22, 0.32), (x + 0.32, 0.50), (x + 0.40, 0.62),
-          (x + 0.50, 0.66), (x + 0.54, 0.56), (x + 0.46, 0.52)]
-    return [p]
+    two = [(0.04, 0.70), (0.12, 0.89), (0.30, 1.00), (0.48, 0.95), (0.57, 0.78),
+           (0.52, 0.58), (0.36, 0.40), (0.16, 0.20), (0.02, 0.02), (0.20, 0.0),
+           (0.42, 0.0), (0.62, 0.0)]
+    c = 1.02
+    six = [(c + 0.22, 0.90), (c + 0.10, 0.99), (c - 0.06, 0.95), (c - 0.20, 0.76),
+           (c - 0.27, 0.46), (c - 0.26, 0.20), (c - 0.14, 0.03), (c + 0.02, 0.0),
+           (c + 0.18, 0.06), (c + 0.26, 0.22), (c + 0.22, 0.42), (c + 0.06, 0.54),
+           (c - 0.10, 0.52), (c - 0.22, 0.40), (c - 0.27, 0.28)]
+    x = 1.50
+    back = [(x, 0.62), (x + 0.16, 0.41), (x + 0.32, 0.21), (x + 0.48, 0.0)]
+    fwd = [(x, 0.0), (x + 0.16, 0.21), (x + 0.32, 0.41), (x + 0.48, 0.62)]
+    return [(two, "start", 0.0), (six, "start", 0.0),
+            (back, "start", 0.0), (fwd, "end", 1.3)]
 
 
 def label_0pct():
-    p = []
-    # starts at the top of the "%" slash (next to the stem), runs down it,
-    # across into the "0", around it, up to the upper ring, across the slash
-    # to the lower ring, and out in a swirl tail
-    p += [(1.50, 1.06), (1.44, 0.96), (1.26, 0.64), (1.08, 0.32), (0.96, 0.10),
-          (0.86, 0.00), (0.70, -0.04), (0.54, 0.02)]
-    p += ellipse(0.30, 0.50, 0.30, 0.50, -50, -50 + 360 + 35, 20)
-    p += [(0.74, 0.72), (0.86, 0.82)]
-    p += ellipse(1.00, 0.84, 0.12, 0.15, 190, 190 + 330, 30)
-    p += [(1.20, 0.64), (1.34, 0.42)]
-    p += ellipse(1.46, 0.22, 0.13, 0.18, 135, 135 + 345, 30)
-    p += [(1.64, 0.16), (1.76, 0.28), (1.80, 0.40), (1.72, 0.44)]
-    return [p]
+    zero = loop(0.30, 0.50, 0.28, 0.50, start=20)
+    slash = [(0.76, 0.0), (0.96, 0.33), (1.16, 0.67), (1.36, 1.0)]
+    ring_hi = loop(0.86, 0.80, 0.13, 0.17, start=0)
+    ring_lo = loop(1.26, 0.20, 0.13, 0.17, start=0)
+    return [(zero, "start", 0.0), (slash, "end", 0.0),
+            (ring_hi, "start", 0.0), (ring_lo, "start", 0.0)]
 
 
 LABELS = {
@@ -124,10 +105,12 @@ def resample(path, spacing):
     return np.column_stack([np.interp(s, d, path[:, k]) for k in range(path.shape[1])])
 
 
-def label_curves(name, slant=0.18):
-    """Smooth 2D centrelines (glyph units), one per wire piece, with the italic
-    slant applied, centred on x = 0 and on the glyph band vertically."""
-    cs = [catmull_rom(p) for p in LABELS[name]()]
+def label_curves(name, slant=0.08):
+    """Smooth 2D centrelines (glyph units), one per wire piece, as
+    (curve, lead, z) with a light italic slant, centred on x = 0 and on the
+    glyph band vertically."""
+    pieces = LABELS[name]()
+    cs = [catmull_rom(p) for p, _, _ in pieces]
     for c in cs:
         c[:, 0] += slant * c[:, 1]
     allp = np.vstack(cs)
@@ -135,7 +118,7 @@ def label_curves(name, slant=0.18):
     for c in cs:
         c[:, 0] -= dx
         c[:, 1] -= 0.5
-    return cs
+    return [(c, lead, z) for c, (_, lead, z) in zip(cs, pieces)]
 
 
 if __name__ == "__main__":
@@ -145,9 +128,9 @@ if __name__ == "__main__":
     import matplotlib.pyplot as plt
     fig, axs = plt.subplots(3, 1, figsize=(12, 14), facecolor="black")
     for ax, n in zip(axs, LABELS):
-        for c in label_curves(n):
+        for c, lead, _ in label_curves(n):
             ax.plot(c[:, 0], c[:, 1], color="#ffcc55", lw=3)
-            ax.plot(*c[0], "o", color="cyan")
-            ax.plot(*c[-1], "o", color="magenta")
+            if lead:
+                ax.plot(*(c[0] if lead == "start" else c[-1]), "o", color="cyan")
         ax.set_aspect("equal"); ax.axis("off"); ax.set_facecolor("black")
     plt.savefig(sys.argv[1] if len(sys.argv) > 1 else "paths.png", dpi=80, facecolor="black")
