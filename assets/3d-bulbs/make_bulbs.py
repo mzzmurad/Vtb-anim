@@ -11,7 +11,8 @@ import os
 import numpy as np
 import trimesh
 
-from script_paths import label_curves, catmull_rom, resample
+from script_paths import catmull_rom, resample
+from font_paths import label_curves
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models")
 
@@ -216,7 +217,7 @@ BULBS = {
                (4.9, 4.8), (6.3, 2.6), (6.95, 1.5), (7.15, 0.75), (6.9, 0.2),
                (6.2, 0.0), (4.0, 0.02), (2.0, 0.06), (0.0, 0.08)],
         glass_mat="Glass_Green", neck_top=11.2, label="100000_manat",
-        H=1.85, center=(0.0, 3.25), rotate=False, stem_tip=5.6,
+        H=1.65, center=(0.0, 2.95), rotate=False, stem_tip=5.6,
         wire_r=0.055),
     # round globe bulb, lime glass
     "bulb_globe_26x": dict(
@@ -224,7 +225,7 @@ BULBS = {
               + [(7.5 * np.cos(np.radians(a)), 7.5 + 7.5 * np.sin(np.radians(a)))
                  for a in np.arange(72, -90, -12)] + [(0.0, 0.0)],
         glass_mat="Glass_Green", neck_top=16.6, label="26x",
-        H=3.7, center=(0.0, 6.9), rotate=False, stem_tip=10.9,
+        H=3.4, center=(0.0, 6.9), rotate=False, stem_tip=10.9,
         wire_r=0.065),
     # ST64 teardrop Edison bulb, teal glass. Text reads along the bulb, so it
     # reads correctly when the bulb lies on its side with the base to the right
@@ -232,7 +233,7 @@ BULBS = {
         glass=[(1.25, 11.6), (1.27, 11.0), (1.55, 10.1), (2.3, 8.8), (2.9, 7.2),
                (3.2, 5.4), (3.2, 3.8), (2.95, 2.2), (2.35, 1.0), (1.4, 0.25), (0.0, 0.0)],
         glass_mat="Glass_Teal", neck_top=11.6, label="0pct",
-        H=2.5, center=(0.0, 4.5), rotate=True, stem_tip=8.2,
+        H=2.8, center=(0.0, 4.5), rotate=True, stem_tip=8.2,
         wire_r=0.06),
 }
 
@@ -246,11 +247,14 @@ def build(name, cfg):
     wire_r = cfg["wire_r"]
     pieces, lead_spec, crossings = [], [], 0
     for c, lead, zoff in label_curves(cfg["label"]):
+        lead_pt = c[lead] * H if isinstance(lead, (int, np.integer)) and not isinstance(lead, bool) else None
         xy = resample(c * H, wire_r * 0.8)
+        if lead_pt is not None:
+            lead = int(np.argmin(np.linalg.norm(xy - lead_pt, axis=1)))
         z, n = lift_crossings(xy, wire_r)
         z = z + zoff * wire_r          # separate pieces that cross sit in front
         crossings += n
-        if lead:
+        if lead is not None:
             lead_spec.append((len(pieces), lead))
         if cfg["rotate"]:       # text runs up the bulb axis, toward the base
             P = np.column_stack([cx - xy[:, 1], cy + xy[:, 0], z])
@@ -265,9 +269,13 @@ def build(name, cfg):
     leads = []
     for k, (pi, which) in enumerate(lead_spec):
         P = pieces[pi]
-        end = P[0] if which == "start" else P[-1]
-        into = (P[1] - P[0]) if which == "start" else (P[-2] - P[-1])
-        into /= np.linalg.norm(into)
+        if which == "start" or which == "end":
+            end = P[0] if which == "start" else P[-1]
+            into = (P[1] - P[0]) if which == "start" else (P[-2] - P[-1])
+        else:                                   # grabs the wire part-way along
+            end = P[which]
+            into = end - tip
+        into = into / np.linalg.norm(into)
         side = np.sign(end[0] - tip[0]) or (1 if k % 2 else -1)
         start = tip + np.array([0.12 * side, -0.12, 0.06 * (k - 1.5)])
         c1 = start + np.array([0.25 * side, -0.6, 0])

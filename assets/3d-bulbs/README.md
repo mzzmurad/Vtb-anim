@@ -24,7 +24,9 @@ Only the bulbs are modelled, with no background. The preview glass is a quick We
 | `Base_Copper` | Copper metal, with modelled E27 threads |
 | `Base_Insulator`, `Base_Contact` | Black glass and brass |
 
-Each text is one swirly, joined-up wire with curls at the start, the joins and the tail, while every digit keeps a plain, easy-to-read shape. Two strokes are lifted the way a pen would be: the x in 26x, and the vertical line of the ₼. Each hangs from its own lead. Where the wire crosses itself, one pass is lifted in Z so it goes over the other instead of cutting through it.
+The text uses the **Sacramento** script font: each character is traced to its centreline and turned into a wire, and neighbouring characters are joined with thin baseline strokes so it reads as one connected line of handwriting. The font has no ₼, so the ₼ is drawn to match, and the period is a small ring so it shows up as wire. Two lead wires hold the text, one near its top left and one near its top right. Where the wire crosses itself, one pass is lifted in Z so it goes over the other instead of cutting through it.
 
 ## Rebuilding
-`python3 make_bulbs.py` regenerates `models/` (needs `numpy` and `trimesh`). The letter shapes are point lists in `script_paths.py`; `python3 script_paths.py out.png` plots them.
+`python3 make_bulbs.py` regenerates `models/` (needs `numpy`, `trimesh`, `pillow` and `scikit-image`). The text is traced in `font_paths.py`; `python3 font_paths.py out.png` plots it. To change a text, edit `TEXTS` there.
+
+Sacramento (`fonts/Sacramento-Regular.ttf`) is © 2012 Brian J. Bonislawsky (Astigmatic), released under the SIL Open Font License 1.1.
