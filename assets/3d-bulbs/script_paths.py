@@ -21,52 +21,96 @@ def loop(cx, cy, rx, ry, start=90, overlap=14, step=15):
 # Each label is a list of wire pieces: (points, lead, z). `lead` says which
 # end hangs from a lead wire ("start"/"end"/None); `z` pushes a piece in
 # front of another where two separate pieces cross.
-# Shapes are plain, upright handwriting so the text reads at a glance.
+# One continuous, swirly wire per label: the digits keep their plain shapes
+# so they read at a glance, and the curls live in the joins, the entry
+# stroke and the tail.
+
+def join_curl(x0, x1, y=0.0, depth=0.07):
+    """Connector from the bottom of one glyph to the next: a soft swash that
+    dips just below the baseline."""
+    m = (x0 + x1) / 2
+    return [(x0 + 0.07, y - 0.02), (m, y - depth), (x1 - 0.07, y - 0.02)]
+
 
 def label_100000_manat():
     p = []
-    # "1": small flag, straight down
-    p += [(-0.16, 0.74), (-0.02, 0.86), (0.13, 1.0), (0.13, 0.66), (0.13, 0.33), (0.13, 0.03)]
-    p += [(0.22, -0.01), (0.40, 0.0)]
-    # "0" "0", joined along the baseline
-    for cx in (0.66, 1.26):
-        p += ellipse(cx, 0.5, 0.24, 0.5, -90, 270, 15)
-    # period: a small ring on the baseline, set apart
-    p += ellipse(1.68, 0.085, 0.085, 0.085, -90, 270, 30)
-    for cx in (2.10, 2.70, 3.30):
-        p += ellipse(cx, 0.5, 0.24, 0.5, -90, 270, 15)
-    # manat arch: up the left leg, over, down the right leg
-    cx = 4.08
-    p += [(3.56, 0.0), (3.72, 0.0), (cx - 0.34, 0.12), (cx - 0.34, 0.42)]
-    p += ellipse(cx, 0.42, 0.34, 0.40, 180, 0, 15)
-    p += [(cx + 0.34, 0.25), (cx + 0.34, 0.0)]
-    stem = [(cx, -0.04), (cx, 0.40), (cx, 0.80), (cx, 1.20)]
+    # entry swirl, then "1": flag up, straight down
+    p += [(-0.50, 0.40), (-0.42, 0.52), (-0.30, 0.52), (-0.28, 0.42), (-0.36, 0.38),
+          (-0.40, 0.48), (-0.28, 0.66), (-0.08, 0.84), (0.13, 1.0),
+          (0.13, 0.66), (0.13, 0.33), (0.13, 0.03)]
+    zeros = [0.70, 1.36]
+    p += join_curl(0.13, zeros[0])
+    p += ellipse(zeros[0], 0.5, 0.25, 0.5, -90, 270, 15)
+    p += join_curl(zeros[0], zeros[1])
+    p += ellipse(zeros[1], 0.5, 0.25, 0.5, -90, 270, 15)
+    # period: a small ring on the baseline
+    p += [(1.52, 0.0)] + ellipse(1.68, 0.085, 0.085, 0.085, -90, 270, 30) + [(1.84, 0.0)]
+    zeros = [2.12, 2.78, 3.44]
+    p += ellipse(zeros[0], 0.5, 0.25, 0.5, -90, 270, 15)
+    p += join_curl(zeros[0], zeros[1])
+    p += ellipse(zeros[1], 0.5, 0.25, 0.5, -90, 270, 15)
+    p += join_curl(zeros[1], zeros[2])
+    p += ellipse(zeros[2], 0.5, 0.25, 0.5, -90, 270, 15)
+    # manat: up the left leg, over the arch, down the right leg; then a tail
+    # swings out right and up, curls over the top and drops straight down
+    # through the arch as the stem
+    cx = 4.20
+    p += join_curl(zeros[2], cx - 0.34)[:-1] + [(cx - 0.35, 0.04), (cx - 0.35, 0.22)]
+    p += ellipse(cx, 0.42, 0.35, 0.42, 180, 0, 15)
+    # right leg down into a small curled tail
+    p += [(cx + 0.35, 0.22), (cx + 0.35, 0.03), (cx + 0.42, -0.06), (cx + 0.54, -0.02),
+          (cx + 0.58, 0.10), (cx + 0.50, 0.16)]
+    # the stem: a straight stroke through the middle of the arch, from the
+    # baseline to well above it, with a curl on top (hangs from a lead there)
+    stem = [(cx - 0.02, -0.10), (cx, 0.20), (cx, 0.60), (cx, 1.00), (cx, 1.20),
+            (cx + 0.05, 1.32), (cx + 0.16, 1.35), (cx + 0.22, 1.26)]
     return [(p, "start", 0.0), (stem, "end", 1.3)]
 
 
+
 def label_26x():
-    two = [(0.04, 0.70), (0.12, 0.89), (0.30, 1.00), (0.48, 0.95), (0.57, 0.78),
-           (0.52, 0.58), (0.36, 0.40), (0.16, 0.20), (0.02, 0.02), (0.20, 0.0),
-           (0.42, 0.0), (0.62, 0.0)]
-    c = 1.02
-    six = [(c + 0.22, 0.90), (c + 0.10, 0.99), (c - 0.06, 0.95), (c - 0.20, 0.76),
-           (c - 0.27, 0.46), (c - 0.26, 0.20), (c - 0.14, 0.03), (c + 0.02, 0.0),
-           (c + 0.18, 0.06), (c + 0.26, 0.22), (c + 0.22, 0.42), (c + 0.06, 0.54),
-           (c - 0.10, 0.52), (c - 0.22, 0.40), (c - 0.27, 0.28)]
-    x = 1.50
-    back = [(x, 0.62), (x + 0.16, 0.41), (x + 0.32, 0.21), (x + 0.48, 0.0)]
-    fwd = [(x, 0.0), (x + 0.16, 0.21), (x + 0.32, 0.41), (x + 0.48, 0.62)]
-    return [(two, "start", 0.0), (six, "start", 0.0),
-            (back, "start", 0.0), (fwd, "end", 1.3)]
+    p = []
+    # "2": curled start, round top, diagonal, small loop at the corner, base
+    p += [(0.16, 0.62), (0.04, 0.64), (0.02, 0.76), (0.12, 0.92), (0.30, 1.00),
+          (0.48, 0.95), (0.57, 0.78), (0.52, 0.58), (0.36, 0.40), (0.16, 0.20),
+          (0.03, 0.04), (-0.02, -0.04), (0.06, -0.06), (0.10, 0.02), (0.24, 0.02),
+          (0.44, 0.0), (0.60, 0.02)]
+    # rise into the "6" at its belly, round the belly, then up the back to a
+    # curled top
+    c = 1.04
+    p += [(0.70, 0.10), (c - 0.24, 0.30)]
+    p += ellipse(c, 0.28, 0.25, 0.28, 160, -200, 20)
+    p += [(c - 0.24, 0.44), (c - 0.22, 0.66), (c - 0.12, 0.88), (c + 0.04, 1.0),
+          (c + 0.20, 0.98), (c + 0.28, 0.88)]
+    p += [(c + 0.30, 0.80), (c + 0.24, 0.72), (c + 0.18, 0.78)]   # curl off the 6
+    # "x": its own swirly stroke: hooked start, "\\" down, loop under, "/" up,
+    # curl at the top right (hangs from a lead there)
+    x = 1.58
+    xs = [(x - 0.12, 0.46), (x - 0.10, 0.60), (x + 0.0, 0.64), (x + 0.06, 0.56),
+          (x + 0.18, 0.38), (x + 0.32, 0.18), (x + 0.42, 0.04), (x + 0.48, -0.05),
+          (x + 0.40, -0.13), (x + 0.22, -0.13), (x + 0.06, -0.06), (x + 0.06, 0.04),
+          (x + 0.16, 0.20), (x + 0.28, 0.40), (x + 0.40, 0.58), (x + 0.52, 0.66),
+          (x + 0.58, 0.56), (x + 0.50, 0.50)]
+    return [(p, "start", 0.0), (xs, "end", 0.0)]
+
 
 
 def label_0pct():
-    zero = loop(0.30, 0.50, 0.28, 0.50, start=20)
-    slash = [(0.76, 0.0), (0.96, 0.33), (1.16, 0.67), (1.36, 1.0)]
-    ring_hi = loop(0.86, 0.80, 0.13, 0.17, start=0)
-    ring_lo = loop(1.26, 0.20, 0.13, 0.17, start=0)
-    return [(zero, "start", 0.0), (slash, "end", 0.0),
-            (ring_hi, "start", 0.0), (ring_lo, "start", 0.0)]
+    p = []
+    # curled start into the top of the "0", round it, out of the top
+    p += [(0.10, 0.86), (0.14, 0.98), (0.26, 1.02)]
+    p += ellipse(0.30, 0.50, 0.28, 0.50, 95, 95 + 360, 15)
+    # over to the upper ring, round it, up to the top of the slash
+    p += [(0.40, 1.02), (0.58, 1.0), (0.74, 0.88)]
+    p += ellipse(0.90, 0.80, 0.14, 0.17, 160, 160 - 360, 25)
+    p += [(1.10, 0.86), (1.30, 0.98), (1.40, 1.02)]
+    # down the slash, curl at its foot, along to the lower ring, round it,
+    # and out in a curled tail
+    p += [(1.20, 0.68), (1.00, 0.34), (0.82, 0.04), (0.76, -0.04), (0.84, -0.08),
+          (0.98, -0.04), (1.14, 0.0), (1.30, 0.02)]
+    p += ellipse(1.32, 0.20, 0.14, 0.18, -95, 265, 25)
+    p += [(1.46, 0.04), (1.60, 0.06), (1.70, 0.18), (1.64, 0.28), (1.56, 0.22)]
+    return [(p, "start", 0.0)]
 
 
 LABELS = {
@@ -105,7 +149,7 @@ def resample(path, spacing):
     return np.column_stack([np.interp(s, d, path[:, k]) for k in range(path.shape[1])])
 
 
-def label_curves(name, slant=0.08):
+def label_curves(name, slant=0.15):
     """Smooth 2D centrelines (glyph units), one per wire piece, as
     (curve, lead, z) with a light italic slant, centred on x = 0 and on the
     glyph band vertically."""
@@ -132,5 +176,6 @@ if __name__ == "__main__":
             ax.plot(c[:, 0], c[:, 1], color="#ffcc55", lw=3)
             if lead:
                 ax.plot(*(c[0] if lead == "start" else c[-1]), "o", color="cyan")
+            ax.plot(*c[-1], "o", color="magenta")
         ax.set_aspect("equal"); ax.axis("off"); ax.set_facecolor("black")
     plt.savefig(sys.argv[1] if len(sys.argv) > 1 else "paths.png", dpi=80, facecolor="black")

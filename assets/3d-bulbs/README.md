@@ -24,7 +24,7 @@ Only the bulbs are modelled, with no background. The preview glass is a quick We
 | `Base_Copper` | Copper metal, with modelled E27 threads |
 | `Base_Insulator`, `Base_Contact` | Black glass and brass |
 
-Each text is written in plain, upright handwriting so it reads at a glance. Strokes that do not join (the ₼ stem, the two strokes of the x, the parts of the %) are separate wires, each on its own lead, like real filament-letter bulbs. Where the wire crosses itself, one pass is lifted in Z so it goes over the other instead of cutting through it.
+Each text is one swirly, joined-up wire with curls at the start, the joins and the tail, while every digit keeps a plain, easy-to-read shape. Two strokes are lifted the way a pen would be: the x in 26x, and the vertical line of the ₼. Each hangs from its own lead. Where the wire crosses itself, one pass is lifted in Z so it goes over the other instead of cutting through it.
 
 ## Rebuilding
 `python3 make_bulbs.py` regenerates `models/` (needs `numpy` and `trimesh`). The letter shapes are point lists in `script_paths.py`; `python3 script_paths.py out.png` plots them.
