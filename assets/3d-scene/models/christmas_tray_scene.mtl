@@ -6,7 +6,7 @@ Ke 0.000 0.000 0.000
 d 1.00
 illum 2
 
-newmtl Tray_Floor
+newmtl Box_Floor
 Kd 0.030 0.390 0.840
 Ks 0.55 0.55 0.55
 Ns 495
@@ -14,7 +14,7 @@ Ke 0.000 0.000 0.000
 d 1.00
 illum 2
 
-newmtl Tray_Rim
+newmtl Box_Wall
 Kd 0.300 0.680 0.980
 Ks 0.70 0.70 0.70
 Ns 630
@@ -22,7 +22,7 @@ Ke 0.000 0.000 0.000
 d 1.00
 illum 2
 
-newmtl Tree_Blue
+newmtl Lid_Blue
 Kd 0.350 0.760 1.000
 Ks 0.60 0.60 0.60
 Ns 540

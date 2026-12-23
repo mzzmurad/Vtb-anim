@@ -32,9 +32,9 @@ IMG_W, IMG_H = 1122, 1402
 # name: (base colour RGB 0-1, metallic, roughness, emissive RGB, opacity)
 mb.MATERIALS.update({
     "Background_Blue": ((0.02, 0.42, 0.87), 0.0, 0.55, (0, 0, 0), 1.0),
-    "Tray_Floor":      ((0.03, 0.39, 0.84), 0.0, 0.45, (0, 0, 0), 1.0),
-    "Tray_Rim":        ((0.30, 0.68, 0.98), 0.0, 0.30, (0, 0, 0), 1.0),
-    "Tree_Blue":       ((0.35, 0.76, 1.00), 0.0, 0.40, (0, 0, 0), 1.0),
+    "Box_Floor":       ((0.03, 0.39, 0.84), 0.0, 0.45, (0, 0, 0), 1.0),
+    "Box_Wall":        ((0.30, 0.68, 0.98), 0.0, 0.30, (0, 0, 0), 1.0),
+    "Lid_Blue":       ((0.35, 0.76, 1.00), 0.0, 0.40, (0, 0, 0), 1.0),
     "Snow_White":      ((0.90, 0.93, 0.98), 0.0, 0.35, (0, 0, 0), 1.0),
     "Gold":            ((0.97, 0.78, 0.36), 1.0, 0.22, (0, 0, 0), 1.0),
     "Glass_Green":     ((0.25, 0.70, 0.08), 0.0, 0.04, (0, 0, 0), 0.65),
@@ -190,15 +190,17 @@ def cat(ms):
 
 
 # ---------------------------------------------------------------- layout (image px)
-TRAY = [(490, 284), (757, 612), (738, 662), (877, 812), (826, 840), (908, 1140),
-        (648, 1158), (617, 1172), (612, 1296), (255, 1288), (245, 1160),
-        (154, 840), (103, 812), (242, 662), (223, 612)]
-TIERS = {   # name: (outline px, base height cm)
-    "Tree_Tier_4": ([(-250, 800), (30, 900), (45, 1100), (-250, 960)], 0.0),
-    "Tree_Tier_3": ([(-200, 560), (280, 640), (300, 1178), (-200, 925)], 1.4),
-    "Tree_Tier_2": ([(-200, 330), (368, 300), (400, 862), (-200, 583)], 2.8),
-    "Tree_Tier_1": ([(-130, 300), (430, 150), (452, 598)], 4.2),
-}
+# Box: tip and trunk-bottom centre define its (slightly tilted) axis; the
+# right half is measured from the image and mirrored for the left half.
+BOX_TIP, BOX_BASE = np.array([490.0, 284.0]), np.array([433.0, 1292.0])
+BOX_RIGHT = dict(R1=(757, 612), N1=(738, 662), R2=(877, 812), N2=(826, 840),
+                 R3=(908, 1140), B1=(648, 1158), T=(612, 1296))
+TRUNK_HALF = 183.0
+# Lid (same tree shape, lifted off and slid left): where its tip and right
+# tier tips land in the image, plus the slope of its tier bottom edges.
+LID_FIT = dict(tip=(415, 112), R1=(452, 598), R2=(400, 862), R3=(300, 1178), edge_dir=(-0.89, -0.457),
+               left_side_dir=(-178, 62))   # tip -> left tier-1 corner, along the snow cap
+BOX_H = 4.5             # box wall height (cm)
 SNOW = [(177, 190), (423, 95), (462, 372), (455, 380), (447, 375), (420, 340), (395, 327),
         (370, 320), (335, 312), (305, 300), (285, 285), (267, 260), (250, 235), (225, 215),
         (200, 207), (180, 200)]
@@ -212,8 +214,8 @@ ORNAMENTS = {   # sphere centre px, radius px, tilt deg (top leans right +), tex
                           tc=(455, 1060), tw=140, junction=(455, 985), glass="Glass_Teal"),
 }
 SPARKLES = [(258, 115), (580, 128), (1015, 428), (947, 742), (850, 1250), (562, 1362)]
-FLOOR_T = 0.25          # tray floor thickness
-RIM_H, RIM_W = 1.35, 0.85
+FLOOR_T = 0.25          # box floor thickness
+RIM_W = 0.85            # box wall thickness
 
 
 # ---------------------------------------------------------------- objects
@@ -222,36 +224,115 @@ def background():
     return moved(m, t=(0, -0.3, 0))
 
 
-def tray():
-    path = orient(poly_px(TRAY, 22).buffer(-6 * S, join_style=1), 1.0)
-    pts, nin = ring(path, 0.1)
-    w, h = RIM_W, RIM_H
+def _box_frame():
+    a = (BOX_BASE - BOX_TIP) / np.linalg.norm(BOX_BASE - BOX_TIP)
+    return a, np.array([a[1], -a[0]])          # axis (down), right
+
+
+def tree_local():
+    """Tier and trunk polygons in tree-local px (u right, v down, tip at 0)."""
+    a, p = _box_frame()
+    L = {k: np.array([(np.array(v) - BOX_TIP) @ p, (np.array(v) - BOX_TIP) @ a])
+         for k, v in BOX_RIGHT.items()}
+
+    def tier(N, R, extra=()):
+        """Tier whose sides run through the notch N of the tier above to its
+        tip R; its top is cut 70 px above the notch, hidden under that tier."""
+        top = N[1] - 70
+        t = (top - N[1]) / (R[1] - N[1])
+        ut = N[0] + t * (R[0] - N[0])
+        return [(-ut, top), (ut, top), tuple(R), *extra, (-R[0], R[1])]
+    tw = TRUNK_HALF
+    tiers = {
+        "Tier_1": [(0, 0), tuple(L["R1"]), (-L["R1"][0], L["R1"][1])],
+        "Tier_2": tier(L["N1"], L["R2"]),
+        "Tier_3": tier(L["N2"], L["R3"], [(tw, L["B1"][1]), (-tw, L["B1"][1])]),
+        "Trunk": [(-tw, L["B1"][1] - 60), (tw, L["B1"][1] - 60), (tw, L["T"][1]), (-tw, L["T"][1])],
+    }
+    return tiers, L
+
+
+def box_map(uv):
+    a, p = _box_frame()
+    uv = np.asarray(uv, float)
+    return BOX_TIP + uv[..., :1] * p + uv[..., 1:] * a
+
+
+def lid_affine():
+    """Least-squares affine map tree-local px -> image px for the lid."""
+    _, L = tree_local()
+    src = {"tip": np.zeros(2), "R1": L["R1"], "R2": L["R2"], "R3": L["R3"]}
+    rows, rhs = [], []
+    for k, u in src.items():
+        x, y = LID_FIT[k]
+        rows += [[u[0], u[1], 0, 0, 1, 0], [0, 0, u[0], u[1], 0, 1]]; rhs += [x, y]
+    e = np.array(LID_FIT["edge_dir"]); e /= np.linalg.norm(e)
+    w = 600.0                                    # A @ (-1, 0) parallel to e
+    rows.append([-e[1] * w, 0, e[0] * w, 0, 0, 0]); rhs.append(0)
+    f = np.array(LID_FIT["left_side_dir"], float); f /= np.linalg.norm(f)
+    d = np.array([-L["R1"][0], L["R1"][1]]); d /= np.linalg.norm(d)
+    w2 = 900.0                                   # A @ d parallel to f
+    rows.append([d[0] * f[1] * w2, d[1] * f[1] * w2, -d[0] * f[0] * w2, -d[1] * f[0] * w2, 0, 0]); rhs.append(0)
+    sol = np.linalg.lstsq(np.array(rows, float), np.array(rhs, float), rcond=None)[0]
+    A = np.array([[sol[0], sol[1]], [sol[2], sol[3]]]); b = sol[4:]
+    return lambda uv: np.asarray(uv, float) @ A.T + b
+
+
+def tree_outline(mapper, r_px=22):
+    tiers, _ = tree_local()
+    u = None
+    for pts in tiers.values():
+        pg = Polygon([xz(*q) for q in mapper(np.array(pts, float))])
+        u = pg if u is None else u.union(pg)
+    r = r_px * S
+    u = u.buffer(r, join_style=1).buffer(-2 * r, join_style=1).buffer(r, join_style=1)
+    return orient(u, 1.0)
+
+
+def wall(outline, y0, h, w, inward=True):
+    """Rounded-top wall swept along an outline (outside face on the outline
+    when inward=True)."""
+    pts, nin = ring(outline, 0.1)
+    c = pts + nin * (w / 2 if inward else -w / 2)
     prof = [(-w / 2, 0.0)]
-    for a in np.linspace(np.pi, 0, 13):                   # rounded top
-        prof.append((w / 2 * np.cos(a), h - w / 2 + w / 2 * np.sin(a)))
+    for t in np.linspace(np.pi, 0, 13):
+        prof.append((w / 2 * np.cos(t), h - w / 2 + w / 2 * np.sin(t)))
     prof.append((w / 2, 0.0))
-    rim = sweep_closed(pts, -nin, [(o, y) for o, y in prof[::-1]])
-    floor = slab(path.buffer(w * 0.45, join_style=1), 0.0, FLOOR_T, bevel_top=0.05, bevel_bot=0.02)
-    return rim, floor
+    return sweep_closed(c, -nin, [(o, y) for o, y in prof[::-1]], y0)
 
 
-def tree():
+def gift_box():
+    outer = tree_outline(box_map)
+    outer = orient(outer.buffer(-6 * S + RIM_W / 2, join_style=1), 1.0)   # rim ridge -> outer face
+    walls = wall(outer, 0.0, BOX_H, RIM_W)
+    floor = slab(outer, 0.0, FLOOR_T, bevel_top=0.05, bevel_bot=0.02)
+    return walls, floor
+
+
+def lid():
     parts = {}
-    for name, (pts, y0) in TIERS.items():
-        parts[name] = (slab(poly_px(pts, 30), y0, 1.4, bevel_top=0.55, bevel_bot=0.1), "Tree_Blue")
+    M = lid_affine()
+    tiers, _ = tree_local()
+    y0 = BOX_H + 0.05
+    outline = tree_outline(M)
+    parts["Lid_Skirt"] = (wall(outline, y0 - 1.7, 1.75, 0.6), "Lid_Blue")
+    order = [("Trunk", 0), ("Tier_3", 0), ("Tier_2", 1), ("Tier_1", 2)]
+    for name, k in order:
+        pg = poly_px([tuple(q) for q in M(np.array(tiers[name], float))], 30)
+        parts["Lid_" + name] = (slab(pg, y0 + 1.2 * k, 1.2, bevel_top=0.5, bevel_bot=0.1), "Lid_Blue")
+    top = y0 + 3 * 1.2
     snow = poly_px(SNOW, 9)
-    parts["Tree_Snow_Cap"] = (slab(snow, 5.6, 1.3, bevel_top=0.55, bevel_bot=0.1), "Snow_White")
-    # star: rounded five-point outline, inflated
+    parts["Lid_Snow_Cap"] = (slab(snow, top, 1.2, bevel_top=0.5, bevel_bot=0.1), "Snow_White")
     cx, cy = STAR["center"]
     pts = []
     for k in range(10):
-        a = np.radians(STAR["first"] + 36 * k)
+        ang = np.radians(STAR["first"] + 36 * k)
         r = STAR["R"] * (1 if k % 2 == 0 else STAR["inner"])
-        pts.append((cx + r * np.cos(a), cy + r * np.sin(a)))
+        pts.append((cx + r * np.cos(ang), cy + r * np.sin(ang)))
     star = poly_px(pts, 0)
     rr = 11 * S
     star = orient(star.buffer(-rr, join_style=1).buffer(2 * rr, join_style=1).buffer(-rr, join_style=1), 1.0)
-    parts["Star"] = (radial_dome(star, xz(cx, cy), 6.9, 1.9, puff=0.8), "Gold")
+    parts["Star"] = (radial_dome(star, xz(cx, cy), top + 1.2, 1.9, puff=0.8), "Gold")
     return parts
 
 
@@ -505,10 +586,10 @@ def sparkles():
 
 def build():
     parts = {"Background": (background(), "Background_Blue")}
-    rim, floor = tray()
-    parts["Tray_Floor"] = (floor, "Tray_Floor")
-    parts["Tray_Rim"] = (rim, "Tray_Rim")
-    parts.update(tree())
+    walls, floor = gift_box()
+    parts["Box_Floor"] = (floor, "Box_Floor")
+    parts["Box_Walls"] = (walls, "Box_Wall")
+    parts.update(lid())
     for name, cfg in ORNAMENTS.items():
         parts.update(ornament(name, cfg))
     parts.update(megaphone())
