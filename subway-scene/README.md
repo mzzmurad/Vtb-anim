@@ -11,7 +11,7 @@
 
 Objects are named and grouped (Walls, Doors, Windows, Benches, Handrails,
 DrumStool, GuitarCase, Signs, Graffiti, Fittings, Ceiling, Floor, Lights).
-Select `Camera` to get the reference framing (16:9).
+`Camera` gives the reference framing (16:9); `Camera_Wide` shows the floor and ceiling.
 
 Rebuild: `pip install bpy pillow numpy && python build.py --render`
 (Pacifico and Permanent Marker fonts have their own open licences.)

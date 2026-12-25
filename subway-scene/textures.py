@@ -49,6 +49,9 @@ def make():
     grime("door_steel", (172, 166, 156), 8, 14, streak=True)
     grime("seat_red", (124, 30, 28), 12, 8)
 
+    grime("floor", (84, 70, 60), 34, 10)
+    grime("ceiling", (178, 164, 134), 7, 10)
+
     # left poster: red starburst
     a = Art(117, 116, 204, 250, (200, 190, 162))
     a.poly([(150, 250), (204, 150), (204, 172), (168, 250)], (215, 171, 112))

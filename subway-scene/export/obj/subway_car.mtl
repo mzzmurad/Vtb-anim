@@ -31,6 +31,16 @@ Ni 1.500000
 d 1.000000
 illum 2
 
+newmtl Ceiling_Cream
+Ns 302.500000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ceiling.png
+
 newmtl Ceiling_Light
 Ns 250.000000
 Ka 1.000000 1.000000 1.000000
@@ -81,15 +91,15 @@ Ni 1.500000
 d 1.000000
 illum 2
 
-newmtl Floor
-Ns 122.500015
+newmtl Floor_Lino
+Ns 250.000000
 Ka 1.000000 1.000000 1.000000
-Kd 0.025187 0.017642 0.014444
 Ks 0.500000 0.500000 0.500000
 Ke 0.000000 0.000000 0.000000
 Ni 1.500000
 d 1.000000
 illum 2
+map_Kd floor.png
 
 newmtl Glass_Reflection
 Ns 562.500000
@@ -270,6 +280,16 @@ Ni 1.500000
 d 1.000000
 illum 2
 map_Kd wall_ochre.png
+
+newmtl Warning_Yellow
+Ns 202.500000
+Ka 1.000000 1.000000 1.000000
+Kd 0.552011 0.332452 0.034340
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
 
 newmtl Window_Glass
 Ns 490.000000

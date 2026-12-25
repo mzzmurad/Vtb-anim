@@ -20,6 +20,7 @@ textures.make()
 
 S = 0.0045        # metres per reference pixel on the back wall
 D = 5.0           # camera distance from the back wall
+FLOOR = 525       # floor line, in reference pixels (below the 450 px frame)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -227,7 +228,7 @@ def text(name, grp, s, px, py, d, width, m, face="sans", angle=0, extrude=.0008)
     return link(bpy.data.objects.new(name, me), grp)
 
 # ---------------------------------------------------------------- wall shell
-DOOR = rr(251, 88, 550, 470, (30, 30, 0, 0))
+DOOR = rr(251, 88, 550, FLOOR, (30, 30, 0, 0))
 WIN_L = rr(-70, 78, 72, 278, 32)
 WIN_R = rr(731, 78, 873, 278, 32)
 
@@ -236,8 +237,8 @@ prism("Wall_Right", "Walls", [(550, 75), (890, 75), (890, 289), (550, 289)], 0, 
 # piece above the door, wrapping its rounded corners
 top = [(251, 75), (550, 75), (550, 118)] + list(reversed(rr(251, 88, 550, 200, (30, 30, 0, 0))[:18])) + [(251, 118)]
 prism("Wall_AboveDoor", "Walls", top, 0, .08, ochre)
-box("Wall_Lower_Left", "Walls", -90, 289, 251, 470, 0, .08, lower)
-box("Wall_Lower_Right", "Walls", 550, 289, 890, 470, 0, .08, lower)
+box("Wall_Lower_Left", "Walls", -90, 289, 251, FLOOR, 0, .08, lower)
+box("Wall_Lower_Right", "Walls", 550, 289, 890, FLOOR, 0, .08, lower)
 box("Trim_Black_Left", "Walls", -90, 285, 251, 293, .028, .028, rubber)
 box("Trim_Black_Right", "Walls", 550, 285, 890, 293, .028, .028, rubber)
 box("Trim_Alu_Left", "Walls", -90, 283.5, 251, 285.5, .032, .032, alu, .001)
@@ -262,25 +263,25 @@ for x in (208, 400, 594):
     box(f"Light_Joint_{x}", "Ceiling", x - 7, 2, x + 7, 17, .095, .04, dark_alu, .004)
 
 # ---------------------------------------------------------------- doors
-box("Door_Recess", "Doors", 248, 86, 553, 470, -.09, .02, rubber, 0)
+box("Door_Recess", "Doors", 248, 86, 553, FLOOR, -.09, .02, rubber, 0)
 for side, x0, x1, radii, wx0, wx1 in (("L", 254, 392, (27, 0, 0, 0), 270, 377),
                                       ("R", 408, 547, (0, 27, 0, 0), 421.5, 529)):
     hole = rr(wx0, 110, wx1, 298, 23)
-    prism(f"Door_{side}_Panel", "Doors", rr(x0, 91, x1, 466, radii), -.022, .045, steel, holes=[hole], bevel=.006)
+    prism(f"Door_{side}_Panel", "Doors", rr(x0, 91, x1, FLOOR - 3, radii), -.022, .045, steel, holes=[hole], bevel=.006)
     box(f"Door_{side}_Glass", "Doors", wx0 - 3, 107, wx1 + 3, 301, -.05, .012, glass, 0)
     tube(f"Door_{side}_Window_Surround", "Doors",
          [P(x, y, -.022) for x, y in rr(wx0 - 4, 106, wx1 + 4, 302, 27)], 2.6, steel, closed=True)
     tube(f"Door_{side}_Window_Gasket", "Doors",
          [P(x, y, -.028) for x, y in rr(wx0 + 2, 112, wx1 - 2, 296, 21)], 3.0, rubber, closed=True)
     box(f"Door_{side}_Reflection", "Doors", wx0 + 6, 239, wx1 - 6, 242.5, -.047, .002, reflect, 0)
-    for j, y in enumerate((391, 439)):
+    for j, y in enumerate((391, 439, 497)):
         box(f"Door_{side}_Rail_{j+1}", "Doors", x0 + 2, y - 2, x1 - 2, y + 2, -.012, .012, alu, .003)
         for k in range(9):
             disc(f"Door_{side}_Rivet_{j+1}_{k+1}", "Doors", x0 + 9 + k * (x1 - x0 - 18) / 8, y, 1.1, -.009, .004, chrome, .001, 12)
     ex = x1 - 1.5 if side == "L" else x0 + 1.5
-    tube(f"Door_{side}_Edge", "Doors", [P(ex, 92, -.018), P(ex, 466, -.018)], 1.7, chrome)
-box("Door_Centre_Seal", "Doors", 392, 90, 408, 468, -.045, .03, rubber, .006)
-tube("Door_Frame", "Doors", [P(x, y, .006) for x, y in [(250, 470)] + rr(250, 87, 551, 300, (31, 31, 0, 0))[:18] + [(551, 470)]], 2.6, alu)
+    tube(f"Door_{side}_Edge", "Doors", [P(ex, 92, -.018), P(ex, FLOOR - 3, -.018)], 1.7, chrome)
+box("Door_Centre_Seal", "Doors", 392, 90, 408, FLOOR - 1, -.045, .03, rubber, .006)
+tube("Door_Frame", "Doors", [P(x, y, .006) for x, y in [(250, FLOOR)] + rr(250, 87, 551, 300, (31, 31, 0, 0))[:18] + [(551, FLOOR)]], 2.6, alu)
 text("Text_KeepYour", "Doors", "KEEP YOUR", 323, 176.5, -.036, 51, white)
 text("Text_HeadInTune", "Doors", "HEAD IN TUNE", 474.5, 176.5, -.036, 63, white)
 
@@ -324,8 +325,8 @@ for side, cx in (("L", 231), ("R", 574)):
 pipe("Rail_Top", "Handrails", [(-90, 73.5, .13), (890, 73.5, .13)], 3.8)
 for side, s, X in (("L", 1, 175), ("R", -1, 625)):
     def x(px): return px if s == 1 else 800 - px      # mirror about the centre
-    pipe(f"Pole_{side}", "Handrails", [(X, 75, .42), (X, 466, .42)], 4.6)
-    for j, (a, b, r) in enumerate([(81, 95, 5.8), (262, 280, 5.8), (438, 446, 6.5)]):
+    pipe(f"Pole_{side}", "Handrails", [(X, 75, .42), (X, FLOOR, .42)], 4.6)
+    for j, (a, b, r) in enumerate([(81, 95, 5.8), (262, 280, 5.8), (438, 446, 6.5), (FLOOR - 7, FLOOR, 8)]):
         pipe(f"Pole_{side}_Collar_{j+1}", "Handrails", [(X, a, .42), (X, b, .42)], r, alu)
     pipe(f"Pole_{side}_Tee", "Handrails", [(x(148), 72.5, .42), (x(209), 72.5, .42)], 6.6)
     pipe(f"Pole_{side}_Tee_Sleeve", "Handrails", [(x(147), 72.5, .42), (x(178), 72.5, .42)], 7.2, alu)
@@ -349,10 +350,83 @@ for side, x0, x1 in (("L", -90, 172), ("R", 603, 890)):
     box(f"Bench_{side}_Seat", "Benches", x0, 404, x1, 450, .50, .45, red, .035)
     tube(f"Bench_{side}_Piping_Back", "Benches", [P(x0, 298.5, .165), P(x1 - 4, 298.5, .165)], 1.0, red)
     tube(f"Bench_{side}_Piping_Seat", "Benches", [P(x0, 409, .493), P(x1 - 4, 409, .493)], 1.0, red)
-    box(f"Bench_{side}_Base", "Benches", x0, 449, x1 - 3, 468, .36, .34, rubber, .008)
+    box(f"Bench_{side}_Base", "Benches", x0, 449, x1 - 3, FLOOR, .36, .34, dark_alu, .008)
+    box(f"Bench_{side}_Kick", "Benches", x0, FLOOR - 9, x1 - 3, FLOOR, .385, .03, rubber, .004)
+    gx0, gx1 = (-60, 140) if side == "L" else (640, 860)
+    box(f"Bench_{side}_Heater", "Benches", gx0, 462, gx1, 505, .368, .012, rubber, .003)
+    for i in range(6):
+        box(f"Bench_{side}_Heater_Slat_{i+1}", "Benches", gx0 + 4, 466 + i * 6.3, gx1 - 4, 469 + i * 6.3, .378, .012, alu, .002)
 for side, x0, x1 in (("L", 170, 188), ("R", 594, 605)):
-    box(f"Bench_{side}_EndPanel", "Benches", x0, 296, x1 + 2, 468, .2, .2, lower, .012)
-box("Floor_Slab", "Floor", -90, 466, 890, 490, .9, 1.0, mat("Floor", (44, 36, 32), .65), 0)
+    box(f"Bench_{side}_EndPanel", "Benches", x0, 296, x1 + 2, FLOOR, .2, .2, lower, .012)
+def slab(name, grp, x0, x1, y0, y1, z0, z1, m, bevel=0.0):
+    """Axis-aligned box in world metres."""
+    co = [(x, y, z) for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)]
+    faces = [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)]
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(co, [], faces)
+    me.materials.append(m)
+    planar_uv(me)
+    return finish(link(bpy.data.objects.new(name, me), grp), bevel)
+
+XL, XR = P(-90, 0).x, P(890, 0).x
+FZ = P(0, FLOOR).z
+FRONT = 3.2          # how far the floor and ceiling reach towards the camera
+
+floor_m = mat("Floor_Lino", rough=.5, tex="floor")
+slab("Floor_Slab", "Floor", XL, XR, -FRONT, .12, FZ - .08, FZ, floor_m)
+slab("Floor_Threshold", "Floor", P(250, 0).x, P(551, 0).x, -.16, .1, FZ, FZ + .012, alu, .004)
+for i in range(4):
+    slab(f"Floor_Threshold_Groove_{i+1}", "Floor", P(254, 0).x, P(547, 0).x,
+         -.14 + i * .035, -.128 + i * .035, FZ + .012, FZ + .016, dark_alu)
+slab("Floor_Warning_Strip", "Floor", P(250, 0).x, P(551, 0).x, -.26, -.19, FZ, FZ + .004,
+     mat("Warning_Yellow", (196, 156, 52), .55))
+for side, x in (("L", -1), ("R", 1)):
+    slab(f"Floor_Seam_{side}", "Floor", x * 1.02 - .008, x * 1.02 + .008, -FRONT, -.6, FZ, FZ + .004, dark_alu)
+
+def vault(a):
+    """(depth, height) on the curved ceiling, a in 0..90 degrees."""
+    a = math.radians(a)
+    return .12 + (FRONT - .12) * (1 - math.cos(a)), 1.11 + .78 * math.sin(a)
+
+def arc_strip(name, x0, x1, a0, a1, m, lift=0.0, thick=.02, n=24):
+    """Curved panel following the vault, lift metres below it."""
+    pts = [vault(a0 + (a1 - a0) * i / n) for i in range(n + 1)]
+    prof = [(-d, z - lift) for d, z in pts] + [(-d, z - lift + thick) for d, z in reversed(pts)]
+    k = len(prof)
+    co = [(x, y, z) for x in (x0, x1) for y, z in prof]
+    faces = [[i, (i + 1) % k, (i + 1) % k + k, i + k] for i in range(k)]
+    faces += [list(range(k - 1, -1, -1)), list(range(k, 2 * k))]
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(co, [], faces)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(m)
+    planar_uv(me)
+    return finish(link(bpy.data.objects.new(name, me), "Ceiling"))
+
+cream = mat("Ceiling_Cream", rough=.45, tex="ceiling")
+arc_strip("Ceiling_Vault", XL, XR, 0, 90, cream, thick=.04)
+for i, x in enumerate((-1.45, -.55, .55, 1.45)):
+    arc_strip(f"Ceiling_Rib_{i+1}", x - .018, x + .018, 0, 90, alu, lift=.012)
+for i, (a0, a1) in enumerate([(17, 19), (44, 46), (73, 75)]):
+    arc_strip(f"Ceiling_Moulding_{i+1}", XL, XR, a0, a1, alu, lift=.01, n=4)
+for i, (x0, x1) in enumerate([(-1.38, -.62), (-.48, .48), (.62, 1.38)]):
+    arc_strip(f"Ceiling_Lamp_Housing_{i+1}", x0, x1, 49, 61, dark_alu, lift=.016, n=8)
+    arc_strip(f"Ceiling_Lamp_{i+1}", x0 + .04, x1 - .04, 51, 59, light, lift=.022, n=8)
+for i, (x0, x1) in enumerate([(-1.32, -.68), (-.32, .32), (.68, 1.32)]):
+    arc_strip(f"Ceiling_Vent_{i+1}", x0, x1, 25, 39, rubber, lift=.008, n=8)
+    for j in range(6):
+        arc_strip(f"Ceiling_Vent_{i+1}_Slat_{j+1}", x0 + .025, x1 - .025, 26 + j * 2.2, 27 + j * 2.2, alu, lift=.018, n=2)
+for side, x in (("L", -1.0), ("R", 1.0)):
+    zr = vault(52)[1] - .2
+    yr = -vault(52)[0]
+    tube(f"Ceiling_Rail_{side}", "Handrails", [Vector((x, -.8, zr)), Vector((x, -FRONT, zr))], 3.4, chrome)
+    for j, y in enumerate((-.85, -1.85, -2.85)):
+        a = math.degrees(math.acos(1 - (-y - .12) / (FRONT - .12)))
+        tube(f"Ceiling_Rail_{side}_Hanger_{j+1}", "Handrails", [Vector((x, y, zr)), Vector((x, y, vault(a)[1]))], 2.6, chrome)
 
 # ---------------------------------------------------------------- drum stool + sticks
 SD = .46
@@ -375,10 +449,10 @@ def cylinder(name, grp, cx, y0, y1, d, radius, m, bevel):
 cylinder("Stool_Cushion", "DrumStool", 241, 383, 401, SD, 41, leather, .022)
 tube("Stool_Cushion_Piping", "DrumStool", ring3(241, 386, SD, 41.3), .9, leather, closed=True)
 tube("Stool_Rim", "DrumStool", ring3(241, 401, SD, 40), 1.6, chrome, closed=True)
-for i, (a, b) in enumerate([((215, 402, .56), (265, 464, .34)), ((267, 402, .56), (217, 464, .34)),
-                            ((215, 402, .34), (265, 464, .56)), ((267, 402, .34), (217, 464, .56))]):
+for i, (a, b) in enumerate([((215, 402, .56), (274, FLOOR - 5, .34)), ((267, 402, .56), (208, FLOOR - 5, .34)),
+                            ((215, 402, .34), (274, FLOOR - 5, .56)), ((267, 402, .34), (208, FLOOR - 5, .56))]):
     pipe(f"Stool_Leg_{i+1}", "DrumStool", [a, b], 2.4, dark_alu)
-    pipe(f"Stool_Foot_{i+1}", "DrumStool", [(b[0], 461, b[2]), (b[0], 466, b[2])], 3.6, rubber)
+    pipe(f"Stool_Foot_{i+1}", "DrumStool", [(b[0], FLOOR - 6, b[2]), (b[0], FLOOR, b[2])], 3.6, rubber)
 pipe("Drumstick_1", "DrumStool", [(194, 381.5, .53), (283, 372.5, .50)], 2.1, wood)
 pipe("Drumstick_2", "DrumStool", [(199, 379.5, .45), (288, 374, .44)], 2.1, wood)
 
@@ -419,6 +493,11 @@ cam.lens = 36 * D / (800 * S)
 co = bpy.data.objects.new("Camera", cam)
 scene.collection.objects.link(co)
 co.location, co.rotation_euler = (0, -D, 0), (math.pi / 2, 0, 0)
+wide = bpy.data.cameras.new("Camera_Wide")
+wide.sensor_width, wide.lens = 36, 20
+wo = bpy.data.objects.new("Camera_Wide", wide)
+scene.collection.objects.link(wo)
+wo.location, wo.rotation_euler = (0, -3.0, 0), (math.pi / 2, 0, 0)
 scene.camera = co
 
 def area(name, loc, target, energy, sx, sy, rgb):
@@ -465,5 +544,7 @@ for o in meshes:
 print(f"OBJECTS {len(meshes)}  TRIANGLES {tris}")
 
 if "--render" in sys.argv:
-    scene.render.filepath = str(ROOT / "preview.png")
-    bpy.ops.render.render(write_still=True)
+    for camera, file in ((co, "preview.png"), (wo, "preview_wide.png")):
+        scene.camera = camera
+        scene.render.filepath = str(ROOT / file)
+        bpy.ops.render.render(write_still=True)
