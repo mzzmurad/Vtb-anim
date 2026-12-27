@@ -1,0 +1,319 @@
+{
+ "duration": 55.698,
+ "lines": [
+  {
+   "id": "hook",
+   "start": 0.12,
+   "end": 3.679,
+   "cues": [
+    [
+     0.12,
+     "If you fell into"
+    ],
+    [
+     0.849,
+     "a black hole,"
+    ],
+    [
+     1.718,
+     "your best friend"
+    ],
+    [
+     2.264,
+     "would never see"
+    ],
+    [
+     3.186,
+     "you fall in."
+    ]
+   ]
+  },
+  {
+   "id": "sgr",
+   "start": 4.129,
+   "end": 8.204,
+   "cues": [
+    [
+     4.129,
+     "This is"
+    ],
+    [
+     4.348,
+     "Sagittarius A*,"
+    ],
+    [
+     5.645,
+     "the monster at"
+    ],
+    [
+     6.287,
+     "the center of our galaxy."
+    ]
+   ]
+  },
+  {
+   "id": "suns",
+   "start": 8.404,
+   "end": 11.039,
+   "cues": [
+    [
+     8.404,
+     "Four million suns,"
+    ],
+    [
+     9.657,
+     "packed into"
+    ],
+    [
+     9.911,
+     "one dark ball."
+    ]
+   ]
+  },
+  {
+   "id": "jump",
+   "start": 11.389,
+   "end": 14.098,
+   "cues": [
+    [
+     11.389,
+     "So, you jump."
+    ],
+    [
+     12.297,
+     "And your friend"
+    ],
+    [
+     12.836,
+     "watches from the ship."
+    ]
+   ]
+  },
+  {
+   "id": "wave",
+   "start": 14.398,
+   "end": 17.702,
+   "cues": [
+    [
+     14.398,
+     "You wave."
+    ],
+    [
+     15.091,
+     "But the closer you get,"
+    ],
+    [
+     16.288,
+     "the slower"
+    ],
+    [
+     16.539,
+     "your wave looks."
+    ]
+   ]
+  },
+  {
+   "id": "why",
+   "start": 18.152,
+   "end": 22.781,
+   "cues": [
+    [
+     18.152,
+     "Because gravity"
+    ],
+    [
+     18.951,
+     "slows down time itself."
+    ],
+    [
+     20.25,
+     "The stronger the pull,"
+    ],
+    [
+     21.756,
+     "the slower the clock."
+    ]
+   ]
+  },
+  {
+   "id": "red",
+   "start": 23.181,
+   "end": 26.66,
+   "cues": [
+    [
+     23.181,
+     "Your light stretches."
+    ],
+    [
+     24.536,
+     "Redder,"
+    ],
+    [
+     24.973,
+     "and redder,"
+    ],
+    [
+     25.62,
+     "until you fade away."
+    ]
+   ]
+  },
+  {
+   "id": "never",
+   "start": 27.56,
+   "end": 29.148,
+   "cues": [
+    [
+     27.56,
+     "They never see you"
+    ],
+    [
+     28.3,
+     "cross the edge."
+    ]
+   ]
+  },
+  {
+   "id": "foryou",
+   "start": 29.748,
+   "end": 33.374,
+   "cues": [
+    [
+     29.748,
+     "But for you?"
+    ],
+    [
+     30.398,
+     "Nothing stops."
+    ],
+    [
+     31.196,
+     "You cross it,"
+    ],
+    [
+     31.784,
+     "and you don't even feel it."
+    ]
+   ]
+  },
+  {
+   "id": "noexit",
+   "start": 33.774,
+   "end": 38.108,
+   "cues": [
+    [
+     33.774,
+     "Now, there is"
+    ],
+    [
+     34.411,
+     "no way out."
+    ],
+    [
+     35.183,
+     "The center isn't"
+    ],
+    [
+     36.205,
+     "a place anymore."
+    ],
+    [
+     37.247,
+     "It's your future."
+    ]
+   ]
+  },
+  {
+   "id": "minute",
+   "start": 38.508,
+   "end": 40.585,
+   "cues": [
+    [
+     38.508,
+     "You have about"
+    ],
+    [
+     39.36,
+     "one minute left."
+    ],
+    [
+     39.985,
+     "At most."
+    ]
+   ]
+  },
+  {
+   "id": "spag",
+   "start": 40.985,
+   "end": 46.516,
+   "cues": [
+    [
+     40.985,
+     "Then, in the last"
+    ],
+    [
+     41.882,
+     "tenth of a second,"
+    ],
+    [
+     42.923,
+     "gravity pulls your feet"
+    ],
+    [
+     44.024,
+     "harder than your head."
+    ],
+    [
+     45.263,
+     "And you become"
+    ],
+    [
+     46.042,
+     "spaghetti."
+    ]
+   ]
+  },
+  {
+   "id": "name",
+   "start": 46.916,
+   "end": 49.636,
+   "cues": [
+    [
+     46.916,
+     "Yes, scientists"
+    ],
+    [
+     47.795,
+     "really call it"
+    ],
+    [
+     48.301,
+     "spaghettification."
+    ]
+   ]
+  },
+  {
+   "id": "friend",
+   "start": 50.436,
+   "end": 54.398,
+   "cues": [
+    [
+     50.436,
+     "And your friend?"
+    ],
+    [
+     51.203,
+     "Still at the window."
+    ],
+    [
+     52.447,
+     "Still waiting for you"
+    ],
+    [
+     53.515,
+     "to finish that wave."
+    ]
+   ]
+  }
+ ]
+}
