@@ -6,7 +6,7 @@ here = pathlib.Path(__file__).parent
 k = Kokoro(sys.argv[1], sys.argv[2])
 # id, spoken text, caption chunks, pause after (s), speed
 L = [
- ("hook",  "If you fell into a black hole, your best friend would never see you fall in.", "If you fell into|a black hole,|your best friend|would never see|you fall in.", .45, 1.08),
+ ("hook",  "What happens if you fall into a black hole? Your best friend would never see you fall in.", "What happens|if you fall into a black hole?|Your best friend|would never see|you fall in.", .45, 1.08),
  ("sgr",   "This is Sagittarius A-star, the monster at the center of our galaxy.", "This is|Sagittarius A*,|the monster at|the center of our galaxy.", .2, 1.08),
  ("suns",  "Four million suns, packed into one dark ball.", "Four million suns,|packed into|one dark ball.", .35, 1.08),
  ("jump",  "So, you jump. And your friend watches from the ship.", "So, you jump.|And your friend|watches from the ship.", .3, 1.05),

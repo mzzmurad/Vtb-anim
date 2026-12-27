@@ -9,6 +9,7 @@ import { THREE, V, clamp, lerp, ss, rng, tex, toon, inked, Char, sky, skyU, G } 
 const W = 360, H = 640, FPS = 30;
 const T = await (await fetch("audio/timing.json")).json(); const DUR = T.duration, FRAMES = Math.round(DUR * FPS);
 await Promise.all([document.fonts.load("italic 700 40px Chakra"), document.fonts.load("700 40px Chakra")]);
+const MARK = new Image(); MARK.src = "../channel/watermark-video.png"; await MARK.decode();
 const L = Object.fromEntries(T.lines.map(l => [l.id, l])), at = (id, i = 0) => L[id].cues[i][0];
 
 const gl = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); gl.setSize(1080, 1920, false); gl.outputColorSpace = THREE.LinearSRGBColorSpace; gl.autoClear = false;
@@ -99,6 +100,8 @@ const signs = new THREE.Group(); space.add(signs); const mkSign = (s, bg, fg) =>
 const clocks = new THREE.Group(); space.add(clocks); { const cs = ["#5cf5ff", "#ffe14a", "#ff8a1f", "#ff3b4f"]; for (let i = 0; i < 4; i++) { const g = new THREE.Group(); const f = tex(96, 96, (g, w) => { g.fillStyle = "#fff8e6"; g.fillRect(0, 0, w, w); g.fillStyle = "#2a1550"; for (let k = 0; k < 12; k++) { g.save(); g.translate(48, 48); g.rotate(k * Math.PI / 6); g.fillRect(-2.5, -43, 5, k % 3 ? 7 : 13); g.restore(); } }, { grime: .05 });
   g.add(inked(new THREE.CylinderGeometry(.5, .5, .14, 20).rotateX(Math.PI / 2), cs[i])); const d = new THREE.Mesh(new THREE.CircleGeometry(.42, 20), new THREE.MeshBasicMaterial({ map: f })); d.position.z = .075; g.add(d); for (const s of [-1, 1]) g.add(inked(new THREE.SphereGeometry(.15, 9, 7).translate(s * .32, .5, 0), cs[i]));
   g.h = [inked(new THREE.BoxGeometry(.05, .36, .03).translate(0, .16, .1), "#ff2d6b", {}, undefined, .7), inked(new THREE.BoxGeometry(.06, .24, .03).translate(0, .1, .1), "#2a1550", {}, undefined, 0)]; g.add(...g.h); clocks.add(g); } }
+// opening: a giant noodle question mark
+const ask = new THREE.Group(); space.add(ask); { const p = [[-.52, .42], [-.46, .78], [-.12, 1.0], [.3, .92], [.52, .58], [.42, .22], [.12, -.02], [0, -.26], [0, -.5]].map(q => V(q[0], q[1], 0)); ask.add(inked(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 60, .17, 10), "#ffd83f", {}, undefined, 2.4)); for (const q of [p[0], p[8]]) ask.add(inked(new THREE.SphereGeometry(.17, 12, 9).translate(q.x, q.y, 0), "#ffd83f", {}, undefined, 2.4)); ask.add(inked(new THREE.SphereGeometry(.21, 14, 10).translate(0, -.98, 0), "#ff4f7b", {}, undefined, 2.4)); }
 // wrist watch
 const watch = new THREE.Group(); you.root.add(watch); const wc = document.createElement("canvas"); wc.width = 96; wc.height = 64; const wt = new THREE.CanvasTexture(wc); wt.generateMipmaps = false; wt.minFilter = THREE.LinearFilter;
 watch.add(inked(new THREE.BoxGeometry(.24, .17, .05), "#ff4596", {}, undefined, 1), Object.assign(new THREE.Mesh(new THREE.PlaneGeometry(.2, .135), new THREE.MeshBasicMaterial({ map: wt }))));
@@ -120,10 +123,11 @@ function windowShot(t, u, { end = false } = {}) {   // the hook and the ending s
 const waveArm = a => ({ handR: [-.52 + Math.sin(a) * .13, 1.86 - Math.abs(Math.sin(a)) * .03, .12], poleR: [-1, -.35, -.1], dirR: [Math.sin(a) * .55, 1, .1], palmR: [0, 0, -1], curlR: .04 });
 
 const shots = [
-{ to: () => at("hook", 2) - .05, f(t, u, c) {   // falling, fisheye
+{ to: () => at("hook", 2) - .05, f(t, u, c) {   // the question
+  ask.visible = true; ask.position.set(.88, .42, -1.1); ask.rotation.set(0, -.25 + .3 * Math.sin(t * 3), .08 * Math.sin(t * 5)); ask.scale.setScalar(1.08 + .06 * Math.sin(t * 7)); HUD.push(["ask", t]);
   space.add(you.root); bh(-.6, 1.3, -8.4, [.24, .9, .36]); G.uL.value.set(.3, .5, .8).normalize(); G.uRim.value.set("#ff4fc3"); G.uRimDir.value.set(0, .4, -1).normalize(); setCam([.1, -.35, 2.35 - u * .35], [0, .1, 0], 88, -.14 + u * .12); uP.lens.value = .42;
   youAt([.05, -1.35 - u * .12, 0], [.32 + .1 * wob(c, 3), .22 - u * .3, .3 + .1 * wob(c, 4)]); const k = c * 9;
-  you.pose({ handL: [.62, 1.5 + .1 * wob(k, 1), .5], handR: [-.62, 1.62 - .1 * wob(k, 1), .42], poleL: [1, .2, -.6], poleR: [-1, .2, -.6], palmL: [0, 0, -1], palmR: [0, 0, -1], curlL: .1, curlR: .1, footL: [.28, .3 + .07 * wob(k, 1), .45], footR: [-.24, .16, -.25 + .1 * wob(k, 1, 2)], frL: [-.5, .3, 0], frR: [.5, -.2, 0], face: { open: 1.15, mouth: "o", brow: -.8, look: [.2 * wob(c, 3), .1] } }); } },
+  you.pose({ handL: [.3, 1.56 + .015 * wob(k, 1), .2], handR: [-.3, 1.56 - .015 * wob(k, 1), .2], poleL: [1, -.3, .1], poleR: [-1, -.3, .1], dirL: [-.1, 1, .12], dirR: [.1, 1, .12], palmL: [1, 0, -.35], palmR: [-1, 0, -.35], curlL: .22, curlR: .22, footL: [.28, .3 + .07 * wob(k, 1), .45], footR: [-.24, .16, -.25 + .1 * wob(k, 1, 2)], frL: [-.5, .3, 0], frR: [.5, -.2, 0], face: { open: 1.15, mouth: "o", brow: -.8, look: [.2 * wob(c, 3), .1] } }); } },
 { to: () => L.sgr.start - .12, f(t, u, c) {   // friend at window, you stuck mid-wave outside
   windowShot(t, u); cabin.add(you.root); youAt2([.25, 1.5, -5.4], [0, -.25, .16], .62); you.pose({ ...waveArm(.5), handL: [.4, .95, .15], footL: [.2, .2, .1], footR: [-.2, .24, -.1], face: { mouth: "smile", open: 1 } }); you.look({ tint: [1, .3, .22], a: .92 }); 
   palSit({ chest: [.0, 1.37, .16], twist: -.2 + .08 * wob(c, 2.5), handL: [.2, 1.22 + .04 * wob(c, 7), .55], handR: [-.3, 1.27 + .04 * wob(c, 7, 2), .5], poleR: [-.5, -1, .1], head: [-.2 + .05 * wob(c, 3), -.35, .1 * wob(c, 2.5)], curlL: .5, curlR: .4, face: { open: .8, mouth: "flat", look: [-.5, -.5], brow: -.4 } }); }, scene: cabin },
@@ -213,12 +217,13 @@ function overlay(t) {
     if (h[0] === "clocks") { const x = h[2] - (at("wave", 1) - .1), e = ss(0, .2, x), y = 3 + x, fr = 3 + x + 40 * (Math.exp(x * 2.4) - 1); const yy = 250 - (1 - e) * 300; panel(80, yy, 440, 168, YELLOW); panel(560, yy, 440, 168, PK); stroke("YOUR WATCH", 300, yy + 44, 38, YELLOW, { lw: 0.01 }); stroke("SHIP CLOCK", 780, yy + 44, 38, PK, { lw: .01 }); stroke(fmt(y), 300, yy + 112, 76, "#fff", { lw: .01, st: "normal" }); stroke(fmt(fr), 780, yy + 112, 76, "#fff", { lw: .01, st: "normal" }); }
     if (h[0] === "signal") { panel(250, 250, 580, 130, "#ff3b3b"); if (h[2] < .5) stroke("GRAVITATIONAL REDSHIFT", 540, 430, 50, "#fff"); const lost = h[2] > .9, bl = Math.floor(t * 6) % 2; if (lost) { if (bl) stroke("SIGNAL LOST", 540, 315, 68, "#ff5a4a", { lw: .01 }); } else { stroke("LIGHT", 300, 315, 48, "#fff", { lw: .01, al: "left" }); const n = Math.ceil(8 * (1 - h[1] * .45 - h[2] * .5)); for (let i = 0; i < 8; i++) { g2.fillStyle = i < n ? (h[1] < .4 ? YELLOW : h[1] < .8 ? "#ff8a1f" : "#ff3b3b") : "rgba(255,255,255,.14)"; g2.fillRect(476 + i * 38, 285, 28, 60); } } }
     if (h[0] === "edge") { const e = ss(0, .12, h[1]) * (1 - ss(1.25, 1.45, h[1])); if (e > 0) { g2.save(); g2.translate(540, 330); const z = 1 + (1 - ss(0, .16, h[1])) * .8; g2.scale(z, z); g2.globalAlpha = e; stroke("EDGE CROSSED", 0, 0, 112, YELLOW); stroke("stretching force here: 0.0001 g", 0, 96, 46, "#fff"); g2.restore(); } }
+    if (h[0] === "ask") { const z = 1 + .035 * Math.sin(h[1] * 7); g2.save(); g2.translate(540, 330); g2.scale(z, z); stroke("WHAT HAPPENS", 0, -128, 126, "#fff"); stroke("IF YOU FALL INTO", 0, -10, 104, "#fff"); stroke("A BLACK HOLE?", 0, 114, 122, YELLOW); g2.restore(); }
     if (h[0] === "fact") { const e = ss(0, .2, h[3]); g2.globalAlpha = e; stroke(h[1], 540, 236 - (1 - e) * 80, 92, YELLOW); stroke(h[2], 540, 318, 44, "#fff"); g2.globalAlpha = 1; }
     if (h[0] === "spag" && h[1] > 0) { const z = 1 + (1 - ss(0, .16, h[1])) * .6; g2.save(); g2.translate(540, 300); g2.scale(z, z); stroke("SPAGHETTIFICATION", 0, 0, 100, YELLOW); stroke("(the real scientific word)", 0, 86, 46, "#fff"); g2.restore(); }
     if (h[0] === "tenth") stroke("0:00.1", 540, 1190, 170, Math.floor(t * 8) % 2 ? "#ff5a4a" : YELLOW, { st: "normal" });
   }
   let cue = null; for (const l of T.lines) for (let i = 0; i < l.cues.length; i++) if (t >= l.cues[i][0] - .03 && t < (l.cues[i + 1] ? l.cues[i + 1][0] - .03 : l.end + .22)) cue = l.cues[i];
-  if (cue) { const k = ss(0, .1, t - cue[0] + .06), h = HOT[cue[1]]; let sz = 92; g2.font = `italic 700 ${sz}px Chakra`; const w = g2.measureText(cue[1]).width; if (w > 900) sz *= 900 / w; g2.save(); g2.translate(540, 1400); g2.scale(.86 + .14 * k, .86 + .14 * k); stroke(cue[1].replace(/,$/, ""), 0, 0, sz, h === 2 ? "#ff6a4a" : h ? YELLOW : "#fff"); g2.restore(); }
+  if (cue && t >= at("hook", 2) - .05) { const k = ss(0, .1, t - cue[0] + .06), h = HOT[cue[1]]; let sz = 92; g2.font = `italic 700 ${sz}px Chakra`; const w = g2.measureText(cue[1]).width; if (w > 900) sz *= 900 / w; g2.save(); g2.translate(540, 1400); g2.scale(.86 + .14 * k, .86 + .14 * k); stroke(cue[1].replace(/,$/, ""), 0, 0, sz, h === 2 ? "#ff6a4a" : h ? YELLOW : "#fff"); g2.restore(); }
 }
 
 // ================= frame
@@ -226,7 +231,7 @@ let starts = []; shots.reduce((a, s) => { starts.push(a); return Math.round(s.to
 function renderFrame(f) {
   const t = f / FPS; let i = 0; while (i < shots.length - 1 && t >= Math.round(shots[i].to() * FPS) / FPS - 1e-6) i++;
   const a = starts[i], s = t - a, end = Math.min(DUR, shots[i].to()), u = clamp(s / (end - a)), c = Math.floor(t * 15) / 15, S = shots[i].scene || space;
-  HUD.length = 0; for (const o of [ship, suns, signs, clocks, watch, you.root, pal.root, ember]) o.visible = false; noodles.visible = true; palNoodle.visible = false; you.look({}); you.u.uW.value.set(0, 3, 0, 0); you.p.pack.scale.set(1, 1, 1);
+  HUD.length = 0; for (const o of [ask, ship, suns, signs, clocks, watch, you.root, pal.root, ember]) o.visible = false; noodles.visible = true; palNoodle.visible = false; you.look({}); you.u.uW.value.set(0, 3, 0, 0); you.p.pack.scale.set(1, 1, 1);
   for (const k in you.p) if (/^(kn|el|sh)/.test(k)) you.p[k].scale.setScalar(1); for (const q of ["ua", "fa", "th", "sn"]) for (const z of "LR") { you.p[q + z].scale.x = 1; you.p[q + z].scale.z = 1; }
   skyU.uMode.value = 0; skyU.uDisk.value = 1; skyU.uK.value = 0; skyU.uT.value = t; uP.gli.value = 0; uP.time.value = t; bhL.color.set("#ff4fa8"); G.uLC.value.set("#fff3d8"); lampL.intensity = 3.7;
   const cutPop = i && s < .1 ? (1 - s / .1) * .22 : 0; uP.flash.value.set(1, .85, .95, cutPop);
@@ -237,6 +242,7 @@ function renderFrame(f) {
   uB.t.value = rt.texture; uB.d.value.set(1 / 90, 0, 0); uB.th.value = .62; gl.setRenderTarget(b2); gl.render(blur, ocam); uB.t.value = b2.texture; uB.d.value.set(0, 1 / 160, 0); uB.th.value = 0; gl.setRenderTarget(b1); gl.render(blur, ocam);
   gl.setRenderTarget(null); gl.render(post, ocam); g2.imageSmoothingEnabled = false; g2.globalAlpha = 1; g2.drawImage(gl.domElement, 0, 0); overlay(t);
 }
-window.FILM = { FRAMES, FPS, DUR, renderFrame, starts }; window.filmReady = true;
+function drawMark() { g2.save(); g2.globalAlpha = .85; g2.imageSmoothingEnabled = true; g2.imageSmoothingQuality = "high"; g2.drawImage(MARK, 540 - 270, 1470, 540, 90); g2.restore(); }
+window.FILM = { drawMark, FRAMES, FPS, DUR, renderFrame, starts }; window.filmReady = true;
 if (!location.search.includes("render")) { const au = new Audio("out/mix.wav"); let t0 = 0; renderFrame(0); out.onclick = () => { au.play().catch(() => {}); t0 = performance.now(); const go = () => { const f = Math.floor((performance.now() - t0) / 1000 * FPS); renderFrame(f % FRAMES); requestAnimationFrame(go); }; go(); }; }
 </script>

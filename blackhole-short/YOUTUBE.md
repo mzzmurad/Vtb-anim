@@ -1,5 +1,5 @@
 # Title
-Your friend would NEVER see you fall into a black hole 🕳️
+What happens if you fall into a black hole? 🕳️
 
 # Description
 Fall into a black hole and two people see two different stories. Your friend sees you slow down, turn red and fade. You just… fall in.

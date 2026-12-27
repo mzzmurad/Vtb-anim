@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><style>@font-face{font-family:Chakra;src:url(../blackhole-short/fonts/chakra-petch-latin-700-italic.woff2);font-style:italic;font-weight:700}body{background:#456}</style>
+<canvas id="icon" width="800" height="800" style="height:40vh"></canvas><canvas id="mark" width="900" height="150"></canvas>
+<script type="module">
+import { THREE, V, G, tex, inked } from "../blackhole-short/kit.js";
+await document.fonts.load("italic 700 40px Chakra");
+const S = 100, cv = document.createElement("canvas"), gl = new THREE.WebGLRenderer({ canvas: cv, alpha: true, preserveDrawingBuffer: true }); gl.setSize(S, S, false); gl.setClearColor(0, 0); gl.outputColorSpace = THREE.LinearSRGBColorSpace;
+const cam = new THREE.PerspectiveCamera(25, 1, .1, 50); cam.position.set(0, 1.0, 3.35); cam.lookAt(0, .47, 0); cam.updateMatrixWorld();
+G.uL.value.set(-.35, .6, .75).normalize(); G.uRimDir.value.set(.8, .3, -.5).normalize(); const sc = new THREE.Scene();
+const label = tex(512, 128, (g, w, h) => { g.fillStyle = "#fff6e0"; g.fillRect(0, 0, w, h); g.fillStyle = "#ff2f4f"; g.fillRect(0, 0, w, 20); g.fillRect(0, 104, w, 24); for (let i = 0; i < 4; i++) { const x = i * 128 + 64; g.lineWidth = 8; ["#ff2f7a", "#12a9c0", "#7a3fff"].forEach((c, k) => { g.strokeStyle = c; g.beginPath(); g.ellipse(x, 62, 40, 15, k * Math.PI / 3, 0, 7); g.stroke(); }); g.fillStyle = "#ff8a1f"; g.beginPath(); g.arc(x, 62, 8, 0, 7); g.fill(); } }, { grime: .04 });
+const mkCup = () => { const c = new THREE.Group(); c.add(inked(new THREE.CylinderGeometry(.5, .36, .62, 24, 1, true).rotateY(Math.PI / 4).translate(0, .31, 0), "#fff", { map: label }), inked(new THREE.TorusGeometry(.5, .035, 8, 28).rotateX(Math.PI / 2).translate(0, .62, 0), "#fff"), inked(new THREE.CylinderGeometry(.48, .48, .02, 20).translate(0, .57, 0), "#ff8a1f", { glow: .6 })); for (let i = 0; i < 30; i++) { const a = i * 2.4, R = .1 + .3 * ((i * 7 % 10) / 10); c.add(inked(new THREE.TorusGeometry(.09 + .02 * (i % 3), .03, 6, 12).rotateX(1.2 + .3 * (i % 2)).rotateY(a).translate(Math.cos(a) * R, .64 + .03 * (i % 3), Math.sin(a) * R), i % 4 ? "#ffd83f" : "#ffeb8a")); } return c; };
+
+const c = mkCup(); sc.add(c); for (const k of [0, .13]) c.add(inked(new THREE.CylinderGeometry(.03, .022, .85, 5).rotateZ(-.5).rotateX(-.2).translate(.3 + k, .82 - k * .3, -.05), "#c23bff"));
+for (const [x, l] of [[-.26, .26], [.24, .2]]) c.add(inked(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(x, .66, .36), V(x, .69, .5), V(x * 1.05, .6, .55), V(x + .03, .62 - l, .5)]), 20, .035, 6), "#ffd83f"));
+sc.traverse(o => { if (o.material?.uniforms?.uWd) { o.material.vertexShader = o.material.vertexShader.replaceAll("vec2(9.,16.)", "vec2(12.,12.)"); o.material.uniforms.uWd.value *= 1.5; } }); gl.render(sc, cam);
+// solid outline so it reads on any footage
+const sil = document.createElement("canvas"); sil.width = sil.height = S; const q = sil.getContext("2d"); q.drawImage(cv, 0, 0); q.globalCompositeOperation = "source-in"; q.fillStyle = "#1a0733"; q.fillRect(0, 0, S, S);
+const ic = document.createElement("canvas"); ic.width = ic.height = S; const g = ic.getContext("2d"); for (let a = 0; a < 24; a++) g.drawImage(sil, Math.round(Math.cos(a / 24 * 6.283) * 2.5), Math.round(Math.sin(a / 24 * 6.283) * 2.5)); g.drawImage(cv, 0, 0);
+const I = document.getElementById("icon").getContext("2d"); I.imageSmoothingEnabled = false; I.drawImage(ic, 0, 0, 800, 800);
+const M = document.getElementById("mark").getContext("2d"); M.imageSmoothingEnabled = false; M.font = "italic 700 82px Chakra"; const w = 150 + 14 + M.measureText("NOODLE PHYSICS").width, x0 = (900 - w) / 2; M.drawImage(ic, x0, 0, 150, 150); M.textBaseline = "middle"; M.lineJoin = "round"; M.lineWidth = 18; M.strokeStyle = "#1a0733"; M.strokeText("NOODLE PHYSICS", x0 + 160, 82); M.fillStyle = "#fff"; M.fillText("NOODLE PHYSICS", x0 + 160, 82); window.done = true;
+</script>
