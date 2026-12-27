@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><style>@font-face{font-family:Chakra;src:url(../blackhole-short/fonts/chakra-petch-latin-700-italic.woff2);font-style:italic;font-weight:700}</style>
+<canvas id="c" width="2560" height="1440" style="width:100vw"></canvas>
+<script type="module">
+import { THREE, V, G, tex, inked, Char } from "../blackhole-short/kit.js";
+await document.fonts.load("italic 700 40px Chakra");
+const W = 640, H = 360, cv = document.createElement("canvas"), gl = new THREE.WebGLRenderer({ canvas: cv, preserveDrawingBuffer: true }); gl.setSize(W, H, false); gl.outputColorSpace = THREE.LinearSRGBColorSpace; gl.autoClear = false;
+const cam = new THREE.PerspectiveCamera(25, 16 / 9, .1, 50); cam.position.set(0, 0, 5.53); cam.updateMatrixWorld();
+G.uL.value.set(-.2, .65, .75).normalize(); G.uRim.value.set("#ff4fc3"); G.uRimDir.value.set(.8, .3, -.5).normalize();
+const bg = new THREE.Scene(), sc = new THREE.Scene();
+bg.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, vertexShader: `varying vec2 v; void main(){ v=position.xy; gl_Position=vec4(position.xy,0.,1.); }`,
+  fragmentShader: `varying vec2 v; float h(vec2 p){ return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5); } void main(){ vec2 p=v*vec2(1.7778,1.); float r=length(p*vec2(.62,1.)), a=atan(p.y,p.x); float ray=step(.5,fract(a/6.28318*22.+.25)); float b=floor(r*8.)/8.;
+    vec3 c=mix(vec3(.10,.52,.95),vec3(.27,.20,.92),smoothstep(.1,.6,b)); c=mix(c,vec3(.42,.08,.68),smoothstep(.55,1.1,b)); c=mix(c,vec3(.85,.10,.60),smoothstep(1.,1.5,b)*.7); c+=ray*vec3(.09,.06,.08);
+    vec2 g=floor(p*9.), f=fract(p*9.)-.5; float k=h(g+3.); if(k>.87){ vec2 q=abs(f); if(q.x*q.y<.007&&max(q.x,q.y)<.34) c=k>.955?vec3(1.,.9,.35):vec3(1.); } gl_FragColor=vec4(c,1.); }` })));
+// ---- the two friends
+const you = new Char({ jacket: "#ffc81f", stripe: "#12c9c0", pants: "#ffb000", boots: "#ff4f7b", glove: "#12c9c0", skin: "#a8623c", hairC: "#ff5fa8", hair: "curly", helmet: true, pack: "#ff4f3d" });
+const pal = new Char({ jacket: "#ff4596", stripe: "#ffe14a", pants: "#4b3fd0", boots: "#ff8a1f", glove: "#ffcfa8", skin: "#ffcfa8", hairC: "#18b8c9", hair: "bob", beanie: "#6b34e0" });
+sc.add(you.root, pal.root); you.root.position.set(.99, -1.655, 0); you.root.rotation.set(0, -.22, -.06); pal.root.position.set(-.93, -1.665, 0); pal.root.rotation.set(0, .22, .05);
+you.p.head.scale.setScalar(1.15); pal.p.head.scale.setScalar(1.15);
+you.pose({ handL: [.42, 1.78, .22], poleL: [1, -.5, -.1], dirL: [.25, 1, .1], palmL: [0, 0, -1], curlL: .04, handR: [-.4, .98, .25], footL: [.24, .2, .1], footR: [-.2, .3, -.15], frL: [.35, .2, 0], frR: [.5, -.2, 0], head: [-.02, .05, .1], face: { mouth: "grin", open: 1.1, brow: .5, look: [-.25, 0] } });
+pal.pose({ handL: [.13, 1.2, .36], poleL: [1, -.7, 0], dirL: [-.6, .1, .6], palmL: [-.4, 0, -1], curlL: .6, handR: [-.3, 1.42, .4], poleR: [-1, -.6, 0], dirR: [1, .25, .15], palmR: [0, -1, 0], curlR: .75, footL: [.2, .28, -.1], footR: [-.22, .18, .12], frL: [.5, .2, 0], frR: [.3, -.2, 0], head: [.02, .05, -.06], face: { mouth: "smile", open: 1.05, brow: .1, look: [.25, 0] } });
+// ---- noodle cup
+const label = tex(512, 128, (g, w, h) => { g.fillStyle = "#fff6e0"; g.fillRect(0, 0, w, h); g.fillStyle = "#ff2f4f"; g.fillRect(0, 0, w, 20); g.fillRect(0, 104, w, 24); for (let i = 0; i < 4; i++) { const x = i * 128 + 64; g.lineWidth = 6; ["#ff2f7a", "#12a9c0", "#7a3fff"].forEach((c, k) => { g.strokeStyle = c; g.beginPath(); g.ellipse(x, 62, 32, 12, k * Math.PI / 3, 0, 7); g.stroke(); }); g.fillStyle = "#ff8a1f"; g.beginPath(); g.arc(x, 62, 8, 0, 7); g.fill(); } }, { grime: .04 });
+const mkCup = () => { const c = new THREE.Group(); c.add(inked(new THREE.CylinderGeometry(.5, .36, .62, 24, 1, true).rotateY(Math.PI / 4).translate(0, .31, 0), "#fff", { map: label }), inked(new THREE.TorusGeometry(.5, .035, 8, 28).rotateX(Math.PI / 2).translate(0, .62, 0), "#fff"), inked(new THREE.CylinderGeometry(.48, .48, .02, 20).translate(0, .57, 0), "#ff8a1f", { glow: .6 })); for (let i = 0; i < 30; i++) { const a = i * 2.4, R = .1 + .3 * ((i * 7 % 10) / 10); c.add(inked(new THREE.TorusGeometry(.09 + .02 * (i % 3), .03, 6, 12).rotateX(1.2 + .3 * (i % 2)).rotateY(a).translate(Math.cos(a) * R, .64 + .03 * (i % 3), Math.sin(a) * R), i % 4 ? "#ffd83f" : "#ffeb8a")); } return c; };
+const c1 = mkCup(); c1.scale.setScalar(.3); c1.position.set(-.06, 1.1, .46); pal.root.add(c1); const hy = 1.47; for (let i = 0; i < 4; i++) pal.root.add(inked(new THREE.CylinderGeometry(.011, .011, .2, 5).translate(-.1 + i * .028, hy - .1, .47), "#ffd83f")); for (const k of [0, .025]) pal.root.add(inked(new THREE.CylinderGeometry(.008, .007, .36, 4).rotateZ(1.45).translate(-.13, hy + k, .47), "#c23bff"));
+// ---- things for the wide crops
+const noodle = (pts, r) => sc.add(inked(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 220, r, 7), "#ffd83f"));
+noodle([...Array(60).keys()].map(i => { const x = -2.7 + i * 5.4 / 59; return V(x * 1.25, .05 + .2 * Math.sin(x * 3.1 + .4), -1.1); }), .045);
+const planet = (x, y, z, r, c, ring) => { const g = new THREE.Group(); g.position.set(x, y, z); g.add(inked(new THREE.SphereGeometry(r, 16, 12), c)); if (ring) g.add(inked(new THREE.TorusGeometry(r * 1.6, r * .15, 6, 28).rotateX(1.25).rotateZ(.35), ring)); sc.add(g); };
+planet(-1.72, .08, -.4, .17, "#ff8a1f", "#ffe9a0"); planet(1.78, -.05, -.4, .15, "#3dffa0"); planet(2.28, .16, -.6, .09, "#ff4f7b"); planet(-2.25, -.12, -.6, .1, "#5cf5ff"); planet(-1.75, .92, -.8, .2, "#ff4f7b"); planet(1.95, .88, -.8, .27, "#ff8a1f", "#fff0b0"); planet(-2.05, -.88, -.8, .24, "#7a3fff", "#5cf5ff");
+const c2 = mkCup(); c2.scale.setScalar(.62); c2.position.set(1.98, -1.02, -.4); c2.rotation.set(.25, 0, -.25); sc.add(c2);
+const atom = (x, y, s, z = -.9) => { const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s); [0, 1, 2].forEach(k => { const o = new THREE.Group(); o.rotation.z = k * Math.PI / 3; const p = [...Array(40).keys()].map(i => { const t = i / 40 * 6.28318; return V(Math.cos(t), Math.sin(t) * .36, 0); }); o.add(inked(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p, true), 80, .05, 6, true), "#ffd83f")); const e = inked(new THREE.SphereGeometry(.13, 12, 9), ["#ff4f7b", "#3dffa0", "#ff8a1f"][k]); e.position.set(k === 1 ? 1 : -1, 0, .05); o.add(e); g.add(o); }); g.add(inked(new THREE.SphereGeometry(.18, 12, 9), "#5cf5ff")); sc.add(g); };
+atom(0, .82, .36); atom(0, -.86, .32);
+sc.traverse(o => { if (o.material?.uniforms?.uWd) { o.material.vertexShader = o.material.vertexShader.replaceAll("vec2(9.,16.)", "vec2(16.,9.)"); o.material.uniforms.uWd.value *= 1.15; } });
+gl.clear(); gl.render(bg, cam); gl.clearDepth(); gl.render(sc, cam);
+// ---- title, drawn at the same pixel size as the 3D
+const t = document.createElement("canvas"); t.width = W; t.height = H; const g = t.getContext("2d"); g.textAlign = "center"; g.textBaseline = "alphabetic"; g.lineJoin = "round";
+const line = (s, y, size, top, bot, side) => { g.font = `italic 700 ${size}px Chakra`; g.letterSpacing = "1px"; const D = 6; g.lineWidth = 9; g.strokeStyle = "#1a0733"; for (let d = D; d >= 0; d--) g.strokeText(s, 320 + d * .5, y + d); g.lineWidth = 3; g.strokeStyle = side; g.fillStyle = side; for (let d = D; d >= 1; d--) { g.fillText(s, 320 + d * .5, y + d); } g.lineWidth = 2.5; g.strokeStyle = "#1a0733"; g.strokeText(s, 320, y); const q = g.createLinearGradient(0, y - size * .7, 0, y); q.addColorStop(0, top); q.addColorStop(.5, top); q.addColorStop(.52, bot); q.addColorStop(1, bot); g.fillStyle = q; g.fillText(s, 320, y); };
+line("NOODLE", 177, 53, "#fff3a0", "#ffd021", "#ff6a1f"); line("PHYSICS", 222, 50, "#ffffff", "#a8f6ff", "#ff3d9a");
+const o = document.getElementById("c").getContext("2d"); o.imageSmoothingEnabled = false; o.drawImage(cv, 0, 0, 2560, 1440); o.globalAlpha = .1; o.globalCompositeOperation = "screen"; o.filter = "blur(18px)"; o.drawImage(cv, 0, 0, 2560, 1440); o.filter = "none"; o.globalAlpha = 1; o.globalCompositeOperation = "source-over"; o.drawImage(t, 0, 0, 2560, 1440); window.done = true;
+</script>
