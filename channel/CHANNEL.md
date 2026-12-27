@@ -5,17 +5,19 @@ Noodle Physics
 @noodlephysics
 
 # Description (paste into YouTube)
-Real science. Tiny astronauts. Bad decisions. 🍜⚛️
+Two bros. Zero degrees. One universe to figure out. 🍜⚛️
 
-What happens if you fall into a black hole? What if the Sun vanished? Two best friends find out the hard way, so you don't have to.
+We're just two bros trying to understand physics, one bad experiment at a time. We ask the question, we test it, and it usually goes wrong. That's how we learn.
 
-Noodle Physics turns the strangest true facts about space, time, nature and you into colorful 3D stories, all in under a minute and made to look like a lost PS2 game.
+Why does time slow down? What if gravity switched off? Can you outrun light? If it sounds like a terrible idea, we're already trying it.
 
+🧪 Wild experiments, animated in retro 3D
 🔬 Real physics, with sources in the description
-🎮 Retro 3D animation
 🍜 Noodles in every episode
 
-New question, new bad decision. Subscribe and come along.
+No boring lectures. No confusing math. Just bros, physics and noodles.
+
+Subscribe and drop your question in the comments. We might test it next.
 
 # Short bio (TikTok / Instagram)
-Real science. Tiny astronauts. Bad decisions. 🍜⚛️
+Two bros vs. the laws of physics 🍜⚛️ We test it so you don't have to.
