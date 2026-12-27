@@ -1,0 +1,317 @@
+{
+ "duration": 46.039,
+ "lines": [
+  {
+   "id": "ask",
+   "who": "A",
+   "start": 0.12,
+   "end": 1.701,
+   "cues": [
+    [
+     0.12,
+     "What happens"
+    ],
+    [
+     0.627,
+     "if Earth stops spinning?"
+    ]
+   ]
+  },
+  {
+   "id": "dont",
+   "who": "N",
+   "start": 1.921,
+   "end": 3.504,
+   "cues": [
+    [
+     1.921,
+     "Bro."
+    ],
+    [
+     2.342,
+     "Do not press"
+    ],
+    [
+     2.631,
+     "that button."
+    ]
+   ]
+  },
+  {
+   "id": "what",
+   "who": "A",
+   "start": 3.654,
+   "end": 4.285,
+   "cues": [
+    [
+     3.654,
+     "What button?"
+    ]
+   ]
+  },
+  {
+   "id": "spin",
+   "who": "N",
+   "start": 5.035,
+   "end": 8.161,
+   "cues": [
+    [
+     5.035,
+     "Earth spins at"
+    ],
+    [
+     5.851,
+     "1,670 kilometers"
+    ],
+    [
+     7.461,
+     "an hour."
+    ]
+   ]
+  },
+  {
+   "id": "you",
+   "who": "N",
+   "start": 8.361,
+   "end": 9.984,
+   "cues": [
+    [
+     8.361,
+     "Earth just stopped."
+    ],
+    [
+     9.43,
+     "You didn't."
+    ]
+   ]
+  },
+  {
+   "id": "fly",
+   "who": "N",
+   "start": 10.434,
+   "end": 13.733,
+   "cues": [
+    [
+     10.434,
+     "At the equator,"
+    ],
+    [
+     11.393,
+     "everything flies east."
+    ],
+    [
+     12.632,
+     "Faster than sound."
+    ]
+   ]
+  },
+  {
+   "id": "wind",
+   "who": "N",
+   "start": 14.033,
+   "end": 17.186,
+   "cues": [
+    [
+     14.033,
+     "The air"
+    ],
+    [
+     14.406,
+     "keeps going too."
+    ],
+    [
+     15.355,
+     "And the oceans?"
+    ],
+    [
+     16.178,
+     "Giant waves."
+    ]
+   ]
+  },
+  {
+   "id": "stop",
+   "who": "A",
+   "start": 17.486,
+   "end": 18.26,
+   "cues": [
+    [
+     17.486,
+     "Make it stop!"
+    ]
+   ]
+  },
+  {
+   "id": "did",
+   "who": "N",
+   "start": 18.38,
+   "end": 20.178,
+   "cues": [
+    [
+     18.38,
+     "It did stop."
+    ],
+    [
+     19.188,
+     "That's the problem."
+    ]
+   ]
+  },
+  {
+   "id": "pole",
+   "who": "N",
+   "start": 20.478,
+   "end": 24.343,
+   "cues": [
+    [
+     20.478,
+     "The safest place"
+    ],
+    [
+     21.071,
+     "is the pole."
+    ],
+    [
+     22.046,
+     "It barely moves."
+    ],
+    [
+     23.342,
+     "That's why I'm here."
+    ]
+   ]
+  },
+  {
+   "id": "day",
+   "who": "N",
+   "start": 24.893,
+   "end": 29.056,
+   "cues": [
+    [
+     24.893,
+     "Now one day"
+    ],
+    [
+     25.393,
+     "lasts a whole year."
+    ],
+    [
+     26.673,
+     "Six months of sun,"
+    ],
+    [
+     28.027,
+     "six months of night."
+    ]
+   ]
+  },
+  {
+   "id": "sea",
+   "who": "N",
+   "start": 29.306,
+   "end": 33.889,
+   "cues": [
+    [
+     29.306,
+     "And the oceans"
+    ],
+    [
+     30.149,
+     "slide to the poles,"
+    ],
+    [
+     31.188,
+     "leaving one"
+    ],
+    [
+     31.727,
+     "giant continent"
+    ],
+    [
+     32.609,
+     "around the middle."
+    ]
+   ]
+  },
+  {
+   "id": "real",
+   "who": "A",
+   "start": 34.189,
+   "end": 35.366,
+   "cues": [
+    [
+     34.189,
+     "Wait."
+    ],
+    [
+     34.429,
+     "Could that"
+    ],
+    [
+     34.684,
+     "really happen?"
+    ]
+   ]
+  },
+  {
+   "id": "ms",
+   "who": "N",
+   "start": 35.486,
+   "end": 40.938,
+   "cues": [
+    [
+     35.486,
+     "Nope."
+    ],
+    [
+     36.011,
+     "Earth is slowing down,"
+    ],
+    [
+     37.371,
+     "but a day only gets"
+    ],
+    [
+     38.861,
+     "2 milliseconds longer"
+    ],
+    [
+     40.103,
+     "every century."
+    ]
+   ]
+  },
+  {
+   "id": "on",
+   "who": "A",
+   "start": 41.238,
+   "end": 42.914,
+   "cues": [
+    [
+     41.238,
+     "Okay, okay."
+    ],
+    [
+     42.069,
+     "I'll turn it back on."
+    ]
+   ]
+  },
+  {
+   "id": "no",
+   "who": "N",
+   "start": 43.014,
+   "end": 44.039,
+   "cues": [
+    [
+     43.014,
+     "Bro, no!"
+    ],
+    [
+     43.82,
+     "Wait!"
+    ]
+   ]
+  }
+ ]
+}
