@@ -1,0 +1,4 @@
+__pycache__/
+*.zip
+export/obj/
+*.blend1
