@@ -1,0 +1,361 @@
+{
+ "duration": 46.621,
+ "lines": [
+  {
+   "id": "ask",
+   "who": "F",
+   "start": 0.12,
+   "end": 1.712,
+   "cues": [
+    [
+     0.12,
+     "Have you ever"
+    ],
+    [
+     0.518,
+     "really touched"
+    ],
+    [
+     1.084,
+     "anything?"
+    ]
+   ]
+  },
+  {
+   "id": "obv",
+   "who": "A",
+   "start": 1.862,
+   "end": 3.323,
+   "cues": [
+    [
+     1.862,
+     "Bro."
+    ],
+    [
+     2.278,
+     "Obviously."
+    ],
+    [
+     2.906,
+     "Fist bump!"
+    ]
+   ]
+  },
+  {
+   "id": "zoom",
+   "who": "F",
+   "start": 3.623,
+   "end": 5.465,
+   "cues": [
+    [
+     3.623,
+     "Okay. Freeze."
+    ],
+    [
+     4.718,
+     "Let's zoom in."
+    ]
+   ]
+  },
+  {
+   "id": "count",
+   "who": "F",
+   "start": 7.965,
+   "end": 11.631,
+   "cues": [
+    [
+     7.965,
+     "Your hand"
+    ],
+    [
+     8.502,
+     "has more atoms"
+    ],
+    [
+     8.952,
+     "than there are stars"
+    ],
+    [
+     10.018,
+     "in the universe"
+    ],
+    [
+     11.06,
+     "we can see."
+    ]
+   ]
+  },
+  {
+   "id": "atom",
+   "who": "F",
+   "start": 11.931,
+   "end": 15.462,
+   "cues": [
+    [
+     11.931,
+     "Each atom"
+    ],
+    [
+     12.498,
+     "is a tiny nucleus,"
+    ],
+    [
+     13.715,
+     "wrapped in a cloud"
+    ],
+    [
+     14.406,
+     "of electrons."
+    ]
+   ]
+  },
+  {
+   "id": "stad",
+   "who": "F",
+   "start": 15.962,
+   "end": 18.656,
+   "cues": [
+    [
+     15.962,
+     "If the atom"
+    ],
+    [
+     16.661,
+     "were a stadium,"
+    ],
+    [
+     17.502,
+     "the nucleus"
+    ],
+    [
+     17.759,
+     "would be a pea."
+    ]
+   ]
+  },
+  {
+   "id": "pea",
+   "who": "A",
+   "start": 18.806,
+   "end": 19.712,
+   "cues": [
+    [
+     18.806,
+     "Who dropped a pea?"
+    ]
+   ]
+  },
+  {
+   "id": "mass",
+   "who": "F",
+   "start": 19.912,
+   "end": 21.6,
+   "cues": [
+    [
+     19.912,
+     "But that pea"
+    ],
+    [
+     20.232,
+     "has almost all"
+    ],
+    [
+     20.957,
+     "the weight."
+    ]
+   ]
+  },
+  {
+   "id": "heavy",
+   "who": "N",
+   "start": 21.7,
+   "end": 22.903,
+   "cues": [
+    [
+     21.7,
+     "Why is it"
+    ],
+    [
+     22.197,
+     "so heavy?"
+    ]
+   ]
+  },
+  {
+   "id": "close",
+   "who": "F",
+   "start": 23.203,
+   "end": 25.974,
+   "cues": [
+    [
+     23.204,
+     "Now push"
+    ],
+    [
+     23.684,
+     "two atoms together."
+    ],
+    [
+     24.797,
+     "Their clouds"
+    ],
+    [
+     25.403,
+     "push back."
+    ]
+   ]
+  },
+  {
+   "id": "pauli",
+   "who": "F",
+   "start": 26.424,
+   "end": 29.896,
+   "cues": [
+    [
+     26.424,
+     "Because two"
+    ],
+    [
+     27.159,
+     "identical electrons"
+    ],
+    [
+     28.296,
+     "can never share"
+    ],
+    [
+     28.78,
+     "the same spot."
+    ]
+   ]
+  },
+  {
+   "id": "feel",
+   "who": "F",
+   "start": 30.646,
+   "end": 33.766,
+   "cues": [
+    [
+     30.646,
+     "So atoms have"
+    ],
+    [
+     31.214,
+     "no hard edge."
+    ],
+    [
+     32.406,
+     "What you feel"
+    ],
+    [
+     32.754,
+     "is that push."
+    ]
+   ]
+  },
+  {
+   "id": "never",
+   "who": "A",
+   "start": 34.066,
+   "end": 35.316,
+   "cues": [
+    [
+     34.066,
+     "So I've never"
+    ],
+    [
+     34.74,
+     "touched my bro?"
+    ]
+   ]
+  },
+  {
+   "id": "nood",
+   "who": "N",
+   "start": 35.416,
+   "end": 36.476,
+   "cues": [
+    [
+     35.416,
+     "Or my noodles?"
+    ]
+   ]
+  },
+  {
+   "id": "relax",
+   "who": "F",
+   "start": 36.776,
+   "end": 38.903,
+   "cues": [
+    [
+     36.776,
+     "Relax."
+    ],
+    [
+     37.411,
+     "That push"
+    ],
+    [
+     37.644,
+     "is what touching is."
+    ]
+   ]
+  },
+  {
+   "id": "weld",
+   "who": "F",
+   "start": 39.203,
+   "end": 42.81,
+   "cues": [
+    [
+     39.203,
+     "But in space,"
+    ],
+    [
+     40.102,
+     "two clean pieces"
+    ],
+    [
+     40.637,
+     "of the same metal"
+    ],
+    [
+     41.761,
+     "can join for real."
+    ]
+   ]
+  },
+  {
+   "id": "stuck",
+   "who": "A",
+   "start": 42.96,
+   "end": 43.957,
+   "cues": [
+    [
+     42.96,
+     "Uh, bro?"
+    ],
+    [
+     43.618,
+     "I'm stuck."
+    ]
+   ]
+  },
+  {
+   "id": "again",
+   "who": "N",
+   "start": 44.307,
+   "end": 45.871,
+   "cues": [
+    [
+     44.307,
+     "Okay."
+    ],
+    [
+     44.532,
+     "One more fist bump."
+    ]
+   ]
+  }
+ ]
+}
