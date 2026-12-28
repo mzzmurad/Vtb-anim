@@ -15,7 +15,7 @@ L = [
  ("what",  "N", "What?!|I can't hear you!", .1, 1),
  ("sound", "F", "No air...|no sound.", .28, 1),
  ("sec",   "F", "You'd have about|10 to 15 seconds|before you|pass out.", .5, 1),
- ("save",  "N", "Hold on, bro!", .25, 1),
+ ("save",  "N", "Oh no no no!|Hold on, bro!", .25, 1),
  ("nine",  "F", "But get back to air|within about|90 seconds,|and you|could survive!", .28, 1),
  ("real",  "F", "And it really happened.|In 1966,|a NASA suit tester|lost pressure.|He passed out...|and lived!", .28, 1),
  ("weird", "A", "My tongue|feels... weird.", .1, 1),
@@ -40,7 +40,7 @@ def align(want, got):     # time of every wanted word; gaps are filled in betwee
     return [float(np.interp(i, kn, [st[k] for k in kn])) for i in range(len(st))], [float(np.interp(i, kn, [en[k] for k in kn])) for i in range(len(st))]
 def env(a, n=480): return np.sqrt(np.convolve(a*a, np.ones(n)/n, "same"))
 def tight(a, mx=.16):     # trim the ends, shorten long silences inside
-    e = env(a); on = e > .035*e.max(); i, j = np.argmax(on), len(a)-np.argmax(on[::-1]); lo, hi = max(0, i-int(.03*SR)), min(len(a), j+int(.07*SR)); keep = np.ones(len(a), bool); keep[:lo] = keep[hi:] = False
+    e = env(a); on = e > .025*e.max(); i, j = np.argmax(on), len(a)-np.argmax(on[::-1]); lo, hi = max(0, i-int(.06*SR)), min(len(a), j+int(.13*SR)); keep = np.ones(len(a), bool); keep[:lo] = keep[hi:] = False
     k = lo
     while k < hi:
         if on[k]: k += 1; continue
@@ -53,17 +53,17 @@ def tight(a, mx=.16):     # trim the ends, shorten long silences inside
         if keep[x]: b[max(0, x-f+1):x+1] *= np.linspace(1, 0, len(b[max(0, x-f+1):x+1]))
         else: b[x+1:x+1+f] *= np.linspace(0, 1, len(b[x+1:x+1+f]))
     return b[keep]
-F = [l for l in L if l[1] == "F"]; nar = load(H/"audio/takes/narrator.wav", C["narrator"]); got = words(nar); want = [norm(w) for l in F for w in l[2].split()]; st, en = align(want, got); e = env(nar, 960); clip = {}; k = 0
+F = [l for l in L if l[1] == "F"]; nar = load(H/"audio/takes/narrator.wav", C["narrator"]); got = words(nar); want = [norm(w) for l in F for w in l[2].replace("|", " ").split()]; st, en = align(want, got); e = env(nar, 960); clip = {}; k = 0
 cutp = [0]
 for l in F[:-1]:
-    k += len(l[2].split()); lo, hi = int((en[k-1]-.12)*SR), int((st[k]+.12)*SR); hi = max(hi, lo+10); cutp.append(lo+int(np.argmin(e[lo:hi])))
+    k += len(l[2].replace("|", " ").split()); lo, hi = int((en[k-1]-.12)*SR), int((st[k]+.12)*SR); hi = max(hi, lo+10); cutp.append(lo+int(np.argmin(e[lo:hi])))
 cutp.append(len(nar))
 for l, a, b in zip(F, cutp, cutp[1:]): clip[l[0]] = nar[a:b]
 for l in L:
     if l[1] != "F": clip[l[0]] = load(H/f"audio/takes/{l[0]}.wav", C.get(l[0], 1.0))
 out = [np.zeros(int(.12*SR))]; t = .12; T = []
 for id, who, cap, gap, _ in L:
-    a = tight(clip[id]); a = a*(.09/np.sqrt((a[env(a) > .1*env(a).max()]**2).mean())); a = np.tanh(a*1.6)/1.6; d = len(a)/SR; ch = cap.split("|"); ws = [norm(w) for w in cap.split()]; r = align(ws, words(np.concatenate([a, np.zeros(SR//2)]))); n = np.cumsum([0]+[len(c.split()) for c in ch])[:-1]
+    a = tight(clip[id]); a = a*(.09/np.sqrt((a[env(a) > .1*env(a).max()]**2).mean())); a = np.tanh(a*1.6)/1.6; d = len(a)/SR; ch = cap.split("|"); ws = [norm(w) for w in cap.replace("|", " ").split()]; r = align(ws, words(np.concatenate([a, np.zeros(SR//2)]))); n = np.cumsum([0]+[len(c.split()) for c in ch])[:-1]
     ln = np.cumsum([0]+[len(x)+3 for x in ch])/sum(len(x)+3 for x in ch); cues = [0.0]
     for i in range(1, len(ch)): s = r[0][n[i]] if r else ln[i]*d; cues.append(float(np.clip(s, cues[-1]+.12, max(cues[-1]+.12, d-.15*(len(ch)-i)))))
     T.append(dict(id=id, who=who, start=round(t, 3), end=round(t+d, 3), cues=[[round(t+c, 3), x] for c, x in zip(cues, ch)])); out += [a, np.zeros(int(gap*SR))]; t += d+int(gap*SR)/SR

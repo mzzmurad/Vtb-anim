@@ -1,22 +1,22 @@
 {
- "duration": 46.766,
+ "duration": 57.004,
  "lines": [
   {
    "id": "ask",
    "who": "F",
    "start": 0.12,
-   "end": 1.925,
+   "end": 2.292,
    "cues": [
     [
      0.12,
      "What if you took"
     ],
     [
-     0.556,
+     0.72,
      "your helmet off"
     ],
     [
-     1.501,
+     1.48,
      "in space?"
     ]
    ]
@@ -24,47 +24,47 @@
   {
    "id": "dont",
    "who": "N",
-   "start": 2.075,
-   "end": 2.953,
+   "start": 2.442,
+   "end": 3.81,
    "cues": [
     [
-     2.075,
-     "Bro."
+     2.442,
+     "Bro..."
     ],
     [
-     2.481,
-     "Don't."
+     3.242,
+     "Don't!"
     ]
    ]
   },
   {
    "id": "watch",
    "who": "A",
-   "start": 3.073,
-   "end": 3.817,
+   "start": 3.93,
+   "end": 5.852,
    "cues": [
     [
-     3.073,
-     "Bro."
+     3.93,
+     "Bro..."
     ],
     [
-     3.606,
-     "Watch."
+     4.93,
+     "Watch this!"
     ]
    ]
   },
   {
    "id": "expl",
    "who": "F",
-   "start": 4.667,
-   "end": 6.114,
+   "start": 6.702,
+   "end": 8.718,
    "cues": [
     [
-     4.667,
-     "First,"
+     6.702,
+     "Okay, first,"
     ],
     [
-     5.016,
+     7.762,
      "you would not explode."
     ]
    ]
@@ -72,31 +72,31 @@
   {
    "id": "swell",
    "who": "F",
-   "start": 6.264,
-   "end": 10.109,
+   "start": 8.868,
+   "end": 13.619,
    "cues": [
     [
-     6.264,
+     8.868,
      "You'd swell up,"
     ],
     [
-     7.259,
+     9.888,
      "maybe to twice"
     ],
     [
-     7.959,
+     10.448,
      "your size."
     ],
     [
-     8.31,
+     11.188,
      "But your skin"
     ],
     [
-     9.059,
+     11.948,
      "is stretchy"
     ],
     [
-     9.242,
+     12.848,
      "and strong."
     ]
    ]
@@ -104,27 +104,27 @@
   {
    "id": "frz",
    "who": "F",
-   "start": 10.359,
-   "end": 15.339,
+   "start": 13.839,
+   "end": 19.081,
    "cues": [
     [
-     10.359,
+     13.839,
      "And you would not"
     ],
     [
-     11.44,
+     14.579,
      "freeze instantly."
     ],
     [
-     12.192,
+     16.319,
      "Space works like"
     ],
     [
-     12.915,
+     16.979,
      "a giant thermos."
     ],
     [
-     14.207,
+     18.219,
      "Heat leaves slowly."
     ]
    ]
@@ -132,31 +132,31 @@
   {
    "id": "boil",
    "who": "F",
-   "start": 15.639,
-   "end": 20.14,
+   "start": 19.331,
+   "end": 23.711,
    "cues": [
     [
-     15.639,
+     19.331,
      "But with no"
     ],
     [
-     16.325,
+     20.011,
      "air pressure,"
     ],
     [
-     16.913,
+     20.471,
      "water boils at"
     ],
     [
-     17.73,
+     21.531,
      "body temperature."
     ],
     [
-     18.84,
+     22.511,
      "Even the spit"
     ],
     [
-     19.46,
+     23.011,
      "on your tongue."
     ]
    ]
@@ -164,27 +164,27 @@
   {
    "id": "hold",
    "who": "F",
-   "start": 20.44,
-   "end": 24.223,
+   "start": 23.961,
+   "end": 29.032,
    "cues": [
     [
-     20.44,
-     "And never hold"
+     23.961,
+     "And never, ever hold"
     ],
     [
-     21.193,
+     25.301,
      "your breath."
     ],
     [
-     21.791,
+     26.061,
      "The air inside"
     ],
     [
-     22.741,
+     26.701,
      "would expand"
     ],
     [
-     23.308,
+     27.501,
      "and hurt your lungs."
     ]
    ]
@@ -192,15 +192,15 @@
   {
    "id": "what",
    "who": "N",
-   "start": 24.973,
-   "end": 26.103,
+   "start": 29.782,
+   "end": 31.651,
    "cues": [
     [
-     24.973,
-     "What?"
+     29.782,
+     "What?!"
     ],
     [
-     25.361,
+     30.522,
      "I can't hear you!"
     ]
    ]
@@ -208,15 +208,15 @@
   {
    "id": "sound",
    "who": "F",
-   "start": 26.203,
-   "end": 27.263,
+   "start": 31.751,
+   "end": 33.174,
    "cues": [
     [
-     26.203,
-     "No air,"
+     31.751,
+     "No air..."
     ],
     [
-     26.884,
+     32.691,
      "no sound."
     ]
    ]
@@ -224,23 +224,23 @@
   {
    "id": "sec",
    "who": "F",
-   "start": 27.563,
-   "end": 30.597,
+   "start": 33.454,
+   "end": 36.36,
    "cues": [
     [
-     27.563,
+     33.454,
      "You'd have about"
     ],
     [
-     28.579,
+     34.214,
      "10 to 15 seconds"
     ],
     [
-     29.548,
+     35.294,
      "before you"
     ],
     [
-     30.011,
+     35.814,
      "pass out."
     ]
    ]
@@ -248,11 +248,15 @@
   {
    "id": "save",
    "who": "N",
-   "start": 31.147,
-   "end": 32.138,
+   "start": 36.86,
+   "end": 38.99,
    "cues": [
     [
-     31.147,
+     36.86,
+     "Oh no no no!"
+    ],
+    [
+     38.12,
      "Hold on, bro!"
     ]
    ]
@@ -260,99 +264,103 @@
   {
    "id": "nine",
    "who": "F",
-   "start": 32.388,
-   "end": 35.692,
+   "start": 39.24,
+   "end": 42.461,
    "cues": [
     [
-     32.388,
-     "Get back to air"
+     39.24,
+     "But get back to air"
     ],
     [
-     32.944,
+     40.2,
      "within about"
     ],
     [
-     33.524,
+     40.64,
      "90 seconds,"
     ],
     [
-     34.616,
+     41.34,
      "and you"
     ],
     [
-     34.616,
-     "could survive."
+     41.74,
+     "could survive!"
     ]
    ]
   },
   {
    "id": "real",
    "who": "F",
-   "start": 35.992,
-   "end": 41.836,
+   "start": 42.741,
+   "end": 48.807,
    "cues": [
     [
-     35.992,
-     "It really happened."
+     42.741,
+     "And it really happened."
     ],
     [
-     37.091,
+     44.421,
      "In 1966,"
     ],
     [
-     37.884,
+     45.541,
      "a NASA suit tester"
     ],
     [
-     39.177,
+     46.541,
      "lost pressure."
     ],
     [
-     39.834,
-     "He passed out,"
+     47.401,
+     "He passed out..."
     ],
     [
-     41.261,
-     "and lived."
+     48.161,
+     "and lived!"
     ]
    ]
   },
   {
    "id": "weird",
    "who": "A",
-   "start": 42.136,
-   "end": 43.19,
+   "start": 49.087,
+   "end": 51.405,
    "cues": [
     [
-     42.136,
+     49.087,
      "My tongue"
     ],
     [
-     42.517,
-     "feels weird."
+     49.947,
+     "feels... weird."
     ]
    ]
   },
   {
    "id": "eat",
    "who": "N",
-   "start": 43.29,
-   "end": 44.343,
+   "start": 51.505,
+   "end": 53.745,
    "cues": [
     [
-     43.29,
-     "Eat your noodles."
+     51.505,
+     "Dude."
+    ],
+    [
+     52.445,
+     "Just eat your noodles."
     ]
    ]
   },
   {
    "id": "again",
    "who": "A",
-   "start": 44.593,
-   "end": 45.382,
+   "start": 53.965,
+   "end": 54.986,
    "cues": [
     [
-     44.593,
+     53.965,
      "One more time?"
     ]
    ]
@@ -360,12 +368,12 @@
   {
    "id": "no",
    "who": "N",
-   "start": 45.482,
-   "end": 46.016,
+   "start": 55.086,
+   "end": 56.304,
    "cues": [
     [
-     45.482,
-     "Bro!"
+     55.086,
+     "Bro! No!"
     ]
    ]
   }
