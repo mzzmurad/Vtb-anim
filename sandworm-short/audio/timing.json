@@ -1,0 +1,285 @@
+{
+ "duration": 49.176,
+ "lines": [
+  {
+   "id": "ask",
+   "who": "F",
+   "start": 0.12,
+   "end": 2.168,
+   "cues": [
+    [
+     0.12,
+     "Could a giant"
+    ],
+    [
+     1.038,
+     "sandworm"
+    ],
+    [
+     1.603,
+     "be real?"
+    ]
+   ]
+  },
+  {
+   "id": "walk",
+   "who": "N",
+   "start": 2.468,
+   "end": 4.64,
+   "cues": [
+    [
+     2.468,
+     "Bro, walk weird."
+    ],
+    [
+     3.589,
+     "It can feel us."
+    ]
+   ]
+  },
+  {
+   "id": "weird",
+   "who": "A",
+   "start": 4.84,
+   "end": 6.02,
+   "cues": [
+    [
+     4.84,
+     "Bro,"
+    ],
+    [
+     5.155,
+     "I AM weird."
+    ]
+   ]
+  },
+  {
+   "id": "legit",
+   "who": "F",
+   "start": 6.97,
+   "end": 12.862,
+   "cues": [
+    [
+     6.97,
+     "Okay, that part's"
+    ],
+    [
+     8.071,
+     "actually legit."
+    ],
+    [
+     9.042,
+     "Some desert scorpions"
+    ],
+    [
+     10.402,
+     "hunt by feeling"
+    ],
+    [
+     11.373,
+     "vibrations in the sand."
+    ]
+   ]
+  },
+  {
+   "id": "fish",
+   "who": "F",
+   "start": 13.162,
+   "end": 17.566,
+   "cues": [
+    [
+     13.162,
+     "And this little lizard?"
+    ],
+    [
+     14.674,
+     "It literally swims"
+    ],
+    [
+     15.857,
+     "through sand,"
+    ],
+    [
+     16.711,
+     "like a snake."
+    ]
+   ]
+  },
+  {
+   "id": "big",
+   "who": "F",
+   "start": 17.916,
+   "end": 23.684,
+   "cues": [
+    [
+     17.916,
+     "But a giant worm"
+    ],
+    [
+     18.953,
+     "has a problem."
+    ],
+    [
+     19.86,
+     "Make it"
+    ],
+    [
+     20.314,
+     "ten times longer,"
+    ],
+    [
+     21.416,
+     "and it gets"
+    ],
+    [
+     22.129,
+     "a thousand times"
+    ],
+    [
+     23.166,
+     "heavier."
+    ]
+   ]
+  },
+  {
+   "id": "lungs",
+   "who": "F",
+   "start": 24.434,
+   "end": 30.574,
+   "cues": [
+    [
+     24.434,
+     "Worms don't have lungs."
+    ],
+    [
+     25.921,
+     "They breathe"
+    ],
+    [
+     26.696,
+     "through their skin."
+    ],
+    [
+     27.924,
+     "And a giant"
+    ],
+    [
+     28.635,
+     "just doesn't have"
+    ],
+    [
+     29.734,
+     "enough of it."
+    ]
+   ]
+  },
+  {
+   "id": "heat",
+   "who": "F",
+   "start": 30.874,
+   "end": 35.898,
+   "cues": [
+    [
+     30.874,
+     "It'd overheat, too."
+    ],
+    [
+     32.114,
+     "All that muscle"
+    ],
+    [
+     33.092,
+     "makes heat,"
+    ],
+    [
+     33.81,
+     "and it can't get out"
+    ],
+    [
+     35.115,
+     "fast enough."
+    ]
+   ]
+  },
+  {
+   "id": "cook",
+   "who": "A",
+   "start": 36.248,
+   "end": 38.296,
+   "cues": [
+    [
+     36.248,
+     "Bro..."
+    ],
+    [
+     36.672,
+     "are you cooking on him?"
+    ]
+   ]
+  },
+  {
+   "id": "perf",
+   "who": "N",
+   "start": 38.496,
+   "end": 39.738,
+   "cues": [
+    [
+     38.496,
+     "Perfect noodles."
+    ]
+   ]
+  },
+  {
+   "id": "real",
+   "who": "F",
+   "start": 40.088,
+   "end": 44.368,
+   "cues": [
+    [
+     40.088,
+     "The real giant"
+    ],
+    [
+     41.01,
+     "lives in Australia."
+    ],
+    [
+     42.261,
+     "It can grow"
+    ],
+    [
+     42.985,
+     "over two meters long."
+    ]
+   ]
+  },
+  {
+   "id": "keep",
+   "who": "A",
+   "start": 44.718,
+   "end": 45.96,
+   "cues": [
+    [
+     44.718,
+     "Can we keep him?"
+    ]
+   ]
+  },
+  {
+   "id": "stop",
+   "who": "N",
+   "start": 46.11,
+   "end": 47.476,
+   "cues": [
+    [
+     46.11,
+     "Bro."
+    ],
+    [
+     46.414,
+     "Stop stomping."
+    ]
+   ]
+  }
+ ]
+}
