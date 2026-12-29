@@ -1,5 +1,6 @@
 # Channel art in the new look
 - `profile-picture-4096.jpg` (4096×4096): the chosen profile picture, a noodle cup with a noodle ring. For Instagram and YouTube.
+- Both the profile picture and the banner are also here as `.png`
 - `x-profile-picture-800.png`: the same for X
 - `youtube-banner-3840x2160.jpg`: YouTube banner. The title and both faces sit in the middle strip that phones show.
 - `watermark-video.png` (1800×300, see-through): matching video watermark for the next episodes
