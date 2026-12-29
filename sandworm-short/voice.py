@@ -1,4 +1,4 @@
-"""Trims the recorded takes (audio/takes/*.wav) into lines → audio/voice.wav + audio/timing.json. Needs numpy, soundfile, faster-whisper, ffmpeg with rubberband."""
+"""Trims the recorded takes (audio/takes/*.wav) into lines → audio/voice.wav + audio/timing.json. Needs numpy, soundfile, faster-whisper, ffmpeg."""
 import json, pathlib, subprocess, difflib, re, numpy as np, soundfile as sf
 from faster_whisper import WhisperModel
 H = pathlib.Path(__file__).parent; SR = 24000
@@ -7,7 +7,7 @@ L = [
  ("ask",   "F", "Could a giant|sandworm|from Dune|be real?", .12),
  ("walk",  "N", "Bro, walk weird,|it can feel us!", .1),
  ("weird", "A", "Bro,|I AM weird!", .8),
- ("legit", "F", "Okay, that part's|legit!|Sand scorpions|hunt by feeling|vibrations in the sand.", .12),
+ ("legit", "F", "Okay, that part|is real!|Sand scorpions|hunt by feeling|vibrations in the sand.", .12),
  ("fish",  "F", "And the sandfish lizard|swims through sand,|wiggling like a snake!", .14),
  ("size",  "F", "But Dune's worms grow|over four hundred|meters long.|That's thirteen|blue whales|in a row!", .14),
  ("big",   "F", "And here's|the problem:|make a worm|ten times longer,|and it gets|a thousand times|heavier!", .4),
@@ -24,8 +24,8 @@ L = [
 ]
 W = WhisperModel("tiny.en", device="cpu", compute_type="int8", cpu_threads=4)
 norm = lambda s: re.sub(r"[^a-z0-9']", "", s.lower())
-def load(f):       # the takes are already spoken fast; only a light 8% push on top
-    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(f), "-af", "highpass=f=70,rubberband=tempo=1.08:formant=preserved", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True)
+def load(f):       # the takes are already spoken fast, so no speed-up here
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(f), "-af", "highpass=f=70", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True)
     return np.frombuffer(r.stdout, np.float32).astype(float)
 def words(a):
     b = np.interp(np.arange(0, len(a), SR/16000), np.arange(len(a)), a).astype(np.float32)
@@ -55,7 +55,7 @@ def tight(a, mx=.2):     # trim the ends, shorten long silences inside
 clip = {l[0]: load(H/f"audio/takes/{l[0]}.wav") for l in L}
 out = [np.zeros(int(.12*SR))]; t = .12; T = []
 for id, who, cap, gap in L:
-    a = tight(clip[id]); a = a*((.09 if who == "F" else .125)/np.sqrt((a[env(a) > .1*env(a).max()]**2).mean())); a = np.tanh(a*1.6)/1.6; d = len(a)/SR; ch = cap.split("|"); ws = [norm(w) for w in cap.replace("|", " ").split()]; r = align(ws, words(np.concatenate([a, np.zeros(SR//2)]))); n = np.cumsum([0]+[len(c.split()) for c in ch])[:-1]
+    a = tight(clip[id]); a = a*((.09 if who == "F" else .105)/np.sqrt((a[env(a) > .1*env(a).max()]**2).mean())); a = np.tanh(a*1.6)/1.6; d = len(a)/SR; ch = cap.split("|"); ws = [norm(w) for w in cap.replace("|", " ").split()]; r = align(ws, words(np.concatenate([a, np.zeros(SR//2)]))); n = np.cumsum([0]+[len(c.split()) for c in ch])[:-1]
     ln = np.cumsum([0]+[len(x)+3 for x in ch])/sum(len(x)+3 for x in ch); cues = [0.0]
     for i in range(1, len(ch)): s = r[0][n[i]] if r else ln[i]*d; cues.append(float(np.clip(s, cues[-1]+.12, max(cues[-1]+.12, d-.15*(len(ch)-i)))))
     T.append(dict(id=id, who=who, start=round(t, 3), end=round(t+d, 3), cues=[[round(t+c, 3), x] for c, x in zip(cues, ch)])); out += [a, np.zeros(int(gap*SR))]; t += d+int(gap*SR)/SR

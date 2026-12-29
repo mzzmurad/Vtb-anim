@@ -1,26 +1,26 @@
 {
- "duration": 58.999,
+ "duration": 58.801,
  "lines": [
   {
    "id": "ask",
    "who": "F",
    "start": 0.12,
-   "end": 2.514,
+   "end": 2.298,
    "cues": [
     [
      0.12,
      "Could a giant"
     ],
     [
-     1.04,
+     0.84,
      "sandworm"
     ],
     [
-     1.48,
+     1.24,
      "from Dune"
     ],
     [
-     1.98,
+     1.7,
      "be real?"
     ]
    ]
@@ -28,15 +28,15 @@
   {
    "id": "walk",
    "who": "N",
-   "start": 2.634,
-   "end": 4.537,
+   "start": 2.418,
+   "end": 4.674,
    "cues": [
     [
-     2.634,
+     2.418,
      "Bro, walk weird,"
     ],
     [
-     3.774,
+     3.798,
      "it can feel us!"
     ]
    ]
@@ -44,15 +44,15 @@
   {
    "id": "weird",
    "who": "A",
-   "start": 4.637,
-   "end": 6.31,
+   "start": 4.774,
+   "end": 5.814,
    "cues": [
     [
-     4.637,
+     4.774,
      "Bro,"
     ],
     [
-     5.137,
+     5.194,
      "I AM weird!"
     ]
    ]
@@ -60,27 +60,27 @@
   {
    "id": "legit",
    "who": "F",
-   "start": 7.11,
-   "end": 11.205,
+   "start": 6.614,
+   "end": 11.035,
    "cues": [
     [
-     7.11,
-     "Okay, that part's"
+     6.614,
+     "Okay, that part"
     ],
     [
-     7.87,
-     "legit!"
+     7.454,
+     "is real!"
     ],
     [
-     8.75,
+     8.474,
      "Sand scorpions"
     ],
     [
-     9.23,
+     8.954,
      "hunt by feeling"
     ],
     [
-     9.89,
+     9.774,
      "vibrations in the sand."
     ]
    ]
@@ -88,19 +88,19 @@
   {
    "id": "fish",
    "who": "F",
-   "start": 11.325,
-   "end": 14.776,
+   "start": 11.155,
+   "end": 14.354,
    "cues": [
     [
-     11.325,
+     11.155,
      "And the sandfish lizard"
     ],
     [
-     12.445,
+     12.215,
      "swims through sand,"
     ],
     [
-     13.745,
+     13.455,
      "wiggling like a snake!"
     ]
    ]
@@ -108,31 +108,31 @@
   {
    "id": "size",
    "who": "F",
-   "start": 14.916,
-   "end": 19.17,
+   "start": 14.494,
+   "end": 18.945,
    "cues": [
     [
-     14.916,
+     14.494,
      "But Dune's worms grow"
     ],
     [
-     15.976,
+     15.594,
      "over four hundred"
     ],
     [
-     16.716,
+     16.314,
      "meters long."
     ],
     [
-     17.476,
+     17.134,
      "That's thirteen"
     ],
     [
-     18.136,
+     17.834,
      "blue whales"
     ],
     [
-     18.616,
+     18.354,
      "in a row!"
     ]
    ]
@@ -140,35 +140,35 @@
   {
    "id": "big",
    "who": "F",
-   "start": 19.31,
-   "end": 23.676,
+   "start": 19.085,
+   "end": 23.824,
    "cues": [
     [
-     19.31,
+     19.085,
      "And here's"
     ],
     [
-     19.73,
+     19.605,
      "the problem:"
     ],
     [
-     20.57,
+     20.465,
      "make a worm"
     ],
     [
-     20.94,
+     20.915,
      "ten times longer,"
     ],
     [
-     21.77,
+     21.985,
      "and it gets"
     ],
     [
-     22.403,
+     22.445,
      "a thousand times"
     ],
     [
-     23.25,
+     23.365,
      "heavier!"
     ]
    ]
@@ -176,27 +176,27 @@
   {
    "id": "mass",
    "who": "F",
-   "start": 24.076,
-   "end": 28.69,
+   "start": 24.224,
+   "end": 28.351,
    "cues": [
     [
-     24.076,
+     24.224,
      "At Dune size,"
     ],
     [
-     25.376,
+     25.204,
      "that's around"
     ],
     [
-     25.716,
+     25.584,
      "half a million tons."
     ],
     [
-     27.156,
+     26.944,
      "Like five"
     ],
     [
-     27.736,
+     27.404,
      "aircraft carriers!"
     ]
    ]
@@ -204,27 +204,27 @@
   {
    "id": "lungs",
    "who": "F",
-   "start": 28.84,
-   "end": 33.12,
+   "start": 28.501,
+   "end": 32.57,
    "cues": [
     [
-     28.84,
+     28.501,
      "Worms have no lungs,"
     ],
     [
-     29.84,
+     29.881,
      "they breathe"
     ],
     [
-     30.38,
+     30.281,
      "through their skin,"
     ],
     [
-     31.6,
+     31.361,
      "so a giant"
     ],
     [
-     32.14,
+     31.761,
      "would suffocate!"
     ]
    ]
@@ -232,27 +232,27 @@
   {
    "id": "heat",
    "who": "F",
-   "start": 33.259,
-   "end": 36.785,
+   "start": 32.71,
+   "end": 36.038,
    "cues": [
     [
-     33.259,
+     32.71,
      "And all that muscle"
     ],
     [
-     34.059,
+     33.49,
      "makes heat"
     ],
     [
-     34.619,
+     34.15,
      "it can't get rid of,"
     ],
     [
-     35.479,
+     35.09,
      "so it would"
     ],
     [
-     36.099,
+     35.49,
      "overheat!"
     ]
    ]
@@ -260,15 +260,15 @@
   {
    "id": "cook",
    "who": "A",
-   "start": 36.945,
-   "end": 38.373,
+   "start": 36.198,
+   "end": 37.487,
    "cues": [
     [
-     36.945,
+     36.198,
      "Bro,"
     ],
     [
-     37.625,
+     36.498,
      "are you cooking on him?"
     ]
    ]
@@ -276,11 +276,11 @@
   {
    "id": "perf",
    "who": "N",
-   "start": 38.453,
-   "end": 39.544,
+   "start": 37.567,
+   "end": 38.918,
    "cues": [
     [
-     38.453,
+     37.567,
      "Perfect noodles!"
     ]
    ]
@@ -288,31 +288,31 @@
   {
    "id": "water",
    "who": "F",
-   "start": 39.744,
-   "end": 45.261,
+   "start": 39.118,
+   "end": 44.241,
    "cues": [
     [
-     39.744,
+     39.118,
      "And in Dune,"
     ],
     [
-     40.864,
+     40.098,
      "water kills the worms."
     ],
     [
-     42.064,
+     41.538,
      "Real worms"
     ],
     [
-     42.304,
+     41.838,
      "are the opposite:"
     ],
     [
-     43.224,
+     42.718,
      "if they dry out,"
     ],
     [
-     44.504,
+     43.578,
      "they suffocate!"
     ]
    ]
@@ -320,39 +320,39 @@
   {
    "id": "old",
    "who": "F",
-   "start": 45.411,
-   "end": 51.521,
+   "start": 44.391,
+   "end": 50.807,
    "cues": [
     [
-     45.411,
+     44.391,
      "But monster worms"
     ],
     [
-     46.311,
+     45.411,
      "did exist!"
     ],
     [
-     46.838,
+     45.997,
      "Four hundred million"
     ],
     [
-     47.891,
+     47.071,
      "years ago,"
     ],
     [
-     48.511,
+     47.851,
      "this one grew"
     ],
     [
-     48.971,
+     48.251,
      "over a meter long,"
     ],
     [
-     50.011,
+     49.351,
      "with record-breaking"
     ],
     [
-     50.911,
+     50.171,
      "jaws!"
     ]
    ]
@@ -360,23 +360,23 @@
   {
    "id": "bob",
    "who": "F",
-   "start": 51.661,
-   "end": 54.796,
+   "start": 50.947,
+   "end": 54.395,
    "cues": [
     [
-     51.661,
+     50.947,
      "And today,"
     ],
     [
-     52.481,
+     51.647,
      "the Bobbit worm"
     ],
     [
-     53.021,
+     52.247,
      "hides in the sand"
     ],
     [
-     53.831,
+     53.107,
      "and snatches fish!"
     ]
    ]
@@ -384,11 +384,11 @@
   {
    "id": "keep",
    "who": "A",
-   "start": 55.096,
-   "end": 55.951,
+   "start": 54.695,
+   "end": 55.665,
    "cues": [
     [
-     55.096,
+     54.695,
      "Can we keep him?"
     ]
    ]
@@ -396,15 +396,15 @@
   {
    "id": "stop",
    "who": "N",
-   "start": 56.051,
-   "end": 57.499,
+   "start": 55.765,
+   "end": 57.301,
    "cues": [
     [
-     56.051,
+     55.765,
      "Bro!"
     ],
     [
-     56.791,
+     56.445,
      "Stop stomping!"
     ]
    ]
