@@ -6,7 +6,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), [dir, over] = process
 const ST = [
   ["01-would-you-jump-poll", "look-test-100", 130, [["WE DUG A HOLE THROUGH", 310, W], ["THE WHOLE EARTH", 430, Y, 135], ["WOULD YOU JUMP?", 555, C, 110]], ["POLL", 1440, 250]],
   ["02-new-episode", "look-test-20", 200, [["NEW EPISODE", 340, Y, 150], ["we fell through the Earth", 460, W, 70]], ["LINK to the Reel", 1530, 130]],
-  ["03-time-quiz", "look-test-1232", 190, [["HOW LONG TO FALL", 310, W], ["THROUGH THE EARTH?", 430, Y, 130]], ["QUIZ", 1300, 420]],
+  ["03-time-quiz", "look-test-470", 190, [["HOW LONG TO FALL", 310, W], ["THROUGH THE EARTH?", 430, Y, 130]], ["QUIZ", 1300, 420]],
   ["04-time-answer", "look-test-1430", 160, [["38 MINUTES!", 330, "#b4ff6a", 170], ["North Pole to South Pole", 460, W, 70]], ["LINK to the Reel", 1530, 130]],
   ["05-noodle-slider", "look-test-409", 210, [["NOODLES IN ZERO-G", 310, W], ["WOULD YOU EAT?", 440, Y, 150]], ["EMOJI SLIDER", 1600, 180]],
   ["06-hot-or-not-poll", "look-test-893", 200, [["EARTH'S CORE OR", 310, W], ["THE SUN'S SURFACE:", 420, W], ["WHICH IS HOTTER?", 545, Y, 135]], ["POLL", 1500, 330]],
