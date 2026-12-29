@@ -71,9 +71,9 @@ def rumble(d): u = tt(d); x = filt(noise(d), 24, 95)*5+filt(noise(d), 60, 260)*.
 def growl(d, f=62): u = tt(d); p = f*(1+.25*np.sin(np.pi*u/d))*(1+.04*np.sin(2*np.pi*23*u)); x = 2*((np.cumsum(p)/SR) % 1)-1; return (filt(x, 80, 420)+filt(x*rnd.random(len(u)), 300, 1500)*.5)*np.sin(np.pi*u/d)**.6
 def sizzle(d): u = tt(d); return filt(noise(d), 3500, 11000)*(.6+.4*rnd.random(len(u)))*np.minimum(1, u*8)*np.minimum(1, (d-u)*8)
 def bubble(): f = 300+rnd.random()*500; d = .05+.05*rnd.random(); return sweep(f, f*2, d)*np.hanning(int(d*SR))
-for x in (walk, legit, fish, size, big, mass, lungs, heat, cook, water, wet2, old, bob, keep): put(fx, whoosh(.3), x-.15, .4)
-put(fx, boom(), .02, .5); put(fx, growl(1.3), .05, .35); put(fx, rumble(walk), 0, .1)
-for k in range(5): put(fx, tom(150-12*k, .2), walk+.15+k*.36+(.1 if k % 2 else 0), .22)                    # weird steps
+for x in (walk, legit, fish, size, big, mass, lungs, heat, cook, water, wet2, old, bob, keep): put(fx, whoosh(.3), x-.2, .18 if x in (walk, cook, keep) else .4)
+put(fx, boom(), .02, .5); put(fx, growl(1.3), .05, .22); put(fx, rumble(walk), 0, .1)
+for k in range(5): put(fx, tom(150-12*k, .2), walk+.15+k*.36+(.1 if k % 2 else 0), .1)                    # weird steps
 put(fx, sweep(300, 700, .3)*np.hanning(int(.3*SR)), stomp-.42, .14); put(fx, boom(1.4), stomp, 1.0); put(fx, filt(noise(.9), 300, 3500)*np.exp(-tt(.9)*5), stomp, .5); put(fx, rumble(legit-stomp+.1), stomp, .3)
 for x in np.arange(scor-.1, fish-.1, .3): put(fx, tom(82, .22), x, .16); put(fx, bell(1760, .12, 30), x+.12, .04)     # taps in the sand
 d = size-fish; put(fx, filt(noise(d), 900, 3800)*(.5+.5*np.sin(2*np.pi*1.7*tt(d)))**2*np.minimum(1, tt(d)*4), fish, .16)
@@ -85,7 +85,7 @@ d = blue-lungs; [put(fx, bubble(), lungs+rnd.random()*d*1.3, .12) for k in range
 for x in np.arange(blue, heat-.4, .8): put(fx, filt(noise(.5), 500, 2200)*np.hanning(int(.5*SR)), x, .2)            # gasping
 put(fx, growl(.9, 50), blue+.2, .14)
 d = cook-heat; put(fx, sizzle(d), heat, .06); put(fx, sweep(200, 900, d)*np.linspace(0, 1, int(d*SR))**2, heat, .07)
-d = water-cook; put(fx, sizzle(d), cook, .1); [put(fx, bubble(), cook+rnd.random()*d*.95, .1) for k in range(int(d*7))]; put(fx, bell(1568, .8, 5), E("perf")+.03, .15); put(fx, bell(2093, .8, 5), E("perf")+.13, .13)
+d = water-cook; put(fx, sizzle(d), cook, .05); [put(fx, bubble(), cook+rnd.random()*d*.95, .1) for k in range(int(d*7))]; put(fx, bell(1568, .8, 5), E("perf")+.03, .15); put(fx, bell(2093, .8, 5), E("perf")+.13, .13)
 put(fx, sweep(120, 500, .6)*np.hanning(int(.6*SR)), size, .2)                                              # the worm shoots up
 for k in range(13): put(fx, bell(523*2**(k/12), .3, 12), whale+k*.085, .1)                                 # 13 whales, one note each
 put(fx, moo(.9, 95, 1.7), whale+.3, .1)
@@ -102,7 +102,7 @@ put(fx, rumble(D-rum), rum, .5); put(fx, growl(D-rum-.1, 70), rum+.15, .32); put
 # ---- voice, ducking, master
 w = wave.open(str(H/"audio/voice.wav")); v = np.frombuffer(w.readframes(-1), np.int16)/32768; v = np.interp(T, np.arange(len(v))/w.getframerate(), v, right=0); v = filt(v, 85)
 k = int(.12*SR); e = np.convolve(np.abs(v), np.ones(k)/k, "same") if N < 1 else np.diff(np.concatenate([[0]*(k+1), np.cumsum(np.abs(v))]))[:0]
-cs = np.concatenate([[0], np.cumsum(np.abs(v))]); lo, hi = np.clip(np.arange(N)-k, 0, N), np.clip(np.arange(N)+k, 0, N); e = (cs[hi]-cs[lo])/(2*k); du = 1-.52*np.clip(e/.05, 0, 1)
+cs = np.concatenate([[0], np.cumsum(np.abs(v))]); lo, hi = np.clip(np.arange(N)-k, 0, N), np.clip(np.arange(N)+k, 0, N); e = (cs[hi]-cs[lo])/(2*k); du = 1-.66*np.clip(e/.05, 0, 1)
 end = np.minimum(1, (D-T)/.03)
 mix = np.stack([((mus+c)*.25*du+fx*.46*(.2+.8*du)+v*1.0)*end for c in (L_, R_)], 1); mix = np.tanh(mix*1.05)
 (H/"out").mkdir(exist_ok=True); raw = H/"out/raw.wav"; o = wave.open(str(raw), "wb"); o.setnchannels(2); o.setsampwidth(2); o.setframerate(SR); o.writeframes((np.clip(mix, -1, 1)*32000).astype(np.int16).tobytes()); o.close()
