@@ -55,7 +55,8 @@ r('pole.add(I(ball(r, 9, 6).scale(1, .5, .5).translate(x, -.3, z), c, 0));','{ c
 
 if __import__('os').environ.get('FACES'):   # test page: both bros, one expression per frame
     a=s.index('const shots = ['); b=s.index('let SH = 0;')
-    s=s[:a]+"""const PAIR = ["A", "B", "C"].map(k => [new Char({ ...you.o, style: k }), new Char({ ...pal.o, style: k })]);
-const EX = [["smile",1,.6,.35],["grin",1.05,.9,-.55],["o",1.3,-1,.75]];
-const shots = [{ to: () => DUR + 1, scene: pole, f(t) { NORTH(); sN.visible = false; const f = Math.round(t * 30), e = EX[f % 3], pr = PAIR[Math.floor(f / 3) % 3]; PAIR.flat().forEach(o => o.root.visible = false); setCam([0, 1.68, 2.95], [0, 1.58, 0], 50, 0); put2(pr[0], pole, [-.36, 0, 0], [0, .1 + e[3], 0], 1, bA); put2(pr[1], pole, [.36, 0, 0], [0, -.1 + e[3], 0], 1, bB); const P = { face: { open: e[1], mouth: e[0], brow: e[2], look: [0, 0] } }; pr[0].pose(st(P)); pr[1].pose(st(P)); } }];
+    s=s[:a]+"""const mk = (o, k, c) => new Char({ ...o, style: k, beanie: null, ...(c ? { hairC: c } : {}) });
+const PAIR = [1, 2, 3, 4].map(k => [mk(you.o, k), mk(pal.o, k)]).concat([1, 2, 3, 4].map(k => [mk(you.o, k, "#3a2440"), mk(pal.o, k, "#5a3428")]));
+const EX = [["smile",1,.6,.12],["grin",1.05,.9,-.62]];
+const shots = [{ to: () => DUR + 1, scene: pole, f(t) { NORTH(); sN.visible = false; const f = Math.round(t * 30), e = EX[f % 2], pr = PAIR[Math.floor(f / 2) % 8]; PAIR.flat().forEach(o => o.root.visible = false); setCam([0, 1.68, 2.95], [0, 1.58, 0], 50, 0); put2(pr[0], pole, [-.36, 0, 0], [0, .1 + e[3], 0], 1, bA); put2(pr[1], pole, [.36, 0, 0], [0, -.1 + e[3], 0], 1, bB); const P = { face: { open: e[1], mouth: e[0], brow: e[2], look: [0, 0] } }; pr[0].pose(st(P)); pr[1].pose(st(P)); } }];
 """+s[b:]; (H/'faces.html').write_text(s)
