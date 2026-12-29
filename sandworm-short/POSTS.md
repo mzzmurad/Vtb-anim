@@ -13,7 +13,7 @@ The facts:
 • It would also overheat. A bigger body makes more heat, but has less skin for its size to lose it.
 • The real giant is the Giant Gippsland earthworm in Australia. Most are about 1 meter long, and they can grow to over 2 meters.
 
-Artistic licence: our worm, its teeth and its colours are made up. The bros are holding a big worm at a big size, and the scorpion is much too large. Please don't pick up a real Gippsland earthworm: they are protected and easily hurt. And don't cook on one.
+Artistic licence: our worm, its teeth and its colours are made up. The scorpion is drawn much too large. If you ever see a real Gippsland earthworm, look but never dig it up or lift it: they are a protected species, and lifting one can kill it.
 
 This is a fan-made science video. It isn't connected to the Dune books or movies.
 
