@@ -6,13 +6,13 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), [dir, over] = process
 const ST = [
   ["01-would-you-jump-poll", "tunnel-short-100", 130, [["WE DUG A HOLE THROUGH", 310, W], ["THE WHOLE EARTH", 430, Y, 135], ["WOULD YOU JUMP?", 555, C, 110]], ["POLL", 1440, 250]],
   ["02-new-episode", "tunnel-short-20", 200, [["NEW EPISODE", 340, Y, 150], ["we fell through the Earth", 460, W, 70]], ["LINK to the Reel", 1530, 130]],
-  ["03-time-quiz", "tunnel-short-1240", 190, [["HOW LONG TO FALL", 310, W], ["THROUGH THE EARTH?", 430, Y, 130]], ["QUIZ", 1300, 420]],
-  ["04-time-answer", "tunnel-short-1420", 160, [["38 MINUTES!", 330, "#b4ff6a", 170], ["North Pole to South Pole", 460, W, 70]], ["LINK to the Reel", 1530, 130]],
-  ["05-noodle-slider", "tunnel-short-395", 210, [["NOODLES IN ZERO-G", 310, W], ["WOULD YOU EAT?", 440, Y, 150]], ["EMOJI SLIDER", 1600, 180]],
-  ["06-hot-or-not-poll", "tunnel-short-880", 200, [["EARTH'S CORE OR", 310, W], ["THE SUN'S SURFACE:", 420, W], ["WHICH IS HOTTER?", 545, Y, 135]], ["POLL", 1500, 330]],
-  ["07-hot-answer", "tunnel-short-1030", 200, [["ABOUT THE SAME!", 330, Y, 150], ["both are around 5,500°C", 455, W, 72]], ["LINK to the Reel", 1580, 130]],
-  ["08-tag-the-bro", "tunnel-short-1530", 160, [["TAG THE BRO WHO", 310, W, 125], ["SAVES THE NOODLES", 435, Y, 130], ["and not himself", 540, C, 76]], ["MENTION", 1560, 130]],
-  ["09-next-video-vote", "tunnel-short-1395", 130, [["WHAT SHOULD WE", 310, W], ["TEST NEXT?", 445, Y, 165]], ["POLL", 1480, 330]],
+  ["03-time-quiz", "tunnel-short-1232", 190, [["HOW LONG TO FALL", 310, W], ["THROUGH THE EARTH?", 430, Y, 130]], ["QUIZ", 1300, 420]],
+  ["04-time-answer", "tunnel-short-1430", 160, [["38 MINUTES!", 330, "#b4ff6a", 170], ["North Pole to South Pole", 460, W, 70]], ["LINK to the Reel", 1530, 130]],
+  ["05-noodle-slider", "tunnel-short-409", 210, [["NOODLES IN ZERO-G", 310, W], ["WOULD YOU EAT?", 440, Y, 150]], ["EMOJI SLIDER", 1600, 180]],
+  ["06-hot-or-not-poll", "tunnel-short-893", 200, [["EARTH'S CORE OR", 310, W], ["THE SUN'S SURFACE:", 420, W], ["WHICH IS HOTTER?", 545, Y, 135]], ["POLL", 1500, 330]],
+  ["07-hot-answer", "tunnel-short-1049", 200, [["ABOUT THE SAME!", 330, Y, 150], ["both are about 5,400 to 5,500°C", 455, W, 72]], ["LINK to the Reel", 1580, 130]],
+  ["08-tag-the-bro", "tunnel-short-1548", 160, [["TAG THE BRO WHO", 310, W, 125], ["SAVES THE NOODLES", 435, Y, 130], ["instead of grabbing the edge", 540, C, 76]], ["MENTION", 1560, 130]],
+  ["09-next-video-vote", "tunnel-short-1440", 130, [["WHAT SHOULD WE", 310, W], ["TEST NEXT?", 445, Y, 165]], ["POLL", 1480, 330]],
 ];
 const b = await chromium.launch(), p = await b.newPage(), data = (f, m) => `data:${m};base64,` + fs.readFileSync(f).toString("base64");
 await p.setContent("<canvas id=c width=1080 height=1920></canvas>"); await p.evaluate(async f => { const x = new FontFace("Chakra", `url(${f})`, { weight: "700", style: "italic" }); await x.load(); document.fonts.add(x); }, data(path.join(HERE, "../../blackhole-short/fonts", fs.readdirSync(path.join(HERE, "../../blackhole-short/fonts")).find(f => /ital/i.test(f) && /woff2$|ttf$/.test(f))), "font/woff2"));

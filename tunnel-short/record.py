@@ -11,7 +11,7 @@ V = {"F": "af_heart", "A": "am_puck", "N": "am_michael"}; ref = {k: torch.load(f
 # id, who, text (*stressed*, **strongly stressed**), speed, pitch range, pitch shift, end rise (semitones)
 L = [
  ("ask",   "F", "What if you *fell* through the **Earth?**", 1.12, 1.4, .8, 2),
- ("dug",   "A", "Bro! I dug a **hole!**", 1.05, 1.6, 2, 0),
+ ("dug",   "A", "Bro! *Look* at this **giant** hole!", .97, 1.55, .5, 0),
  ("how",   "N", "Bro, how **deep?**", 1.05, 1.5, 1, 2),
  ("kola",  "F", "The *deepest* hole ever dug is only **twelve** kilometers. Earth's *center* is **five** hundred times deeper!", 1.24, 1.4, .4, 0),
  ("fall",  "F", "So let's *cheat!* Jump in, and you're **weightless** the *whole* way!", 1.2, 1.45, .8, 0),
@@ -22,7 +22,7 @@ L = [
  ("air",   "F", "And you'd need **no** air, or you'd get *stuck* in the *middle!*", 1.22, 1.4, .3, 0),
  ("hot",   "F", "It's *hot*, too! Earth's core is as hot as the surface of the **Sun!**", 1.22, 1.45, .6, 0),
  ("press", "F", "And the *pressure* is over **three** *million* times higher than up here!", 1.24, 1.45, .6, 0),
- ("boil",  "A", "Bro! The noodles are **boiling!**", 1.08, 1.6, 2.2, 0),
+ ("boil",  "A", "Bro! The noodles are **cooking!**", .96, 1.55, .5, 0),
  ("zero",  "F", "At the *exact* center, gravity pulls you **every** way at once, so it cancels *out!*", 1.22, 1.4, .3, 0),
  ("stopq", "N", "So do we **stop?**", 1.0, 1.5, 1, 3),
  ("nope",  "F", "**Nope!** You're going *way* too **fast!**", 1.14, 1.5, 1, 0),

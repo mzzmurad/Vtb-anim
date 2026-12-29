@@ -34,7 +34,7 @@ https://www.atlasobscura.com/places/kola-superdeep-borehole
 # Instagram
 Cover: covers/instagram-reel-cover.jpg
 
-"Bro! I dug a hole!" 🕳️
+"Bro! Look at this giant hole!" 🕳️
 "Bro, how deep?" 😳
 
 Fall through the whole Earth and you'd pop out the other side in just 38 minutes. You'd go about 10 times faster than a rifle bullet, past a core as hot as the surface of the Sun 🔥

@@ -5,7 +5,7 @@ H = pathlib.Path(__file__).parent; SR = 24000
 # id, who, caption chunks, pause after (F = narrator, A = astronaut, N = noodle bro)
 L = [
  ("ask",   "F", "What if|you fell|through|the Earth?", .14),
- ("dug",   "A", "Bro!|I dug a hole!", .1),
+ ("dug",   "A", "Bro!|Look at this|giant hole!", .1),
  ("how",   "N", "Bro,|how deep?", .16),
  ("kola",  "F", "The deepest hole|ever dug|is only|twelve kilometers.|Earth's center|is five hundred times|deeper!", .16),
  ("fall",  "F", "So let's cheat!|Jump in,|and you're weightless|the whole way!", .14),
@@ -16,7 +16,7 @@ L = [
  ("air",   "F", "And you'd need|no air,|or you'd get stuck|in the middle!", .2),
  ("hot",   "F", "It's hot, too!|Earth's core|is as hot as|the surface|of the Sun!", .12),
  ("press", "F", "And the pressure|is over|three million times|higher than up here!", .14),
- ("boil",  "A", "Bro!|The noodles|are boiling!", .2),
+ ("boil",  "A", "Bro!|The noodles|are cooking!", .2),
  ("zero",  "F", "At the exact center,|gravity pulls you|every way at once,|so it cancels out!", .25),
  ("stopq", "N", "So do we stop?", .12),
  ("nope",  "F", "Nope!|You're going|way too fast!", .14),

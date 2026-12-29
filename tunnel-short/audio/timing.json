@@ -1,5 +1,5 @@
 {
- "duration": 53.602,
+ "duration": 54.2,
  "lines": [
   {
    "id": "ask",
@@ -29,30 +29,34 @@
    "id": "dug",
    "who": "A",
    "start": 1.741,
-   "end": 2.905,
+   "end": 3.354,
    "cues": [
     [
      1.741,
      "Bro!"
     ],
     [
-     2.061,
-     "I dug a hole!"
+     2.261,
+     "Look at this"
+    ],
+    [
+     2.661,
+     "giant hole!"
     ]
    ]
   },
   {
    "id": "how",
    "who": "N",
-   "start": 3.005,
-   "end": 4.228,
+   "start": 3.454,
+   "end": 4.677,
    "cues": [
     [
-     3.005,
+     3.454,
      "Bro,"
     ],
     [
-     3.665,
+     4.114,
      "how deep?"
     ]
    ]
@@ -60,35 +64,35 @@
   {
    "id": "kola",
    "who": "F",
-   "start": 4.388,
-   "end": 9.547,
+   "start": 4.837,
+   "end": 9.996,
    "cues": [
     [
-     4.388,
+     4.837,
      "The deepest hole"
     ],
     [
-     5.188,
+     5.637,
      "ever dug"
     ],
     [
-     5.728,
+     6.177,
      "is only"
     ],
     [
-     6.368,
+     6.817,
      "twelve kilometers."
     ],
     [
-     7.178,
+     7.627,
      "Earth's center"
     ],
     [
-     7.948,
+     8.397,
      "is five hundred times"
     ],
     [
-     9.148,
+     9.597,
      "deeper!"
     ]
    ]
@@ -96,23 +100,23 @@
   {
    "id": "fall",
    "who": "F",
-   "start": 9.707,
-   "end": 12.551,
+   "start": 10.156,
+   "end": 13.0,
    "cues": [
     [
-     9.707,
+     10.156,
      "So let's cheat!"
     ],
     [
-     10.747,
+     11.196,
      "Jump in,"
     ],
     [
-     11.267,
+     11.716,
      "and you're weightless"
     ],
     [
-     11.907,
+     12.356,
      "the whole way!"
     ]
    ]
@@ -120,15 +124,15 @@
   {
    "id": "nood",
    "who": "N",
-   "start": 12.691,
-   "end": 14.279,
+   "start": 13.14,
+   "end": 14.728,
    "cues": [
     [
-     12.691,
+     13.14,
      "My noodles"
     ],
     [
-     13.331,
+     13.78,
      "are floating!"
     ]
    ]
@@ -136,27 +140,27 @@
   {
    "id": "speed",
    "who": "F",
-   "start": 14.438,
-   "end": 18.353,
+   "start": 14.888,
+   "end": 18.802,
    "cues": [
     [
-     14.438,
+     14.888,
      "You'd fall faster"
     ],
     [
-     15.338,
+     15.788,
      "and faster,"
     ],
     [
-     16.338,
+     16.788,
      "up to ten times"
     ],
     [
-     17.078,
+     17.528,
      "the speed of"
     ],
     [
-     17.619,
+     18.068,
      "a rifle bullet!"
     ]
    ]
@@ -164,19 +168,19 @@
   {
    "id": "wall",
    "who": "F",
-   "start": 18.493,
-   "end": 21.099,
+   "start": 18.942,
+   "end": 21.548,
    "cues": [
     [
-     18.493,
+     18.942,
      "But the Earth spins,"
     ],
     [
-     19.513,
+     19.962,
      "so you'd smash"
     ],
     [
-     20.393,
+     20.842,
      "into the wall!"
     ]
    ]
@@ -184,15 +188,15 @@
   {
    "id": "pole",
    "who": "F",
-   "start": 21.499,
-   "end": 23.33,
+   "start": 21.948,
+   "end": 23.779,
    "cues": [
     [
-     21.499,
+     21.948,
      "That's why we dug"
     ],
     [
-     22.359,
+     22.808,
      "from pole to pole!"
     ]
    ]
@@ -200,23 +204,23 @@
   {
    "id": "air",
    "who": "F",
-   "start": 23.47,
-   "end": 25.83,
+   "start": 23.919,
+   "end": 26.279,
    "cues": [
     [
-     23.47,
+     23.919,
      "And you'd need"
     ],
     [
-     23.95,
+     24.399,
      "no air,"
     ],
     [
-     24.41,
+     24.859,
      "or you'd get stuck"
     ],
     [
-     25.31,
+     25.759,
      "in the middle!"
     ]
    ]
@@ -224,27 +228,27 @@
   {
    "id": "hot",
    "who": "F",
-   "start": 26.03,
-   "end": 29.271,
+   "start": 26.479,
+   "end": 29.72,
    "cues": [
     [
-     26.03,
+     26.479,
      "It's hot, too!"
     ],
     [
-     27.27,
+     27.719,
      "Earth's core"
     ],
     [
-     27.59,
+     28.039,
      "is as hot as"
     ],
     [
-     28.35,
+     28.799,
      "the surface"
     ],
     [
-     28.61,
+     29.059,
      "of the Sun!"
     ]
    ]
@@ -252,23 +256,23 @@
   {
    "id": "press",
    "who": "F",
-   "start": 29.391,
-   "end": 32.357,
+   "start": 29.84,
+   "end": 32.806,
    "cues": [
     [
-     29.391,
+     29.84,
      "And the pressure"
     ],
     [
-     29.991,
+     30.44,
      "is over"
     ],
     [
-     30.601,
+     31.05,
      "three million times"
     ],
     [
-     31.531,
+     31.98,
      "higher than up here!"
     ]
    ]
@@ -276,43 +280,43 @@
   {
    "id": "boil",
    "who": "A",
-   "start": 32.497,
-   "end": 33.869,
+   "start": 32.946,
+   "end": 34.466,
    "cues": [
     [
-     32.497,
+     32.946,
      "Bro!"
     ],
     [
-     32.757,
+     33.206,
      "The noodles"
     ],
     [
-     33.097,
-     "are boiling!"
+     33.586,
+     "are cooking!"
     ]
    ]
   },
   {
    "id": "zero",
    "who": "F",
-   "start": 34.069,
-   "end": 37.993,
+   "start": 34.666,
+   "end": 38.59,
    "cues": [
     [
-     34.069,
+     34.666,
      "At the exact center,"
     ],
     [
-     35.589,
+     36.186,
      "gravity pulls you"
     ],
     [
-     36.149,
+     36.746,
      "every way at once,"
     ],
     [
-     37.109,
+     37.706,
      "so it cancels out!"
     ]
    ]
@@ -320,11 +324,11 @@
   {
    "id": "stopq",
    "who": "N",
-   "start": 38.243,
-   "end": 39.533,
+   "start": 38.84,
+   "end": 40.13,
    "cues": [
     [
-     38.243,
+     38.84,
      "So do we stop?"
     ]
    ]
@@ -332,19 +336,19 @@
   {
    "id": "nope",
    "who": "F",
-   "start": 39.653,
-   "end": 41.391,
+   "start": 40.25,
+   "end": 41.988,
    "cues": [
     [
-     39.653,
+     40.25,
      "Nope!"
     ],
     [
-     40.253,
+     40.85,
      "You're going"
     ],
     [
-     40.453,
+     41.05,
      "way too fast!"
     ]
    ]
@@ -352,31 +356,31 @@
   {
    "id": "up",
    "who": "F",
-   "start": 41.531,
-   "end": 46.015,
+   "start": 42.128,
+   "end": 46.612,
    "cues": [
     [
-     41.531,
+     42.128,
      "You fly past,"
     ],
     [
-     42.691,
+     43.288,
      "slow down,"
     ],
     [
-     43.451,
+     44.048,
      "and pop out"
     ],
     [
-     43.851,
+     44.448,
      "the other side,"
     ],
     [
-     44.751,
+     45.348,
      "after just"
     ],
     [
-     45.078,
+     45.675,
      "thirty eight minutes!"
     ]
    ]
@@ -384,15 +388,15 @@
   {
    "id": "made",
    "who": "A",
-   "start": 46.215,
-   "end": 47.227,
+   "start": 46.812,
+   "end": 47.825,
    "cues": [
     [
-     46.215,
+     46.812,
      "Bro!"
     ],
     [
-     46.635,
+     47.232,
      "We made it!"
     ]
    ]
@@ -400,23 +404,23 @@
   {
    "id": "grab",
    "who": "F",
-   "start": 47.367,
-   "end": 50.48,
+   "start": 47.965,
+   "end": 51.077,
    "cues": [
     [
-     47.367,
+     47.965,
      "Now grab the edge,"
     ],
     [
-     48.387,
+     48.985,
      "or you'll fall"
     ],
     [
-     48.987,
+     49.585,
      "all the way back..."
     ],
     [
-     49.967,
+     50.565,
      "forever!"
     ]
    ]
@@ -424,15 +428,15 @@
   {
    "id": "hands",
    "who": "N",
-   "start": 50.62,
-   "end": 52.102,
+   "start": 51.217,
+   "end": 52.7,
    "cues": [
     [
-     50.62,
+     51.217,
      "I'm holding"
     ],
     [
-     51.38,
+     51.977,
      "noodles!"
     ]
    ]
