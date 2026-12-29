@@ -11,7 +11,7 @@ L = [
  ("fish",  "F", "And this little lizard?|It literally swims|through sand,|like a snake.", .35),
  ("big",   "F", "But a giant worm|has a problem.|Make it|ten times longer,|and it gets|a thousand times|heavier.", .75),
  ("lungs", "F", "Worms don't have lungs.|They breathe|through their skin.|And a giant|just doesn't have|enough of it.", .3),
- ("heat",  "F", "It'd overheat, too.|All that muscle|makes heat,|and it can't get out|fast enough.", .35),
+ ("heat",  "F", "And it would|totally overheat!|All that muscle|makes heat,|and it can't get out|fast enough.", .35),
  ("cook",  "A", "Bro...|are you cooking on him?", .2),
  ("perf",  "N", "Perfect noodles.", .35),
  ("real",  "F", "The real giant|lives in Australia.|It can grow|over two meters long.", .35),
