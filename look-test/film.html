@@ -42,8 +42,8 @@ const DAY = ["#ffd98a", "#ff8fc0", "#3fb8ff"], ICE = ["#e8fbff", "#7fdcff", "#4a
 
 // ================= cast
 const YL = "#ffe14a", CY = "#7ff0ff", PK = "#ff6fb5";
-const you = new Char({ jacket: "#ffc81f", stripe: "#12c9c0", pants: "#ffb000", boots: "#ff4f7b", glove: "#12c9c0", skin: "#a8623c", hairC: "#ff5fa8", hair: "curly", helmet: true, pack: "#ff4f3d" });
-const pal = new Char({ jacket: "#ff4596", stripe: "#ffe14a", pants: "#4b3fd0", boots: "#ff8a1f", glove: "#ffcfa8", skin: "#ffcfa8", hairC: "#18b8c9", hair: "bob", beanie: "#6b34e0" });
+const you = new Char({ jacket: "#ffc81f", stripe: "#12c9c0", pants: "#ffb000", boots: "#ff4f7b", glove: "#12c9c0", skin: "#a8623c", hairC: "#3a2440", hair: "curly", helmet: true, pack: "#ff4f3d" });
+const pal = new Char({ jacket: "#ff4596", stripe: "#ffe14a", pants: "#4b3fd0", boots: "#ff8a1f", glove: "#ffcfa8", skin: "#ffcfa8", hairC: "#5a3428", hair: "bob" });
 const I = (g, c, w = 1.2, o = {}) => inked(g, c, o, undefined, w), grp = (...a) => { const g = new THREE.Group(); g.add(...a); return g; };
 const boxG = (w, h, d, x = 0, y = 0, z = 0) => rbox(w, h, d, .35, 5).translate(x, y, z), cyl = (a, b, h, n = 10) => new THREE.CylinderGeometry(a, b, h, Math.max(18, n * 2)), ball = (r, a = 10, b = 8) => new THREE.SphereGeometry(r, a * 2, b * 2), cap = (r, l) => new THREE.CapsuleGeometry(r, l, 8, 20);
 const txt = (g, s, x, y, size, col) => { g.font = `italic 700 ${size}px Chakra`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = col; g.fillText(s, x, y); };

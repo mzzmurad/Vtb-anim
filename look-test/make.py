@@ -1,6 +1,8 @@
 """Turns ../tunnel-short/film.html into film.html here, with the detailed look. Same shots, voices and timing."""
 import re,pathlib
 H=pathlib.Path(__file__).parent; s=(H/'../tunnel-short/film.html').read_text()
+s=s.replace('hairC: "#ff5fa8"','hairC: "#3a2440"').replace('hairC: "#18b8c9"','hairC: "#5a3428"').replace(', beanie: "#6b34e0"','')
+assert '#3a2440' in s and '#5a3428' in s
 def r(a,b,n=1):
     global s
     assert a in s,a[:80]
