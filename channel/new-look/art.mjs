@@ -1,0 +1,8 @@
+// node art.mjs avatar|banner out.png [scale, default 1]   → 4096×4096 or 3840×2160
+import { createRequire } from "node:module"; const { chromium } = createRequire(import.meta.url)("playwright");
+import http from "node:http"; import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
+const D = path.dirname(fileURLToPath(import.meta.url)), R = path.resolve(D, "../.."), [kind, out, k = "1", extra = ""] = process.argv.slice(2), MIME = { ".js": "text/javascript", ".woff2": "font/woff2", ".html": "text/html", ".json": "application/json", ".png": "image/png" };
+const s = http.createServer((q, r) => { const p = path.join(R, new URL(q.url, "http://x").pathname); if (!p.startsWith(R + path.sep) || !fs.existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": MIME[path.extname(p)] || "application/octet-stream" }); fs.createReadStream(p).pipe(r); }); await new Promise(k => s.listen(0, "127.0.0.1", k));
+const b = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] }), p = await b.newPage(); p.on("pageerror", e => { console.error(e.message); process.exit(1); }); p.on("console", m => m.type() === "error" && console.error(m.text().slice(0, 900)));
+await p.goto(`http://127.0.0.1:${s.address().port}/channel/new-look/art.html?${kind}&k=${k}&${extra}`); await p.waitForFunction(() => window.done, null, { timeout: 300000 });
+fs.writeFileSync(out, Buffer.from(await p.evaluate(() => document.getElementById("c").toDataURL("image/png").split(",")[1]), "base64")); await b.close(); s.close();
