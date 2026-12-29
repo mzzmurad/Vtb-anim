@@ -1,27 +1,31 @@
-"""Trims the recorded takes (audio/takes/*.wav) into lines → audio/voice.wav + audio/timing.json. Needs numpy, soundfile, faster-whisper, ffmpeg."""
+"""Trims the recorded takes (audio/takes/*.wav) into lines → audio/voice.wav + audio/timing.json. Needs numpy, soundfile, faster-whisper, ffmpeg with rubberband."""
 import json, pathlib, subprocess, difflib, re, numpy as np, soundfile as sf
 from faster_whisper import WhisperModel
 H = pathlib.Path(__file__).parent; SR = 24000
 # id, who, caption chunks, pause after (F = narrator, A = astronaut, N = noodle bro)
 L = [
- ("ask",   "F", "Could a giant|sandworm|be real?", .3),
- ("walk",  "N", "Bro, walk weird.|It can feel us.", .2),
- ("weird", "A", "Bro,|I AM weird.", .95),
- ("legit", "F", "Okay, that part's|actually legit.|Some desert scorpions|hunt by feeling|vibrations in the sand.", .3),
- ("fish",  "F", "And this little lizard?|It literally swims|through sand,|like a snake.", .35),
- ("big",   "F", "But a giant worm|has a problem.|Make it|ten times longer,|and it gets|a thousand times|heavier.", .75),
- ("lungs", "F", "Worms don't have lungs.|They breathe|through their skin.|And a giant|just doesn't have|enough of it.", .3),
- ("heat",  "F", "And it would|totally overheat!|All that muscle|makes heat,|and it can't get out|fast enough.", .35),
- ("cook",  "A", "Bro...|are you cooking on him?", .2),
- ("perf",  "N", "Perfect noodles.", .35),
- ("real",  "F", "The real giant|lives in Australia.|It can grow|over two meters long.", .35),
- ("keep",  "A", "Can we keep him?", .15),
- ("stop",  "N", "Bro.|Stop stomping.", 1.7),
+ ("ask",   "F", "Could a giant|sandworm|from Dune|be real?", .12),
+ ("walk",  "N", "Bro, walk weird,|it can feel us!", .1),
+ ("weird", "A", "Bro,|I AM weird!", .8),
+ ("legit", "F", "Okay, that part's|legit!|Sand scorpions|hunt by feeling|vibrations in the sand.", .12),
+ ("fish",  "F", "And the sandfish lizard|swims through sand,|wiggling like a snake!", .14),
+ ("size",  "F", "But Dune's worms grow|over four hundred|meters long.|That's thirteen|blue whales|in a row!", .14),
+ ("big",   "F", "And here's|the problem:|make a worm|ten times longer,|and it gets|a thousand times|heavier!", .4),
+ ("mass",  "F", "At Dune size,|that's around|half a million tons.|Like five|aircraft carriers!", .15),
+ ("lungs", "F", "Worms have no lungs,|they breathe|through their skin,|so a giant|would suffocate!", .14),
+ ("heat",  "F", "And all that muscle|makes heat|it can't get rid of,|so it would|overheat!", .16),
+ ("cook",  "A", "Bro,|are you cooking on him?", .08),
+ ("perf",  "N", "Perfect noodles!", .2),
+ ("water", "F", "And in Dune,|water kills the worms.|Real worms|are the opposite:|if they dry out,|they suffocate!", .15),
+ ("old",   "F", "But monster worms|did exist!|Four hundred million|years ago,|this one grew|over a meter long,|with record-breaking|jaws!", .14),
+ ("bob",   "F", "And today,|the Bobbit worm|hides in the sand|and snatches fish!", .3),
+ ("keep",  "A", "Can we keep him?", .1),
+ ("stop",  "N", "Bro!|Stop stomping!", 1.5),
 ]
 W = WhisperModel("tiny.en", device="cpu", compute_type="int8", cpu_threads=4)
 norm = lambda s: re.sub(r"[^a-z0-9']", "", s.lower())
-def load(f):       # natural speed, breaths and pauses stay in
-    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(f), "-af", "highpass=f=70", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True)
+def load(f):       # the takes are already spoken fast; only a light 8% push on top
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(f), "-af", "highpass=f=70,rubberband=tempo=1.08:formant=preserved", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True)
     return np.frombuffer(r.stdout, np.float32).astype(float)
 def words(a):
     b = np.interp(np.arange(0, len(a), SR/16000), np.arange(len(a)), a).astype(np.float32)
@@ -34,7 +38,7 @@ def align(want, got):     # time of every wanted word; gaps are filled in betwee
     if not kn: return None
     return [float(np.interp(i, kn, [st[k] for k in kn])) for i in range(len(st))], [float(np.interp(i, kn, [en[k] for k in kn])) for i in range(len(st))]
 def env(a, n=480): return np.sqrt(np.convolve(a*a, np.ones(n)/n, "same"))
-def tight(a, mx=.42):     # trim the ends, shorten long silences inside
+def tight(a, mx=.2):     # trim the ends, shorten long silences inside
     e = env(a); on = e > .025*e.max(); i, j = np.argmax(on), len(a)-np.argmax(on[::-1]); lo, hi = max(0, i-int(.06*SR)), min(len(a), j+int(.13*SR)); keep = np.ones(len(a), bool); keep[:lo] = keep[hi:] = False
     k = lo
     while k < hi:
