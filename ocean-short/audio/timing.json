@@ -1,0 +1,429 @@
+{
+ "duration": 48.181,
+ "lines": [
+  {
+   "id": "ask",
+   "who": "F",
+   "start": 0.12,
+   "end": 2.223,
+   "cues": [
+    [
+     0.12,
+     "What if"
+    ],
+    [
+     0.46,
+     "you sank"
+    ],
+    [
+     0.86,
+     "to the bottom"
+    ],
+    [
+     1.38,
+     "of the ocean?"
+    ]
+   ]
+  },
+  {
+   "id": "swim",
+   "who": "A",
+   "start": 2.343,
+   "end": 3.55,
+   "cues": [
+    [
+     2.343,
+     "Bro!"
+    ],
+    [
+     2.763,
+     "I can't swim!"
+    ]
+   ]
+  },
+  {
+   "id": "ten",
+   "who": "F",
+   "start": 3.69,
+   "end": 7.89,
+   "cues": [
+    [
+     3.69,
+     "Just ten meters"
+    ],
+    [
+     4.47,
+     "down,"
+    ],
+    [
+     5.13,
+     "the pressure"
+    ],
+    [
+     5.45,
+     "doubles,"
+    ],
+    [
+     5.77,
+     "and squeezes"
+    ],
+    [
+     6.51,
+     "your lungs"
+    ],
+    [
+     6.89,
+     "to half their size!"
+    ]
+   ]
+  },
+  {
+   "id": "sink",
+   "who": "F",
+   "start": 8.03,
+   "end": 10.058,
+   "cues": [
+    [
+     8.03,
+     "Soon"
+    ],
+    [
+     8.31,
+     "you stop floating,"
+    ],
+    [
+     9.01,
+     "and start"
+    ],
+    [
+     9.57,
+     "falling!"
+    ]
+   ]
+  },
+  {
+   "id": "fall",
+   "who": "N",
+   "start": 10.158,
+   "end": 11.265,
+   "cues": [
+    [
+     10.158,
+     "We're falling!"
+    ]
+   ]
+  },
+  {
+   "id": "dark",
+   "who": "F",
+   "start": 11.565,
+   "end": 14.169,
+   "cues": [
+    [
+     11.565,
+     "At one thousand"
+    ],
+    [
+     12.665,
+     "meters,"
+    ],
+    [
+     12.945,
+     "the last sunlight"
+    ],
+    [
+     13.505,
+     "is gone!"
+    ]
+   ]
+  },
+  {
+   "id": "who",
+   "who": "N",
+   "start": 14.469,
+   "end": 16.234,
+   "cues": [
+    [
+     14.469,
+     "Bro,"
+    ],
+    [
+     14.849,
+     "who turned off"
+    ],
+    [
+     15.549,
+     "the lights?"
+    ]
+   ]
+  },
+  {
+   "id": "glow",
+   "who": "F",
+   "start": 16.434,
+   "end": 19.46,
+   "cues": [
+    [
+     16.434,
+     "But look!"
+    ],
+    [
+     17.154,
+     "About three"
+    ],
+    [
+     17.614,
+     "out of four"
+    ],
+    [
+     18.114,
+     "animals here"
+    ],
+    [
+     18.594,
+     "make their"
+    ],
+    [
+     18.954,
+     "own light!"
+    ]
+   ]
+  },
+  {
+   "id": "snack",
+   "who": "N",
+   "start": 19.6,
+   "end": 21.114,
+   "cues": [
+    [
+     19.6,
+     "Ooh!"
+    ],
+    [
+     20.16,
+     "A glowing noodle!"
+    ]
+   ]
+  },
+  {
+   "id": "not",
+   "who": "A",
+   "start": 21.314,
+   "end": 22.615,
+   "cues": [
+    [
+     21.314,
+     "Bro!"
+    ],
+    [
+     21.814,
+     "That's not"
+    ],
+    [
+     22.094,
+     "a noodle!"
+    ]
+   ]
+  },
+  {
+   "id": "squid",
+   "who": "F",
+   "start": 23.165,
+   "end": 26.363,
+   "cues": [
+    [
+     23.165,
+     "And that's"
+    ],
+    [
+     23.605,
+     "a giant squid!"
+    ],
+    [
+     24.665,
+     "Its eyes are"
+    ],
+    [
+     25.185,
+     "as big as"
+    ],
+    [
+     25.825,
+     "dinner plates!"
+    ]
+   ]
+  },
+  {
+   "id": "cup",
+   "who": "F",
+   "start": 26.563,
+   "end": 29.571,
+   "cues": [
+    [
+     26.563,
+     "Down here,"
+    ],
+    [
+     27.383,
+     "the pressure"
+    ],
+    [
+     27.683,
+     "crushes"
+    ],
+    [
+     28.083,
+     "a foam cup"
+    ],
+    [
+     28.623,
+     "to half its size!"
+    ]
+   ]
+  },
+  {
+   "id": "mycup",
+   "who": "N",
+   "start": 29.671,
+   "end": 30.872,
+   "cues": [
+    [
+     29.671,
+     "My noodles!"
+    ]
+   ]
+  },
+  {
+   "id": "flat",
+   "who": "F",
+   "start": 31.032,
+   "end": 34.742,
+   "cues": [
+    [
+     31.032,
+     "You wouldn't"
+    ],
+    [
+     31.452,
+     "go flat,"
+    ],
+    [
+     31.932,
+     "because you're"
+    ],
+    [
+     32.712,
+     "mostly water."
+    ],
+    [
+     33.292,
+     "But your lungs"
+    ],
+    [
+     33.912,
+     "would be crushed!"
+    ]
+   ]
+  },
+  {
+   "id": "fish",
+   "who": "F",
+   "start": 34.902,
+   "end": 37.632,
+   "cues": [
+    [
+     34.902,
+     "Below eight"
+    ],
+    [
+     35.902,
+     "thousand meters,"
+    ],
+    [
+     36.582,
+     "even the fish"
+    ],
+    [
+     37.002,
+     "disappear!"
+    ]
+   ]
+  },
+  {
+   "id": "bottom",
+   "who": "F",
+   "start": 37.882,
+   "end": 42.452,
+   "cues": [
+    [
+     37.882,
+     "And after almost"
+    ],
+    [
+     38.752,
+     "eleven kilometers,"
+    ],
+    [
+     39.962,
+     "the bottom!"
+    ],
+    [
+     40.702,
+     "It's like"
+    ],
+    [
+     40.942,
+     "an elephant"
+    ],
+    [
+     41.422,
+     "standing on"
+    ],
+    [
+     41.962,
+     "your thumb!"
+    ]
+   ]
+  },
+  {
+   "id": "bag",
+   "who": "F",
+   "start": 42.752,
+   "end": 45.667,
+   "cues": [
+    [
+     42.752,
+     "And guess what"
+    ],
+    [
+     43.432,
+     "people already"
+    ],
+    [
+     44.072,
+     "found here?"
+    ],
+    [
+     44.812,
+     "A plastic bag!"
+    ]
+   ]
+  },
+  {
+   "id": "up",
+   "who": "A",
+   "start": 45.917,
+   "end": 46.881,
+   "cues": [
+    [
+     45.917,
+     "Bro!"
+    ],
+    [
+     46.237,
+     "Swim up!"
+    ]
+   ]
+  }
+ ]
+}
