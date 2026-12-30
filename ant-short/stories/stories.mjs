@@ -1,18 +1,19 @@
+// scenes first: node ../../channel/stories/scenes.mjs <scenes dir> ant-short:40@200,85@220,216@200,300@330,1060@260,455@170,550@200,1345@200,1412@330
 // node stories.mjs <scenes dir> <overview.jpg>   → 01…09 as 1080×1920 JPGs, plus an overview that marks where each Instagram sticker goes
 import { createRequire } from "node:module"; const { chromium } = createRequire(import.meta.url)("playwright");
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url)), [dir, over] = process.argv.slice(2), Y = "#ffe14a", W = "#fff", C = "#7ff0ff", P = "#ff9ad0";
 // file, scene, shift down (negative: squeeze the scene down instead, so nothing is cut off), lines [text, y, colour, size], sticker [label, y centre, height]
 const ST = [
-  ["01-would-you-shrink-poll", "ant-short-40", 200, [["WOULD YOU SHRINK", 310, W], ["TO ANT SIZE?", 445, Y, 165]], ["POLL", 1560, 250]],
-  ["02-new-episode", "ant-short-85", 220, [["NEW EPISODE", 340, Y, 150], ["we shrank to the size of an ant", 460, W, 70]], ["LINK to the Reel", 1640, 130]],
-  ["03-strong-quiz", "ant-short-216", 200, [["AT ANT SIZE, HOW MUCH", 310, W], ["COULD YOU LIFT?", 435, Y, 150]], ["QUIZ", 1520, 420]],
-  ["04-strong-answer", "ant-short-300", 330, [["300× YOUR WEIGHT!", 330, "#b4ff6a", 170], ["that's one whole pea", 450, W, 76]], ["LINK to the Reel", 1700, 130]],
-  ["05-noodle-slider", "ant-short-1060", 260, [["A NOODLE AS BIG AS YOU", 310, W], ["COULD YOU FINISH IT?", 440, Y, 150]], ["EMOJI SLIDER", 1640, 180]],
-  ["06-fall-quiz", "ant-short-455", 170, [["AN ANT FALLS OFF", 310, W], ["A SKYSCRAPER...", 440, Y, 150]], ["QUIZ", 1620, 330]],
-  ["07-fall-answer", "ant-short-550", 200, [["IT'S FINE!", 330, Y, 180], ["tiny things fall slowly in air", 460, W, 72]], ["LINK to the Reel", 1700, 130]],
-  ["08-tag-the-bro", "ant-short-1345", 200, [["TAG THE BRO WHO", 310, W, 125], ["NEVER LETS GO", 435, Y, 150], ["of the noodles", 545, C, 80]], ["MENTION", 1700, 130]],
-  ["09-next-video-vote", "ant-short-1412", 330, [["WHAT SHOULD WE", 310, W], ["TEST NEXT?", 445, Y, 165]], ["POLL", 1640, 330]],
+  ["01-would-you-shrink-poll", "ant-short-40", 0, [["WOULD YOU SHRINK", 310, W], ["TO ANT SIZE?", 445, Y, 165]], ["POLL", 1560, 250]],
+  ["02-new-episode", "ant-short-85", 0, [["NEW EPISODE", 340, Y, 150], ["we shrank to the size of an ant", 460, W, 70]], ["LINK to the Reel", 1640, 130]],
+  ["03-strong-quiz", "ant-short-216", 0, [["AT ANT SIZE, HOW MUCH", 310, W], ["COULD YOU LIFT?", 435, Y, 150]], ["QUIZ", 1520, 420]],
+  ["04-strong-answer", "ant-short-300", 0, [["300× YOUR WEIGHT!", 330, "#b4ff6a", 170], ["that's one whole pea", 450, W, 76]], ["LINK to the Reel", 1700, 130]],
+  ["05-noodle-slider", "ant-short-1060", 0, [["A NOODLE AS BIG AS YOU", 310, W], ["COULD YOU FINISH IT?", 440, Y, 150]], ["EMOJI SLIDER", 1640, 180]],
+  ["06-fall-quiz", "ant-short-455", 0, [["AN ANT FALLS OFF", 310, W], ["A SKYSCRAPER...", 440, Y, 150]], ["QUIZ", 1620, 330]],
+  ["07-fall-answer", "ant-short-550", 0, [["IT'S FINE!", 330, Y, 180], ["tiny things fall slowly in air", 460, W, 72]], ["LINK to the Reel", 1700, 130]],
+  ["08-tag-the-bro", "ant-short-1345", 0, [["TAG THE BRO WHO", 310, W, 125], ["NEVER LETS GO", 435, Y, 150], ["of the noodles", 545, C, 80]], ["MENTION", 1700, 130]],
+  ["09-next-video-vote", "ant-short-1412", 0, [["WHAT SHOULD WE", 310, W], ["TEST NEXT?", 445, Y, 165]], ["POLL", 1640, 330]],
 ];
 const b = await chromium.launch(), p = await b.newPage(), data = (f, m) => `data:${m};base64,` + fs.readFileSync(f).toString("base64");
 await p.setContent("<canvas id=c width=1080 height=1920></canvas>"); await p.evaluate(async f => { const x = new FontFace("Chakra", `url(${f})`, { weight: "700", style: "italic" }); await x.load(); document.fonts.add(x); }, data(path.join(HERE, "../../blackhole-short/fonts", fs.readdirSync(path.join(HERE, "../../blackhole-short/fonts")).find(f => /ital/i.test(f) && /woff2$|ttf$/.test(f))), "font/woff2"));

@@ -271,6 +271,7 @@ function renderFrame(f) {
   const a = starts[i], s = t - a, end = Math.min(DUR, shots[i].to()), u = clamp(s / (end - a)), c = Math.floor(t * 15) / 15, scn = shots[i].scene;
   HUD.length = 0; for (const o of [you.root, pal.root, bA, bB, ...ARR]) o.visible = false; pea.scale.setScalar(1); you.look({}); pal.look({}); so.forEach(g => g.position.z = g.z0); feet([]); wU.t.value = waterM.uniforms.t.value = t; sU.t.value = t; uP.gli.value = 0; uP.time.value = t; uP.vig.value = .32; uP.bl.value = .42; uP.ca.value = .003; G.uLC.value.set("#fff3d8");
   uP.flash.value.set(1, .9, .95, i && i < shots.length - 1 && s < .08 ? (1 - s / .08) * .25 : 0); shots[i].f(t, u, c, s, a);
+  if (globalThis.SHIFT) { cam.setViewOffset(1080, 1920, 0, -SHIFT, 1080, 1920); cam.updateProjectionMatrix(); }   // stills only: more room above
   castShadows(gl, scn, 1.2); brU.t.value = t; for (const k of ["uSM", "uSX", "uSO"]) broth.material.uniforms[k] = G[k]; dust(t, scn); gl.setRenderTarget(rt); gl.clear(); gl.render(skyS, cam); gl.clearDepth(); gl.render(scn, cam);
   uB.t.value = rt.texture; uB.d.value.set(1 / 90, 0, 0); uB.th.value = .78; gl.setRenderTarget(b2); gl.render(blur, ocam); uB.t.value = b2.texture; uB.d.value.set(0, 1 / 160, 0); uB.th.value = 0; gl.setRenderTarget(b1); gl.render(blur, ocam);
   uP.nf.value.set(cam.near, cam.far, .5 / Math.tan(cam.fov * Math.PI / 360)); gl.setRenderTarget(null); gl.render(post, ocam); g2.imageSmoothingEnabled = true; g2.imageSmoothingQuality = "medium"; g2.globalAlpha = 1; g2.drawImage(gl.domElement, 0, 0); overlay(t);
