@@ -3,7 +3,7 @@ Post the picture, tap the sticker icon, and place the sticker where `sticker-gui
 
 | # | Picture | Sticker | Type this |
 |---|---|---|---|
-| 1 | 01-would-you-shrink-poll | Poll | Shrink me 🐜 / No way 😅 |
+| 1 | 01-push-the-button-poll | Poll | Push it 🐜 / No way 😅 |
 | 2 | 02-new-episode | Link | Link to the Reel, text: WATCH IT |
 | 3 | 03-strong-quiz | Quiz | 10× my weight / 50× my weight / 300× my weight ✅ |
 | 4 | 04-strong-answer | Link | Link to the Reel, text: SEE WHY |
