@@ -40,11 +40,11 @@ for b in range(int(LEN/BAR)+1):
     for k, f, g in ((0, 98, .5), (.75, 196, .3), (1.25, 196, .26), (1.75, 147, .36), (2.5, 98, .42), (3, 196, .3), (3.25, 220, .24), (3.5, 147, .36)): put(dr, tom(f), b*BAR+k*B, g)
 T = np.arange(N)/SR; key = lambda p: np.interp(T, *zip(*p))
 S = lambda i: L[i]["start"]; E = lambda i: L[i]["end"]
-tiny, cup, strong, pea, why, fall, fine, bad, stuck, wet, walk, soup, cold, best, voice, help_, hungry, mine, run = [S(k)-.1 for k in "tiny cup strong pea why fall fine bad stuck wet walk soup cold best voice help hungry mine run".split()]
-liftt, water, drop, heavy, eat_, high, chop, slip = at("strong", 4)-.12, at("bad", 1)-.2, at("bad", 3)+.02, at("wet", 2)-.15, at("cold", 2), at("voice", 2)-.1, at("hungry", 2), E("run")+.32
+ready, press, small, tiny, cup, strong, pea, why, fall, fine, bad, stuck, wet, walk, soup, cold, shrew, best, voice, help_, hungry, mine, run = [S(k)-.1 for k in "ready press small tiny cup strong pea why fall fine bad stuck wet walk soup cold shrew best voice help hungry mine run".split()]
+liftt, water, drop, heavy, eat_, high, chop, slip = at("strong", 4)-.12, at("bad", 1)-.2, at("bad", 3)+.02, at("wet", 2)-.15, at("cold", 2), at("voice", 2)-.1, at("hungry", 2), E("run")+.32; click_t = E("press")+.06
 m_t = T*(BAR*round(D/BAR)/D)          # whole number of bars, so the music loops
-gd = key([(0, .8), (cup, .8), (cup+.01, .3), (strong, .3), (strong+.01, 1), (why, 1), (why+.01, .6), (fall-.2, .6), (fall-.1, 0), (fine-.01, 0), (fine, .8), (bad-.1, .8), (bad, .15), (drop-.02, .15), (drop, 0), (stuck, 0), (stuck+.01, .7), (walk-.05, .7), (walk, .9), (cold-.1, .9), (cold, .15), (eat_-.05, .15), (eat_, 1), (voice-.1, 1), (voice, .3), (hungry-.1, .5), (hungry, 0), (mine-.1, 0), (mine, .8), (run, 1.1), (slip, 1.1), (slip+.05, 0), (D-.4, .1), (D, .8)])
-gb = key([(0, 1), (fall-.2, 1), (fall-.1, .3), (fine-.01, .3), (fine, 1), (bad-.1, 1), (bad, .5), (drop, 0), (stuck, .2), (stuck+.01, 1), (cold-.1, 1), (cold, .4), (eat_, 1), (voice, .7), (hungry-.1, .7), (hungry, .1), (mine-.05, .1), (mine, 1), (slip, 1), (slip+.05, .2), (D-.3, .4), (D, 1)])
+gd = key([(0, .8), (press, .8), (press+.05, .4), (click_t-.05, .4), (click_t, 0), (tiny-.05, 0), (tiny, .8), (cup, .8), (cup+.01, .3), (strong, .3), (strong+.01, 1), (why, 1), (why+.01, .6), (fall-.2, .6), (fall-.1, 0), (fine-.01, 0), (fine, .8), (bad-.1, .8), (bad, .15), (drop-.02, .15), (drop, 0), (stuck, 0), (stuck+.01, .7), (walk-.05, .7), (walk, .9), (cold-.1, .9), (cold, .15), (eat_-.05, .15), (eat_, 1), (voice-.1, 1), (voice, .3), (hungry-.1, .5), (hungry, 0), (mine-.1, 0), (mine, .8), (run, 1.1), (slip, 1.1), (slip+.05, 0), (D-.4, .1), (D, .8)])
+gb = key([(0, 1), (click_t-.05, 1), (click_t, .25), (tiny-.05, .25), (tiny, 1), (fall-.2, 1), (fall-.1, .3), (fine-.01, .3), (fine, 1), (bad-.1, 1), (bad, .5), (drop, 0), (stuck, .2), (stuck+.01, 1), (cold-.1, 1), (cold, .4), (eat_, 1), (voice, .7), (hungry-.1, .7), (hungry, .1), (mine-.05, .1), (mine, 1), (slip, 1), (slip+.05, .2), (D-.3, .4), (D, 1)])
 gc = key([(0, 1), (drop, 1), (drop+.1, .1), (stuck, .5), (hungry-.1, 1), (hungry, .2), (mine, 1), (slip, .6), (D, 1)])
 ga = key([(0, .5), (cup, .7), (strong, .8), (fall-.1, 1), (fine, .6), (drop, .2), (stuck, .5), (walk, 1), (cold-.1, 1), (cold, .3), (eat_, .8), (voice, .5), (hungry-.1, .5), (hungry, 0), (mine, .7), (run, 1), (slip, .8), (D, .5)])
 mus = np.round((sn(dr)*gd*.62+sn(ba)*gb*.6+sn(ch)*gc*.8+sn(ar)*ga*.9)*90)/90
@@ -75,8 +75,13 @@ def rush(d, a=400, b=3500): u = tt(d); x = noise(d); return (filt(x, a, a*3)*.8+
 plop = lambda f=300, d=.16: sweep(f, f*3, d)*np.hanning(int(d*SR))
 def step(): return np.concatenate([filt(noise(.02), 2500, 9000)*np.exp(-tt(.02)*260), np.zeros(int(.03*SR)), filt(noise(.02), 3000, 9000)*np.exp(-tt(.02)*260)*.6])
 def splash(d=.9): u = tt(d); return filt(noise(d), 500, 6000)*np.exp(-u*6)+filt(noise(d), 200, 900)*np.exp(-u*9)*.8
-for x in (tiny, cup, strong, why, bad, stuck, wet, walk, soup, cold, best, voice, help_, mine, run): put(fx, whoosh(.3), x-.2, .2 if x in (cup, soup, best, help_) else .38)
-put(fx, sweep(1500, 420, .5)*np.hanning(int(.5*SR)), .15, .1); [put(fx, bell(f, .4, 8), .55+k*.1, .08) for k, f in enumerate((1568, 1318, 1046, 784, 659))]                   # shrinking
+for x in (ready, press, tiny, cup, strong, why, bad, stuck, wet, walk, soup, cold, shrew, best, voice, help_, mine, run): put(fx, whoosh(.3), x-.2, .2 if x in (cup, soup, best, help_) else .38)
+clank = lambda f=1900: sum(np.sin(2*np.pi*f*r*tt(.22))*np.exp(-tt(.22)*(22+9*r)) for r in (1, 1.51, 2.32))*.4+filt(noise(.22), 1500, 9000)*np.exp(-tt(.22)*90)
+[put(fx, clank(1700+250*(k % 2)), k/2.6+.27, .3) for k in range(int(ready*2.6))]; [put(fx, step(), .1+k*.13, .12) for k in range(12)]                          # hammer and ratchet
+[put(fx, bell(f, .6, 6), ready+.35+k*.08, .1) for k, f in enumerate((784, 988, 1175, 1568))]; put(fx, crackle(1.6), ready+.2, .1)
+put(fx, sweep(300, 500, .5)*np.hanning(int(.5*SR)), click_t-.6, .1); put(fx, click(), click_t-.02, .8); put(fx, boom(.8), click_t, .7)
+d = small+1.45-click_t; put(fx, sweep(120, 1400, d)*np.linspace(.2, 1, int(d*SR)), click_t+.1, .09); put(fx, hum(d, 90), click_t+.1, .16); put(fx, crackle(d), click_t+.1, .22)
+put(fx, sweep(1700, 240, 1.3)*np.hanning(int(1.3*SR)), small+.05, .13); [put(fx, bell(1568*.86**k, .35, 8), small+.1+k*.13, .07) for k in range(10)]; put(fx, whoosh(1.1, 300, 4000), small+1.4, .4); put(fx, boom(1.0), small+2.4, .5)      # shrinking, then the camera dives down
 [put(fx, step(), tiny+.05+k*.085, .22) for k in range(12)]; put(fx, squeak(), tiny+.1, .07); put(fx, squeak(), tiny+.55, .07)          # ant feet
 put(fx, boom(1.4), cup+.1, .8); put(fx, rumble(1.6), cup, .2)
 put(fx, bell(1046, .7, 5), at("strong", 2), .12); put(fx, bell(1568, .7, 5), at("strong", 3), .12); put(fx, sweep(130, 420, .7)*np.hanning(int(.7*SR)), liftt, .26); put(fx, boing(), liftt+.5, .16); [put(fx, bell(f, .7, 5), at("strong", 5)+k*.07, .1) for k, f in enumerate((784, 988, 1175, 1568))]
@@ -88,13 +93,14 @@ put(fx, buzz(), bad+.02, .13); put(fx, sweep(1900, 300, drop-water)*np.linspace(
 [put(fx, bubble(), drop+.15+rnd.random()*(wet-drop-.2), .15) for _ in range(20)]; [put(fx, sweep(260, 520, .3)*np.hanning(int(.3*SR)), stuck+.1+k*.42, .12) for k in range(3)]
 put(fx, plop(), wet+.1, .25); [put(fx, plop(500+200*rnd.random(), .07), wet+.2+k*.21, .14) for k in range(5)]; put(fx, sweep(420, 150, .45)*np.hanning(int(.45*SR)), heavy, .2); put(fx, boom(.8), heavy+.38, .6); put(fx, boing(), heavy+.42, .12)
 [put(fx, plop(330*[1, 1.125, 1.25, 1.5][k % 4], .1), walk+.12+k*.262, .2) for k in range(7)]; [put(fx, boing(.3), soup+.1+k*.42, .13) for k in range(4)]; [put(fx, bubble(), walk+rnd.random()*(cold-walk), .08) for _ in range(16)]
+[put(fx, filt(noise(.05), 500, 3500)*np.exp(-tt(.05)*60), shrew+.1+k*.105, .26) for k in range(26)]; put(fx, squeak(), shrew+.15, .08); put(fx, squeak(), shrew+1.5, .06); put(fx, bell(1318, .7, 5), at("shrew", 2), .11)
 d = eat_-cold; put(fx, wind(d), cold, .26); [put(fx, blip(1700+400*rnd.random(), .03), cold+.35+k*.075, .05) for k in range(19)]; put(fx, sweep(700, 190, d)*.8, cold, .05); put(fx, sweep(350, 1100, .3)*np.hanning(int(.3*SR)), eat_, .2)
 [put(fx, filt(noise(.06), 300, 1800)*np.exp(-tt(.06)*50), eat_+.5+k*.2, .3) for k in range(5)]; [put(fx, bell(f, .7, 5), best+.08+k*.08, .1) for k, f in enumerate((784, 988, 1175, 1568))]
 put(fx, rumble(help_-voice), voice, .22); [put(fx, sweep(2300, 2800, .16)*np.hanning(int(.16*SR)), voice+.25+k*.44, .055) for k in range(7)]; put(fx, sweep(1200, 8000, .9)*np.hanning(int(.9*SR)), high, .06); [put(fx, squeak(), help_+.1+k*.3, .06) for k in range(4)]
 d = mine-hungry; put(fx, rumble(d), hungry, .5); put(fx, growl(1.0, 48), hungry+.15, .5); put(fx, rush(.9, 200, 2500), chop, .42); put(fx, boom(1.2), chop+.88, 1.0); put(fx, splash(), chop+.88, .5); put(fx, filt(noise(.05), 900, 5000)*np.exp(-tt(.05)*70), chop+1.12, .7)
 put(fx, sweep(200, 520, 1.2)*np.hanning(int(1.2*SR)), mine+.1, .14); [put(fx, squeak(), mine+.2+k*.26, .06) for k in range(5)]; put(fx, rumble(run-mine), mine, .24)
 [put(fx, plop(260+90*(k % 2), .08), run+.02+k*.112, .26) for k in range(11)]; put(fx, rumble(slip-run), run, .4)
-d = D-slip; put(fx, sweep(1500, 420, .95)*np.minimum(1, tt(.95)*9)*(1-tt(.95)/1.1), slip+.02, .15); put(fx, rush(d, 300, 2600), slip, .24); put(fx, plop(240, .1), D-.12, .25)
+d = D-slip; put(fx, sweep(260, 1500, .75)*np.hanning(int(.75*SR)), slip+.1, .2); put(fx, hum(d*.7, 90), slip, .14); put(fx, crackle(d*.7), slip, .2); put(fx, boom(.7), slip+.02, .6); [put(fx, bell(784*1.16**k, .35, 8), slip+.2+k*.08, .08) for k in range(8)]; put(fx, plop(240, .14), slip+.85, .3)      # back to full size
 # ---- voice, ducking, master
 w = wave.open(str(H/"audio/voice.wav")); v = np.frombuffer(w.readframes(-1), np.int16)/32768; v = np.interp(T, np.arange(len(v))/w.getframerate(), v, right=0); v = filt(v, 85)
 k = int(.12*SR); e = np.convolve(np.abs(v), np.ones(k)/k, "same") if N < 1 else np.diff(np.concatenate([[0]*(k+1), np.cumsum(np.abs(v))]))[:0]

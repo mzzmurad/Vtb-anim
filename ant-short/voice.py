@@ -5,6 +5,9 @@ H = pathlib.Path(__file__).parent; SR = 24000
 # id, who, caption chunks, pause after (F = narrator, A = astronaut, N = noodle bro)
 L = [
  ("ask",   "F", "What if|you shrank|to the size|of an ant?", .14),
+ ("ready", "N", "Bro,|the shrinking|machine|is ready!", .1),
+ ("press", "A", "Press|the button!", 1.1),
+ ("small", "F", "Boom!|You're now|three hundred|and forty times|smaller!", .16),
  ("tiny",  "A", "Bro!|We're tiny!", .12),
  ("cup",   "N", "Bro,|is that my|noodle cup?", .16),
  ("strong","F", "First,|the good news.|You'd be|super strong!|You could lift|three hundred times|your own weight!", .12),
@@ -18,12 +21,13 @@ L = [
  ("walk",  "F", "But stay dry,|and you can|walk on it!", .12),
  ("soup",  "N", "I'm walking|on soup!", .18),
  ("cold",  "F", "You'd also lose|body heat so fast,|you'd have to|eat nonstop|to stay alive!", .12),
+ ("shrew", "F", "Some tiny shrews|eat their|own weight|in food,|every day!", .12),
  ("best",  "N", "Best day|ever!", .18),
  ("voice", "F", "And don't|call for help.|Your voice|would be so high,|no human|could hear you!", .14),
  ("help",  "A", "Hey!|We're down here!", .16),
  ("hungry","F", "And that's|a problem,|when somebody|gets hungry!", .3),
  ("mine",  "N", "Those are|my noodles!", .1),
- ("run",   "A", "Bro,|run!", 1.5),
+ ("run",   "A", "Bro,|run!", 1.6),
 ]
 W = WhisperModel("tiny.en", device="cpu", compute_type="int8", cpu_threads=4)
 norm = lambda s: re.sub(r"[^a-z0-9']", "", s.lower())

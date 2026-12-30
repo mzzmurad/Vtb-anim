@@ -11,6 +11,9 @@ V = {"F": "af_heart", "A": "am_puck", "N": "am_michael"}; ref = {k: torch.load(f
 # id, who, text (*stressed*, **strongly stressed**), speed, pitch range, pitch shift, end rise (semitones)
 L = [
  ("ask",   "F", "What if you *shrank* to the size of an **ant?**", 1.12, 1.4, .8, 2),
+ ("ready", "N", "Bro, the *shrinking* machine is **ready!**", 1.08, 1.5, 1.4, 0),
+ ("press", "A", "*Press* the **button!**", 1.02, 1.55, 1.6, 0),
+ ("small", "F", "Boom! You're now *three hundred and forty* times **smaller!**", 1.22, 1.45, .8, 0),
  ("tiny",  "A", "Bro! We're **tiny!**", .98, 1.55, .8, 0),
  ("cup",   "N", "Bro, is that my **noodle** *cup?*", 1.04, 1.5, 1, 2),
  ("strong","F", "First, the *good* news. You'd be super **strong!** You could lift **three** *hundred* times your own weight!", 1.24, 1.45, .7, 0),
@@ -24,6 +27,7 @@ L = [
  ("walk",  "F", "But stay *dry*, and you can **walk** on it!", 1.2, 1.45, .8, 0),
  ("soup",  "N", "I'm *walking* on **soup!**", 1.04, 1.5, 1.8, 0),
  ("cold",  "F", "You'd also lose body heat so **fast**, you'd have to eat **nonstop** to stay *alive!*", 1.23, 1.45, .5, 0),
+ ("shrew", "F", "Some tiny *shrews* eat their own **weight** in food, every *day!*", 1.22, 1.45, .5, 0),
  ("best",  "N", "*Best* day **ever!**", 1.02, 1.55, 1.6, 0),
  ("voice", "F", "And *don't* call for help. Your voice would be so **high**, no *human* could **hear** you!", 1.22, 1.45, .6, 0),
  ("help",  "A", "Hey! We're down **here!**", .98, 1.6, 2, 0),
