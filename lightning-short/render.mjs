@@ -1,4 +1,4 @@
-// node render.mjs                → out/ocean-bottom.mp4 + -watermarked.mp4 (run audio.py first)
+// node render.mjs                → out/lightning.mp4 + -watermarked.mp4 (run audio.py first)
 // node render.mjs --frames 0,60  → those frames as JPGs in out/check/
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -19,5 +19,5 @@ let n = 0; await Promise.all(pages.map(async p => { while (n < jobs.length) { co
 await browser.close(); server.close();
 if (!list) {   // two versions from one pass: clean, and with channel/watermark-video.png
   const enc = (pre, name) => new Promise((ok, no) => execFile("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", path.join(dir, pre + "%04d.jpg"), "-i", path.join(OUT, "mix.wav"), "-c:v", "libx264", "-threads", "2", "-preset", "medium", "-crf", "20", "-maxrate", "9M", "-bufsize", "18M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-t", String(FRAMES / FPS), "-movflags", "+faststart", path.join(OUT, name)], e => e ? no(e) : ok(console.log("wrote out/" + name))));
-  await Promise.all([enc("f", "ocean-bottom.mp4"), enc("m", "ocean-bottom-watermarked.mp4")]); fs.rmSync(dir, { recursive: true, force: true });
+  await Promise.all([enc("f", "lightning.mp4"), enc("m", "lightning-watermarked.mp4")]); fs.rmSync(dir, { recursive: true, force: true });
 }

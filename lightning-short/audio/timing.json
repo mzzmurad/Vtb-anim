@@ -1,0 +1,337 @@
+{
+ "duration": 34.766,
+ "lines": [
+  {
+   "id": "run",
+   "who": "F",
+   "start": 0.12,
+   "end": 1.618,
+   "cues": [
+    [
+     0.12,
+     "If your hair"
+    ],
+    [
+     0.64,
+     "does this,"
+    ],
+    [
+     1.26,
+     "run!"
+    ]
+   ]
+  },
+  {
+   "id": "sick",
+   "who": "N",
+   "start": 1.718,
+   "end": 3.5,
+   "cues": [
+    [
+     1.718,
+     "Bro,"
+    ],
+    [
+     2.258,
+     "my hair looks"
+    ],
+    [
+     2.858,
+     "amazing!"
+    ]
+   ]
+  },
+  {
+   "id": "hit",
+   "who": "F",
+   "start": 4.25,
+   "end": 6.995,
+   "cues": [
+    [
+     4.25,
+     "Lightning!"
+    ],
+    [
+     4.67,
+     "Five times hotter"
+    ],
+    [
+     5.81,
+     "than the surface"
+    ],
+    [
+     6.31,
+     "of the sun!"
+    ]
+   ]
+  },
+  {
+   "id": "surv",
+   "who": "F",
+   "start": 7.155,
+   "end": 9.382,
+   "cues": [
+    [
+     7.155,
+     "But about"
+    ],
+    [
+     7.675,
+     "nine out of ten"
+    ],
+    [
+     8.395,
+     "people"
+    ],
+    [
+     8.755,
+     "survive!"
+    ]
+   ]
+  },
+  {
+   "id": "how",
+   "who": "A",
+   "start": 9.502,
+   "end": 10.371,
+   "cues": [
+    [
+     9.502,
+     "Bro!"
+    ],
+    [
+     10.042,
+     "How?"
+    ]
+   ]
+  },
+  {
+   "id": "skin",
+   "who": "F",
+   "start": 10.511,
+   "end": 13.739,
+   "cues": [
+    [
+     10.511,
+     "It's so fast,"
+    ],
+    [
+     11.691,
+     "most of it"
+    ],
+    [
+     11.991,
+     "races over"
+    ],
+    [
+     12.411,
+     "your skin,"
+    ],
+    [
+     13.131,
+     "not through you!"
+    ]
+   ]
+  },
+  {
+   "id": "but",
+   "who": "F",
+   "start": 13.899,
+   "end": 17.392,
+   "cues": [
+    [
+     13.899,
+     "But it can"
+    ],
+    [
+     14.359,
+     "stop your heart,"
+    ],
+    [
+     15.239,
+     "burst"
+    ],
+    [
+     15.439,
+     "your eardrums,"
+    ],
+    [
+     16.279,
+     "and blow off"
+    ],
+    [
+     16.759,
+     "your shoes!"
+    ]
+   ]
+  },
+  {
+   "id": "what",
+   "who": "N",
+   "start": 17.692,
+   "end": 19.064,
+   "cues": [
+    [
+     17.692,
+     "What?"
+    ],
+    [
+     18.092,
+     "I can't hear you!"
+    ]
+   ]
+  },
+  {
+   "id": "mark",
+   "who": "F",
+   "start": 19.224,
+   "end": 22.099,
+   "cues": [
+    [
+     19.224,
+     "And it can"
+    ],
+    [
+     19.664,
+     "draw this"
+    ],
+    [
+     20.044,
+     "on your skin!"
+    ],
+    [
+     21.024,
+     "It fades in"
+    ],
+    [
+     21.424,
+     "a few days."
+    ]
+   ]
+  },
+  {
+   "id": "tat",
+   "who": "N",
+   "start": 22.219,
+   "end": 23.57,
+   "cues": [
+    [
+     22.219,
+     "Ooh!"
+    ],
+    [
+     22.559,
+     "Free tattoo!"
+    ]
+   ]
+  },
+  {
+   "id": "duck",
+   "who": "F",
+   "start": 23.75,
+   "end": 26.608,
+   "cues": [
+    [
+     23.75,
+     "Ducking"
+    ],
+    [
+     24.17,
+     "won't save you!"
+    ],
+    [
+     25.09,
+     "Get inside,"
+    ],
+    [
+     25.71,
+     "or into a car!"
+    ]
+   ]
+  },
+  {
+   "id": "tires",
+   "who": "A",
+   "start": 26.768,
+   "end": 27.967,
+   "cues": [
+    [
+     26.768,
+     "Because of"
+    ],
+    [
+     27.308,
+     "the tires?"
+    ]
+   ]
+  },
+  {
+   "id": "metal",
+   "who": "F",
+   "start": 28.087,
+   "end": 29.979,
+   "cues": [
+    [
+     28.087,
+     "No!"
+    ],
+    [
+     28.687,
+     "The metal"
+    ],
+    [
+     29.027,
+     "carries it"
+    ],
+    [
+     29.487,
+     "around you!"
+    ]
+   ]
+  },
+  {
+   "id": "next",
+   "who": "F",
+   "start": 30.329,
+   "end": 33.14,
+   "cues": [
+    [
+     30.329,
+     "Next:"
+    ],
+    [
+     30.989,
+     "can you survive"
+    ],
+    [
+     31.819,
+     "quicksand?"
+    ],
+    [
+     32.429,
+     "Follow"
+    ],
+    [
+     32.549,
+     "to find out!"
+    ]
+   ]
+  },
+  {
+   "id": "hair",
+   "who": "A",
+   "start": 33.36,
+   "end": 34.266,
+   "cues": [
+    [
+     33.36,
+     "Bro!"
+    ],
+    [
+     33.64,
+     "Your hair!"
+    ]
+   ]
+  }
+ ]
+}
