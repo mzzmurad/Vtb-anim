@@ -1,0 +1,309 @@
+{
+ "duration": 28.595,
+ "lines": [
+  {
+   "id": "sink",
+   "who": "N",
+   "start": 0.12,
+   "end": 1.315,
+   "cues": [
+    [
+     0.12,
+     "Bro!"
+    ],
+    [
+     0.68,
+     "I'm sinking!"
+    ]
+   ]
+  },
+  {
+   "id": "stop",
+   "who": "F",
+   "start": 1.395,
+   "end": 2.652,
+   "cues": [
+    [
+     1.395,
+     "Quicksand!"
+    ],
+    [
+     2.075,
+     "Don't move!"
+    ]
+   ]
+  },
+  {
+   "id": "cant",
+   "who": "N",
+   "start": 2.732,
+   "end": 3.735,
+   "cues": [
+    [
+     2.732,
+     "I can't"
+    ],
+    [
+     3.312,
+     "help it!"
+    ]
+   ]
+  },
+  {
+   "id": "deep",
+   "who": "F",
+   "start": 3.815,
+   "end": 5.285,
+   "cues": [
+    [
+     3.815,
+     "Every kick"
+    ],
+    [
+     4.435,
+     "pulls you"
+    ],
+    [
+     4.835,
+     "deeper!"
+    ]
+   ]
+  },
+  {
+   "id": "grab",
+   "who": "A",
+   "start": 5.385,
+   "end": 6.347,
+   "cues": [
+    [
+     5.385,
+     "Grab"
+    ],
+    [
+     5.665,
+     "the noodle!"
+    ]
+   ]
+  },
+  {
+   "id": "yum",
+   "who": "N",
+   "start": 7.097,
+   "end": 8.373,
+   "cues": [
+    [
+     7.097,
+     "Ooh,"
+    ],
+    [
+     7.597,
+     "it's tasty!"
+    ]
+   ]
+  },
+  {
+   "id": "foot",
+   "who": "F",
+   "start": 8.513,
+   "end": 11.219,
+   "cues": [
+    [
+     8.513,
+     "Yanking out"
+    ],
+    [
+     9.193,
+     "one foot"
+    ],
+    [
+     9.693,
+     "takes the force"
+    ],
+    [
+     10.353,
+     "to lift a car!"
+    ]
+   ]
+  },
+  {
+   "id": "under",
+   "who": "N",
+   "start": 11.359,
+   "end": 12.71,
+   "cues": [
+    [
+     11.359,
+     "So I'm"
+    ],
+    [
+     11.899,
+     "going under?"
+    ]
+   ]
+  },
+  {
+   "id": "movie",
+   "who": "F",
+   "start": 12.83,
+   "end": 14.325,
+   "cues": [
+    [
+     12.83,
+     "No!"
+    ],
+    [
+     13.33,
+     "That's only"
+    ],
+    [
+     13.67,
+     "in movies!"
+    ]
+   ]
+  },
+  {
+   "id": "float",
+   "who": "F",
+   "start": 14.465,
+   "end": 16.959,
+   "cues": [
+    [
+     14.465,
+     "Quicksand is"
+    ],
+    [
+     15.165,
+     "twice as heavy"
+    ],
+    [
+     15.765,
+     "as you,"
+    ],
+    [
+     16.345,
+     "so you float!"
+    ]
+   ]
+  },
+  {
+   "id": "tide",
+   "who": "F",
+   "start": 17.159,
+   "end": 18.828,
+   "cues": [
+    [
+     17.159,
+     "The real danger"
+    ],
+    [
+     17.959,
+     "is the tide!"
+    ]
+   ]
+  },
+  {
+   "id": "hurry",
+   "who": "A",
+   "start": 18.968,
+   "end": 19.837,
+   "cues": [
+    [
+     18.968,
+     "Bro,"
+    ],
+    [
+     19.348,
+     "hurry!"
+    ]
+   ]
+  },
+  {
+   "id": "lean",
+   "who": "F",
+   "start": 19.937,
+   "end": 21.882,
+   "cues": [
+    [
+     19.937,
+     "Lean back!"
+    ],
+    [
+     20.697,
+     "Wiggle"
+    ],
+    [
+     20.817,
+     "your legs,"
+    ],
+    [
+     21.277,
+     "slowly!"
+    ]
+   ]
+  },
+  {
+   "id": "loose",
+   "who": "F",
+   "start": 22.002,
+   "end": 24.033,
+   "cues": [
+    [
+     22.002,
+     "Water gets in,"
+    ],
+    [
+     22.942,
+     "and the sand"
+    ],
+    [
+     23.382,
+     "lets go!"
+    ]
+   ]
+  },
+  {
+   "id": "free",
+   "who": "N",
+   "start": 24.233,
+   "end": 25.248,
+   "cues": [
+    [
+     24.233,
+     "I'm free!"
+    ]
+   ]
+  },
+  {
+   "id": "fol",
+   "who": "F",
+   "start": 25.368,
+   "end": 26.994,
+   "cues": [
+    [
+     25.368,
+     "Follow,"
+    ],
+    [
+     25.748,
+     "or he'll do it"
+    ],
+    [
+     26.548,
+     "again!"
+    ]
+   ]
+  },
+  {
+   "id": "agn",
+   "who": "A",
+   "start": 27.544,
+   "end": 28.245,
+   "cues": [
+    [
+     27.544,
+     "Again?"
+    ]
+   ]
+  }
+ ]
+}
