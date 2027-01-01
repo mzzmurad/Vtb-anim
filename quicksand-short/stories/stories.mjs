@@ -1,4 +1,4 @@
-// scenes first: node ../../channel/stories/scenes.mjs <scenes dir> quicksand-short:8@60,215@60,360@60,505@60,320@60,48@60,585@60,240@60,740@60
+// scenes first: node ../../channel/stories/scenes.mjs <scenes dir> quicksand-short:8@60,215@60,360@60,505@60,320@60,48@60,585@60,240@60,740@230
 // node stories.mjs <scenes dir> <overview.jpg>   → 01…09 as 1080×1920 JPGs, plus an overview that marks where each Instagram sticker goes
 import { createRequire } from "node:module"; const { chromium } = createRequire(import.meta.url)("playwright");
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
